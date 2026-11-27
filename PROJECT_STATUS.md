@@ -2,7 +2,7 @@
 
 ## Productivity expansion, milestone 5
 
-Added Morning Briefing and Evening Review to Home, with up to three daily priorities per profile, workload and deadline summaries, routine shortcuts, daily rewards and study totals, bulk unfinished-task decisions, next-day previews, and optional reflections. Moved work remains visible in review history. Projects, scheduled time blocks, dungeons, and personal record summaries can be included as those features arrive. Simulator verification is pending for this milestone.
+Added Morning Briefing and Evening Review to Home, with up to three daily priorities per profile, workload and deadline summaries, routine shortcuts, daily rewards and study totals, bulk unfinished-task decisions, next-day previews, and optional reflections. Moved work remains visible in review history. Projects, scheduled time blocks, dungeons, and personal record summaries can be included as those features arrive. [Simulator run 16](https://github.com/solohoe/SoloQuest/actions/runs/46069175440) built the app and widgets, passed 45 unit and 2 UI tests, and uploaded the artifact. The first run exposed a Swift type-check timeout in the quest error handler, resolved on the verified retry.
 
 ## Productivity expansion, milestone 4
 
