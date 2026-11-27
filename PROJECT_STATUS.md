@@ -2,7 +2,7 @@
 
 ## Productivity expansion, milestone 1
 
-Added civil-date recurrence for one-time tasks, weekdays and weekends, weeks and months, quarters and years, alternating workweeks and month-position rules. Added end dates, explicit date exceptions, future schedule viewing and duplicate-safe repeat actions. Schema 7 preserves earlier recurrence revisions and quest progress. The first expansion simulator run is pending.
+Added civil-date recurrence for one-time tasks, weekdays and weekends, weeks and months, quarters and years, alternating workweeks and month-position rules. Added end dates, explicit date exceptions, future schedule viewing and duplicate-safe repeat actions. Schema 7 preserves earlier recurrence revisions and quest progress. [Simulator run 10](https://github.com/solohoe/SoloQuest/actions/runs/46062172414) compiled the app and widgets, passed 32 unit and 2 UI tests, and uploaded the simulator build.
 
 Continuation, rescheduling and unfinished-task policies are the next core productivity milestone. History-dependent recurrence, holiday sources, routine templates, profiles and the remaining priorities are tracked in ROADMAP.md.
 
