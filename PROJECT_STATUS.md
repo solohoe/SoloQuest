@@ -2,7 +2,7 @@
 
 ## RPG engagement, milestone 2
 
-Added optional daily and weekly dungeons with floors, task and focus damage, configurable rules, reversible win rewards, and a first-clear collectible. Entering a dungeon locks its task roster and rules. Manual focus logs do not deal damage. Dungeons are separate from long-term bosses. Simulator verification is pending.
+Added optional daily and weekly dungeons with floors, task and focus damage, configurable rules, reversible win rewards, and a first-clear collectible. Entering a dungeon locks its task roster and rules. Manual focus logs do not deal damage. Dungeons are separate from long-term bosses. [Simulator run 24](https://github.com/solohoe/SoloQuest/actions/runs/46083250531) compiled the app and widgets, passed 64 unit and 2 UI tests, and uploaded the simulator artifact.
 
 Complete the remaining development milestones before asking the user to test on iPhone or seek approval to distribute a TestFlight build.
 
