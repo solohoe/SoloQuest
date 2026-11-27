@@ -93,6 +93,7 @@ struct QuestEditor: View {
                         }
                     }
                 }
+                projectSettings
                 rewards
                 Section("Milestones and subtasks") {
                     ForEach($quest.subtasks) { $subtask in
@@ -107,6 +108,13 @@ struct QuestEditor: View {
             }
             .navigationTitle(existing == nil ? "New quest" : "Edit quest")
             .navigationBarTitleDisplayMode(.inline)
+            .onChange(of: quest.projectID) { _, id in
+                quest.projectColumnID = nil
+                quest.prerequisiteIDs = nil
+                if let profile = book.allProjects.first(where: { $0.id == id })?.lifeProfileID {
+                    quest.lifeProfileID = profile
+                }
+            }
             .onChange(of: quest.period) { _, period in
                 if let parent = book.quests.first(where: { $0.id == quest.parentID }),
                    !book.canLink(period, to: parent) { quest.parentID = nil }
@@ -114,6 +122,40 @@ struct QuestEditor: View {
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) { Button("Cancel") { dismiss() } }
                 ToolbarItem(placement: .confirmationAction) { Button("Save", action: save) }
+            }
+        }
+    }
+
+    private var projectSettings: some View {
+        Section("Project and time") {
+            Picker("Project", selection: $quest.projectID) {
+                Text("None").tag(UUID?.none)
+                ForEach(book.allProjects.filter { $0.status != .archived || $0.id == quest.projectID }) {
+                    Text($0.name).tag(Optional($0.id))
+                }
+            }
+            TextField("Estimated minutes", value: binding(\.estimatedMinutes), format: .number)
+                .keyboardType(.numberPad)
+            if let project = book.project(for: quest) {
+                Picker("Board column", selection: $quest.projectColumnID) {
+                    Text("Default column").tag(UUID?.none)
+                    ForEach(project.columns) { Text($0.name).tag(Optional($0.id)) }
+                }
+                let candidates = book.quests.filter { $0.projectID == project.id && $0.id != quest.id }
+                if !candidates.isEmpty {
+                    DisclosureGroup("Prerequisite tasks") {
+                        ForEach(candidates) { task in
+                            Toggle(task.title, isOn: Binding(
+                                get: { quest.prerequisiteIDs?.contains(task.id) == true },
+                                set: { selected in
+                                    var ids = quest.prerequisiteIDs ?? []
+                                    if selected { ids.insert(task.id) } else { ids.remove(task.id) }
+                                    quest.prerequisiteIDs = ids
+                                }
+                            ))
+                        }
+                    }
+                }
             }
         }
     }

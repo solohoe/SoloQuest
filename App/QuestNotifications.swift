@@ -87,7 +87,8 @@ enum QuestNotifications {
             func append(_ date: Date, message: String) {
                 guard date > now, preferences.allows(date, calendar: calendar) else { return }
                 let id = prefix + quest.id.uuidString + "-" + String(Int(date.timeIntervalSince1970))
-                result.append(Reminder(id: id, title: quest.title, body: message, date: date))
+                let title = book.isPrivate(quest.id) ? "Private project task" : quest.title
+                result.append(Reminder(id: id, title: title, body: message, date: date))
             }
             if quest.period != .daily {
                 guard let deadline = quest.deadline, let day = deadline.date(in: calendar),

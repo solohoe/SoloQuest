@@ -21,3 +21,5 @@ Schema 9 adds optional planning-library records. Templates hold a frozen task co
 Schema 10 adds the optional life workspace, profile and inbox IDs, and profile references on tasks, routines, and skills. Existing records remain unassigned and visible in All profiles. Profile selection and work hours affect views, not reward eligibility. Inbox conversion creates the requested destination and removes the capture in a single profile write.
 
 Schema 11 adds optional daily plans keyed by civil day and active life-profile scope. Plans hold up to three quest IDs and an optional reflection. Review totals derive from active reward grants and recorded study sessions. Bulk decisions commit atomically alongside the existing occurrence transitions.
+
+Schema 12 adds optional project records and task project, board, prerequisite and estimate fields. Dependencies reference stable quest UUIDs in the same project. Weekly or one-time prerequisites use their latest recorded state on days without an occurrence. Existing completions remain recorded when a prerequisite is reopened. Project time totals derive from linked study sessions, each counted once per project.

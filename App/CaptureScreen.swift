@@ -65,6 +65,7 @@ private struct CaptureDetail: View {
     @State private var interpret = true
     @State private var showQuest = false
     @State private var quest: Quest?
+    @State private var project: TaskProject?
     @State private var confirmDiscard = false
 
     var body: some View {
@@ -85,6 +86,9 @@ private struct CaptureDetail: View {
                 Button("Task or daily quest") { edit(suggestion, as: .daily) }
                 Button("Monthly goal") { edit(suggestion, as: .monthly) }
                 Button("Yearly goal") { edit(suggestion, as: .yearly) }
+                Button("Project") {
+                    project = TaskProject(name: suggestion.title, lifeProfileID: item.lifeProfileID, start: suggestion.start)
+                }
                 Button("Reminder") { edit(suggestion, as: .daily, reminder: true) }
                 Button("Task template") {
                     let task = suggestion.task(period: .daily, profile: item.lifeProfileID)
@@ -101,6 +105,11 @@ private struct CaptureDetail: View {
             if !model.profile.questBook.lifeWorkspace.captures.contains(where: { $0.id == item.id }) { dismiss() }
         }) {
             if let quest { QuestEditor(model: model, quest: quest, captureID: item.id) }
+        }
+        .sheet(item: $project, onDismiss: {
+            if !model.profile.questBook.lifeWorkspace.captures.contains(where: { $0.id == item.id }) { dismiss() }
+        }) {
+            ProjectEditor(model: model, initial: $0, captureID: item.id)
         }
         .confirmationDialog("Discard this inbox item?", isPresented: $confirmDiscard) {
             Button("Discard", role: .destructive) {

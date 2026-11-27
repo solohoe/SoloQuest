@@ -118,6 +118,21 @@ struct ProfileBackup: Codable {
             try check(!capture.text.isEmpty && capture.text.count <= 1_000)
             if let profile = capture.lifeProfileID { try check(profileIDs.contains(profile)) }
         }
+        let projects = book.allProjects
+        try check(unique(projects.map(\.id)))
+        for project in projects {
+            try check(!project.name.isEmpty && valid(project.start) && valid(project.deadline))
+            try check(project.deadline.map { $0 >= project.start } ?? true)
+            try check((0...1_000_000).contains(project.estimateMinutes))
+            try check(!project.columns.isEmpty && unique(project.columns.map(\.id)))
+            try check(unique(project.milestones.map(\.id)) && project.milestones.allSatisfy { valid($0.due) })
+            if let scope = project.lifeProfileID { try check(profileIDs.contains(scope)) }
+        }
+        for quest in book.quests {
+            do { try book.validateDependencies(quest) }
+            catch { throw BackupError.invalidData }
+            if let estimate = quest.estimatedMinutes { try check((0...1_000_000).contains(estimate)) }
+        }
         let plans = book.dailyPlans ?? []
         try check(unique(plans.map { $0.day.widgetKey + "/" + ($0.lifeProfileID?.uuidString ?? "all") }))
         for plan in plans {

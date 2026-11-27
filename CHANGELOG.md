@@ -1,5 +1,9 @@
 # Changelog
 
+## Advanced productivity expansion
+
+- Added projects, custom boards, milestones, private display controls, and task prerequisites.
+
 ## Core productivity expansion
 
 - Added civil-date recurrence, date exceptions, temporary series and a future schedule view.

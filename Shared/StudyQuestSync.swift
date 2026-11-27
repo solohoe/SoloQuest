@@ -36,9 +36,9 @@ extension QuestBook {
             let newest = after[key]?.max { $0.ended < $1.ended }
             let day = key.occurrence ?? today
             let item = record(for: quest, on: day)
-            if item?.completedByStudy == true && !ready(quest, on: day) {
+            if item?.completedByStudy == true && !ready(quest, on: day, calendar: calendar) {
                 try? setStatus(.open, for: key.id, at: now, calendar: calendar, dayOverride: day, study: true)
-            } else if day <= today, let newest, (item?.status ?? .open) == .open, ready(quest, on: day) {
+            } else if day <= today, let newest, (item?.status ?? .open) == .open, ready(quest, on: day, calendar: calendar) {
                 try? setStatus(.complete, for: key.id, at: newest.ended, calendar: calendar,
                                dayOverride: day, study: true)
             }

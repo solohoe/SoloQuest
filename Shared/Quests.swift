@@ -128,6 +128,10 @@ struct Quest: Codable, Equatable, Identifiable {
     var recurrenceOptions: RecurrenceOptions?
     var repeatOrigin: UUID?
     var lifeProfileID: UUID?
+    var projectID: UUID?
+    var projectColumnID: UUID?
+    var prerequisiteIDs: Set<UUID>?
+    var estimatedMinutes: Int?
     var routineID: UUID?
     var routineEntryID: UUID?
     var occurrenceMoves: [QuestMove]?
@@ -199,6 +203,7 @@ struct QuestBook: Codable, Equatable {
     var library: PlanningLibrary?
     var workspace: LifeWorkspace?
     var dailyPlans: [DailyPlan]?
+    var projects: [TaskProject]?
 
     mutating func save(_ input: Quest, today: QuestDay = QuestDay()) throws {
         var quest = input
@@ -210,6 +215,11 @@ struct QuestBook: Codable, Equatable {
             return task.title.isEmpty ? nil : task
         }
         guard !quest.title.isEmpty else { throw QuestError.title }
+        try validateDependencies(quest)
+        if let column = quest.projectColumnID, project(for: quest)?.columns.contains(where: { $0.id == column }) != true {
+            quest.projectColumnID = nil
+        }
+        if let estimate = quest.estimatedMinutes { quest.estimatedMinutes = min(1_000_000, max(0, estimate)) }
         if quest.period != .daily {
             guard let due = quest.deadline, due >= quest.start else { throw QuestError.deadline }
         }
@@ -283,7 +293,8 @@ struct QuestBook: Codable, Equatable {
         }
     }
 
-    func ready(_ quest: Quest, on day: QuestDay) -> Bool {
+    func ready(_ quest: Quest, on day: QuestDay, calendar: Calendar = QuestDay.calendar) -> Bool {
+        guard unmetPrerequisites(quest, on: day, calendar: calendar).isEmpty else { return false }
         let record = record(for: quest, on: day)
         switch quest.measure {
         case .checklist: return true
@@ -304,7 +315,10 @@ struct QuestBook: Codable, Equatable {
         }
         var item = record(for: quest, on: day) ?? newRecord(quest, day: day, now: now)
         guard item.status != status else { return }
-        if status == .complete && !ready(quest, on: day) { throw QuestError.incomplete }
+        if status == .complete {
+            guard unmetPrerequisites(quest, on: day, calendar: calendar).isEmpty else { throw ProjectError.blocked }
+            guard ready(quest, on: day, calendar: calendar) else { throw QuestError.incomplete }
+        }
         let previousParent = item.parentID
         item.status = status
         item.completedByStudy = study && status == .complete ? true : nil

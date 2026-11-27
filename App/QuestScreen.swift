@@ -148,6 +148,7 @@ struct QuestScreen: View {
             }
             Button("Quick capture", systemImage: "tray.and.arrow.down") { capturing = true }
             NavigationLink("Inbox") { InboxScreen(model: model) }
+            NavigationLink("Projects") { ProjectScreen(model: model) }
             NavigationLink("Life profiles") { LifeProfileScreen(model: model) }
             NavigationLink("Routines and templates") { PlanningLibraryScreen(model: model) }
             NavigationLink("Copy a day or week") { ScheduleCopyScreen(model: model) }
@@ -280,6 +281,19 @@ struct QuestDetail: View {
                         }
                         .accessibilityAddTraits(checked ? .isSelected : [])
                         .disabled(!editable)
+                    }
+                }
+            }
+            if let project = book.project(for: quest) {
+                Section("Project") {
+                    LabeledContent("Project", value: project.name)
+                    let blocked = book.unmetPrerequisites(quest, on: day)
+                    if status == .open && !blocked.isEmpty {
+                        Text("Complete prerequisites first").font(.headline)
+                        ForEach(blocked) { prerequisite in Text(prerequisite.title) }
+                    }
+                    if let estimate = quest.estimatedMinutes, estimate > 0 {
+                        LabeledContent("Estimated time", value: "\(estimate) min")
                     }
                 }
             }

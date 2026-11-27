@@ -1,5 +1,11 @@
 # Project status
 
+## Advanced productivity, milestone 1
+
+Added Projects with profile assignment, task lists, prerequisites, milestones, custom board columns, pinning, status, priority, planned time and linked focus totals. Drag or use the Move to column menu on cards. Dependencies gate completion across in-app, study and widget entry points, and cycles are rejected. Projects can be created from the Inbox. Private projects hide tasks from widgets and suppress task names in reminders and study Live Activity details. Simulator verification is pending for this milestone.
+
+Calendar, time blocks, attachment management, recurring project templates and task-specific focus improvements are subsequent work.
+
 ## Productivity expansion, milestone 5
 
 Added Morning Briefing and Evening Review to Home, with up to three daily priorities per profile, workload and deadline summaries, routine shortcuts, daily rewards and study totals, bulk unfinished-task decisions, next-day previews, and optional reflections. Moved work remains visible in review history. Projects, scheduled time blocks, dungeons, and personal record summaries can be included as those features arrive. [Simulator run 16](https://github.com/solohoe/SoloQuest/actions/runs/46069175440) built the app and widgets, passed 45 unit and 2 UI tests, and uploaded the artifact. The first run exposed a Swift type-check timeout in the quest error handler, resolved on the verified retry.
