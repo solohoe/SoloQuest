@@ -165,6 +165,8 @@ extension Profile {
                 metrics.missed.append(ReviewMissedGoal(id: goal.id, name: goal.title, deadline: deadline))
             }
         }
+        metrics.missed += openProjectDeadlines(scope: scope).filter { $0.deadline < asOf && inRange($0.deadline) }
+        metrics.missed.sort { $0.deadline < $1.deadline }
         let scopedRewards = scope.map { scope in
             Set(book.records.filter { byID[$0.questID]?.lifeProfileID == scope }.map { "quest-" + $0.id.uuidString })
                 .union(study.sessions.filter { reviewSessionScope($0, quests: byID) == scope }.map { "study-" + $0.id.uuidString })
@@ -204,6 +206,22 @@ extension Profile {
         metrics.byProject = breakdown(projectTime, names: projects)
         metrics.bySkill = breakdown(skillTime, names: skills)
         return metrics
+    }
+
+    private func openProjectDeadlines(scope: UUID?) -> [ReviewMissedGoal] {
+        questBook.allProjects.filter {
+            $0.status != .archived && $0.status != .completed && (scope == nil || $0.lifeProfileID == scope)
+        }.flatMap { project in
+            var rows: [ReviewMissedGoal] = []
+            if let due = project.deadline {
+                rows.append(ReviewMissedGoal(id: project.id, name: project.name, deadline: due))
+            }
+            rows += project.milestones.compactMap { item in
+                guard !item.done, let due = item.due else { return nil }
+                return ReviewMissedGoal(id: item.id, name: item.title, deadline: due)
+            }
+            return rows
+        }
     }
 
     private func reviewSessionScope(_ session: StudySession, quests: [UUID: Quest]) -> UUID? {
