@@ -2,7 +2,7 @@
 
 ## Advanced productivity, milestone 4
 
-Added explainable task recommendations using task and project priority, deadlines, pinned priorities, prerequisites, time estimates, chosen energy and profile scope. The Eisenhower view supports manual urgency and importance overrides. Numeric long-term goals show daily and weekly pace, recent progress and a projected completion date when data supports it. Forecasts use observed changes, linked completions and duration credits. Legacy manual progress remains in the overall total. Simulator verification is pending.
+Added explainable task recommendations using task and project priority, deadlines, pinned priorities, prerequisites, time estimates, chosen energy and profile scope. The Eisenhower view supports manual urgency and importance overrides. Numeric long-term goals show daily and weekly pace, recent progress and a projected completion date when data supports it. Forecasts use observed changes, linked completions and duration credits. Legacy manual progress remains in the overall total. [Simulator run 20](https://github.com/solohoe/SoloQuest/actions/runs/46073456332) compiled the app and widgets, passed 56 unit and 2 UI tests, and uploaded the simulator artifact.
 
 Periodic reviews, search, and saved filters are next.
 
