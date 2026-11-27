@@ -313,38 +313,10 @@ struct QuestBook: Codable, Equatable {
 
     mutating func reorder(_ ids: [UUID]) {
         let selected = Set(ids)
-        let existing = quests.filter { selected.contains(    mutating func move(_ id: UUID, before other: UUID) {
-        guard id != other, let index = quests.firstIndex(where: { $0.id == id }),
-              quests.contains(where: { $0.id == other }) else { return }
-        let quest = quests.remove(at: index)
-        if let destination = quests.firstIndex(where: { $0.id == other }) {
-            quests.insert(quest, at: destination)
-        }
-    }.id) }
+        let existing = quests.filter { selected.contains($0.id) }
         guard existing.count == ids.count else { return }
-        let byID = Dictionary(uniqueKeysWithValues: existing.map { (    mutating func move(_ id: UUID, before other: UUID) {
-        guard id != other, let index = quests.firstIndex(where: { $0.id == id }),
-              quests.contains(where: { $0.id == other }) else { return }
-        let quest = quests.remove(at: index)
-        if let destination = quests.firstIndex(where: { $0.id == other }) {
-            quests.insert(quest, at: destination)
-        }
-    }.id,     mutating func move(_ id: UUID, before other: UUID) {
-        guard id != other, let index = quests.firstIndex(where: { $0.id == id }),
-              quests.contains(where: { $0.id == other }) else { return }
-        let quest = quests.remove(at: index)
-        if let destination = quests.firstIndex(where: { $0.id == other }) {
-            quests.insert(quest, at: destination)
-        }
-    }) })
-        var ordered = ids.compactMap { byID[    mutating func move(_ id: UUID, before other: UUID) {
-        guard id != other, let index = quests.firstIndex(where: { $0.id == id }),
-              quests.contains(where: { $0.id == other }) else { return }
-        let quest = quests.remove(at: index)
-        if let destination = quests.firstIndex(where: { $0.id == other }) {
-            quests.insert(quest, at: destination)
-        }
-    }] }.makeIterator()
+        let byID = Dictionary(uniqueKeysWithValues: existing.map { ($0.id, $0) })
+        var ordered = ids.compactMap { byID[$0] }.makeIterator()
         for index in quests.indices where selected.contains(quests[index].id) {
             if let quest = ordered.next() { quests[index] = quest }
         }
