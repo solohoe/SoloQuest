@@ -1,0 +1,9 @@
+# Architecture
+
+SoloQuest targets iOS 18. SwiftUI presents the five primary tabs. XcodeGen defines the app, widget extension, and simulator tests from source controlled on Windows. GitHub Actions runs Xcode and retains test results and the simulator app.
+
+Phase 1 stores a small versioned Codable document behind a single transactional API shared by the app, widget and intent. A separate advisory lock file serializes cross-process reads and writes, and atomic replacement commits the document. Application Support is used for the unsigned app when its App Group is unavailable. The widget and widget action require the group and display an unavailable state when it cannot be opened. Signed group builds should keep the same app and group identifiers throughout testing and upgrades.
+
+The foundation snapshot is deliberately small. Before quest and reward history grows, introduce a transactional SQLite store in the same group and migrate the snapshot with a single atomic transaction. Keep platform-specific dependencies outside the domain rules and use immutable historical occurrences and reward-source keys.
+
+Widget refreshes are under system control. Lock Screen actions can require authentication. Live Activities are separate views with system-managed lifetimes. The foundation focus timer derives its display from a persisted deadline. It does not depend on background execution. An app foreground reconciliation ends expired activities and clears stored timers. Physical-device tests must verify group provisioning, widget action refresh, notification behavior and Dynamic Island. See [Apple’s interactivity guidance](https://developer.apple.com/documentation/widgetkit/adding-interactivity-to-widgets-and-live-activities) and [ActivityKit guidance](https://developer.apple.com/documentation/activitykit/displaying-live-data-with-live-activities).

@@ -1,0 +1,62 @@
+name: iOS Simulator
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ios-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  simulator:
+    runs-on: macos-15
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - name: Generate project
+        run: |
+          xcodebuild -version
+          brew list --versions xcodegen || brew install xcodegen
+          xcodegen generate
+      - name: Choose an available iPhone simulator
+        id: simulator
+        run: |
+          xcrun simctl list devices available --json > "$RUNNER_TEMP/simulators.json"
+          python3 - "$RUNNER_TEMP/simulators.json" >> "$GITHUB_OUTPUT" <<'PY'
+          import json
+          import sys
+
+          with open(sys.argv[1]) as source:
+              devices = json.load(source)["devices"]
+          ios = [(tuple(map(int, runtime.split(".iOS-")[1].split("-"))), device)
+                 for runtime, entries in devices.items() if ".iOS-" in runtime
+                 for device in entries if device["name"].startswith("iPhone")]
+          if not ios:
+              sys.exit("No available iPhone simulator on the selected runner image.")
+          runtime, device = max(ios, key=lambda entry: entry[0])
+          print("id=" + device["udid"])
+          PY
+      - name: Build and test
+        env:
+          SIMULATOR_ID: ${{ steps.simulator.outputs.id }}
+        run: |
+          set -o pipefail
+          xcodebuild test -project SoloQuest.xcodeproj -scheme SoloQuest \
+            -destination "platform=iOS Simulator,id=$SIMULATOR_ID" \
+            -derivedDataPath DerivedData -resultBundlePath SoloQuest.xcresult \
+            -parallel-testing-enabled NO CODE_SIGNING_ALLOWED=NO | tee xcodebuild.log
+      - name: Package simulator app
+        if: success()
+        run: ditto -c -k --keepParent DerivedData/Build/Products/Debug-iphonesimulator/SoloQuest.app SoloQuest-Simulator.zip
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: SoloQuest-simulator
+          path: |
+            SoloQuest.xcresult
+            SoloQuest-Simulator.zip
+            xcodebuild.log

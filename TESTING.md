@@ -1,0 +1,7 @@
+# Testing
+
+The macOS workflow runs hosted XCTest for default and reopened profiles, timer deadline behavior, concurrent store writes and future schema preservation. XCUITest checks skipping onboarding, navigation and starting and stopping a focus session.
+
+Windows can check repository contents, configuration, scripts and archive integrity. Xcode generation, app compilation, XCTest and XCUITest run on macOS. App Group access, Lock Screen authentication, widget refresh, perceived timer accuracy, suspension and Dynamic Island require a provisioned iPhone to verify.
+
+On device, add the Small Wins widget to both screens, record one win from each entry point and verify a single increment in the app. Start focus, lock and resume the phone, then verify the countdown remains accurate and stopping clears the activity. Repeat with Live Activities disabled. Test across fresh install and update before relying on the store.

@@ -1,0 +1,5 @@
+# App Store readiness
+
+Public-release work requires explicit authorization. The current project uses provisional names and identifiers and requires production icon assets, screenshots, description, age rating, supported-device coverage and an accessibility review. Confirm trademark and App Store name availability before committing to the brand.
+
+Before distribution, check the current SDK requirement, App Review Guidelines, app privacy disclosures, privacy manifests and required-reason API declarations. Prepare a public privacy policy and link it in the app and store metadata. Review account-deletion rules if accounts are added, and review purchase rules if monetization is authorized. Audit asset licensing and export compliance. [App Review Guidelines](https://developer.apple.com/app-store/review/guidelines/) · [Submission requirements](https://developer.apple.com/news/upcoming-requirements/) · [App privacy details](https://developer.apple.com/app-store/app-privacy-details/) · [Privacy manifests](https://developer.apple.com/documentation/bundleresources/privacy-manifest-files)

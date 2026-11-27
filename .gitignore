@@ -1,0 +1,15 @@
+/SoloQuest.xcodeproj/
+/DerivedData/
+/build/
+.build/
+.DS_Store
+*.xcuserstate
+xcuserdata/
+*.xcresult
+*.ipa
+*.xcarchive
+*.p12
+*.mobileprovision
+*.p8
+.env
+.env.*

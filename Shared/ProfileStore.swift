@@ -1,0 +1,100 @@
+import Darwin
+import Foundation
+
+struct Profile: Codable, Equatable {
+    let version: Int
+    var characterName: String
+    var onboardingComplete: Bool
+    var survivalEnabled: Bool
+    var smallWins: Int
+    var focusEnd: Date?
+
+    init() {
+        version = 1
+        characterName = ""
+        onboardingComplete = false
+        survivalEnabled = false
+        smallWins = 0
+        focusEnd = nil
+    }
+
+    var displayName: String { characterName.isEmpty ? "Adventurer" : characterName }
+
+    func activeFocus(at date: Date = .now) -> Date? {
+        focusEnd.flatMap { $0 > date ? $0 : nil }
+    }
+}
+
+enum StoreError: Error {
+    case groupUnavailable
+    case unsupportedVersion(Int)
+    case fileLock(Int32)
+    case tallyLimit
+}
+
+struct ProfileStore: Sendable {
+    static let groupID = "group.com.soloquest.personal"
+
+    let folder: URL
+
+    static func shared() throws -> Self {
+        guard let folder = FileManager.default.containerURL(
+            forSecurityApplicationGroupIdentifier: groupID
+        ) else { throw StoreError.groupUnavailable }
+        return Self(folder: folder.appending(path: "SoloQuest", directoryHint: .isDirectory))
+    }
+
+    func read() throws -> Profile {
+        try withLock(exclusive: false) { try load() }
+    }
+
+    @discardableResult
+    func update(_ change: (inout Profile) throws -> Void) throws -> Profile {
+        try withLock(exclusive: true) {
+            var profile = try load()
+            try change(&profile)
+            try JSONEncoder().encode(profile).write(to: dataURL, options: .atomic)
+            return profile
+        }
+    }
+
+    func recordWin() throws -> Profile {
+        try update { profile in
+            guard profile.smallWins < Int.max else { throw StoreError.tallyLimit }
+            profile.smallWins += 1
+        }
+    }
+
+    private var dataURL: URL { folder.appending(path: "profile.json") }
+
+    private func load() throws -> Profile {
+        struct Header: Decodable { let version: Int }
+        let data: Data
+        do {
+            data = try Data(contentsOf: dataURL)
+        } catch let error as CocoaError where error.code == .fileReadNoSuchFile {
+            return Profile()
+        }
+        let header = try JSONDecoder().decode(Header.self, from: data)
+        switch header.version {
+        case 1: return try JSONDecoder().decode(Profile.self, from: data)
+        default: throw StoreError.unsupportedVersion(header.version)
+        }
+    }
+
+    private func withLock<T>(exclusive: Bool, _ operation: () throws -> T) throws -> T {
+        try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+        let descriptor = folder.appending(path: "profile.lock").withUnsafeFileSystemRepresentation {
+            path in path.map { Darwin.open($0, O_CREAT | O_RDWR, mode_t(0o600)) } ?? -1
+        }
+        guard descriptor >= 0 else { throw StoreError.fileLock(errno) }
+        defer { Darwin.close(descriptor) }
+
+        while flock(descriptor, exclusive ? LOCK_EX : LOCK_SH) != 0 {
+            let code = errno
+            if code != EINTR { throw StoreError.fileLock(code) }
+        }
+        defer { flock(descriptor, LOCK_UN) }
+        return try operation()
+    }
+}

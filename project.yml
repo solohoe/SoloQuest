@@ -1,0 +1,64 @@
+name: SoloQuest
+options:
+  deploymentTarget:
+    iOS: "18.0"
+settings:
+  base:
+    SWIFT_VERSION: "5.0"
+    TARGETED_DEVICE_FAMILY: 1
+    MARKETING_VERSION: "0.1.0"
+    CURRENT_PROJECT_VERSION: "1"
+targets:
+  SoloQuest:
+    type: application
+    platform: iOS
+    sources: [App, Shared]
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.soloquest.personal
+        INFOPLIST_FILE: Config/App.plist
+      configs:
+        Release:
+          CODE_SIGN_ENTITLEMENTS: Config/SharedGroup.entitlements
+    dependencies:
+      - target: SoloQuestWidgets
+        embed: true
+  SoloQuestWidgets:
+    type: app-extension
+    platform: iOS
+    sources: [Widgets, Shared]
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.soloquest.personal.widgets
+        APPLICATION_EXTENSION_API_ONLY: YES
+        INFOPLIST_FILE: Config/Widgets.plist
+      configs:
+        Release:
+          CODE_SIGN_ENTITLEMENTS: Config/SharedGroup.entitlements
+  SoloQuestTests:
+    type: bundle.unit-test
+    platform: iOS
+    sources: [Tests]
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.soloquest.personal.tests
+        GENERATE_INFOPLIST_FILE: YES
+    dependencies:
+      - target: SoloQuest
+  SoloQuestUITests:
+    type: bundle.ui-testing
+    platform: iOS
+    sources: [UITests]
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.soloquest.personal.uitests
+        GENERATE_INFOPLIST_FILE: YES
+    dependencies:
+      - target: SoloQuest
+schemes:
+  SoloQuest:
+    build:
+      targets:
+        SoloQuest: all
+    test:
+      targets: [SoloQuestTests, SoloQuestUITests]
