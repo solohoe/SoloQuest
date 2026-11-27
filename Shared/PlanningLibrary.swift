@@ -18,6 +18,7 @@ struct TaskRoutine: Codable, Equatable, Identifiable {
     var notes = ""
     var entries: [RoutineEntry] = []
     var archived = false
+    var lifeProfileID: UUID?
 }
 
 struct PlanningLibrary: Codable, Equatable {
@@ -58,7 +59,7 @@ extension QuestBook {
         return saveTemplate(from: task)
     }
 
-    private mutating func saveTemplate(from task: Quest) -> UUID {
+    mutating func saveTemplate(from task: Quest) -> UUID {
         var library = planningLibrary
         let source = task.repeatOrigin ?? task.id
         let frozen = task.templateConfiguration
@@ -104,7 +105,13 @@ extension QuestBook {
         var draft = self
         for entry in routine.entries {
             guard let date = calendar.date(byAdding: .day, value: entry.offset, to: base) else { throw PlanningError.date }
-            try draft.addTemplate(entry.templateID, on: QuestDay(date, calendar: calendar), today: today)
+            guard let template = draft.planningLibrary.templates.first(where: { $0.id == entry.templateID }) else {
+                throw PlanningError.missing
+            }
+            var task = template.task
+            task.lifeProfileID = routine.lifeProfileID ?? task.lifeProfileID
+            _ = try draft.addCopy(of: task, source: template.source, to: QuestDay(date, calendar: calendar),
+                                  today: today, calendar: calendar)
         }
         self = draft
     }
@@ -142,6 +149,7 @@ extension QuestBook {
             task.repeatOrigin = template.source
             task.start = QuestDay(date, calendar: calendar)
             task.recurrence = recurrence
+            task.lifeProfileID = routine.lifeProfileID ?? task.lifeProfileID
             task.routineID = id
             task.routineEntryID = entry.id
             try draft.save(task, today: today)
@@ -196,7 +204,7 @@ extension QuestBook {
             guard let offset = start.distance(to: row.from, calendar: calendar), (0...6).contains(offset) else { return nil }
             return RoutineEntry(templateID: draft.saveTemplate(from: row.task), offset: offset)
         }
-        try draft.saveRoutine(TaskRoutine(title: name, entries: entries))
+        try draft.saveRoutine(TaskRoutine(title: name, entries: entries, lifeProfileID: activeLifeProfile?.id))
         self = draft
     }
 

@@ -18,7 +18,9 @@ struct ScheduleCopyScreen: View {
             }
             Button("Preview schedule") {
                 let start = QuestDay(source)
-                let rows = model.profile.questBook.previewCopy(from: start, to: QuestDay(target), days: days)
+                let book = model.profile.questBook
+                let rows = book.previewCopy(from: start, to: QuestDay(target), days: days)
+                    .filter { book.matchesLifeProfile($0.task.lifeProfileID) }
                 preview = CopyPreview(start: start, rows: rows)
             }
         }

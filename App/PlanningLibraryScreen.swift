@@ -6,27 +6,28 @@ struct PlanningLibraryScreen: View {
     @State private var showArchived = false
 
     var body: some View {
-        let library = model.profile.questBook.planningLibrary
+        let book = model.profile.questBook
+        let library = book.planningLibrary
         List {
             Section("Routines") {
                 if library.routines.isEmpty {
                     Text("Create a routine from saved tasks or a copied schedule.").foregroundStyle(.secondary)
                 }
-                ForEach(library.routines.filter { showArchived || !$0.archived }) { routine in
+                ForEach(library.routines.filter { (showArchived || !$0.archived) && book.matchesLifeProfile($0.lifeProfileID) }) { routine in
                     NavigationLink {
                         RoutineDetails(model: model, id: routine.id)
                     } label: {
                         LabeledContent(routine.title, value: routine.archived ? "Archived" : "\(routine.entries.count) tasks")
                     }
                 }
-                Button("New routine", systemImage: "plus") { editing = TaskRoutine() }
+                Button("New routine", systemImage: "plus") { editing = TaskRoutine(lifeProfileID: book.activeLifeProfile?.id) }
                 Toggle("Show archived routines", isOn: $showArchived)
             }
             Section("Task templates") {
                 if library.templates.isEmpty {
                     Text("Save a task as a template from its detail screen.").foregroundStyle(.secondary)
                 }
-                ForEach(library.templates) { template in
+                ForEach(library.templates.filter { book.matchesLifeProfile($0.task.lifeProfileID) }) { template in
                     NavigationLink(template.task.title) {
                         TemplateDetails(model: model, template: template)
                     }
@@ -155,6 +156,12 @@ private struct RoutineEditor: View {
             Form {
                 TextField("Name", text: $routine.title)
                 TextField("Notes", text: $routine.notes, axis: .vertical)
+                if !model.profile.questBook.lifeWorkspace.profiles.isEmpty {
+                    Picker("Life profile", selection: $routine.lifeProfileID) {
+                        Text("Unassigned").tag(UUID?.none)
+                        ForEach(model.profile.questBook.lifeWorkspace.profiles) { Text($0.name).tag(Optional($0.id)) }
+                    }
+                }
                 Section("Scheduled tasks") {
                     ForEach($routine.entries) { $entry in
                         if let template = templates.first(where: { $0.id == entry.templateID }) {

@@ -17,6 +17,7 @@ struct WidgetQuestData {
     let level: Int
     let health: Int?
     let quests: [WidgetQuest]
+    let nextVisibilityChange: Date?
 
     var completed: Int { quests.filter(\.complete).count }
     var next: WidgetQuest? { quests.first { !$0.complete && !$0.skipped } }
@@ -29,7 +30,12 @@ struct WidgetQuestData {
         health = profile.survivalEnabled ? profile.progression.health : nil
         let today = day
         let book = profile.questBook
-        quests = book.quests.compactMap { quest in
+        nextVisibilityChange = book.lifeWorkspace.profiles.filter {
+            $0.hideOutsideHours && $0.workdays.contains(calendar.component(.weekday, from: date))
+        }.flatMap { [$0.opensAt, $0.closesAt] }.compactMap { minute in
+            calendar.date(bySettingHour: minute / 60, minute: minute % 60, second: 0, of: date)
+        }.filter { $0 > date }.min()
+        quests = book.agenda(book.quests, at: date, selectedOnly: false, calendar: calendar).compactMap { quest in
             guard quest.period == .daily, quest.isScheduled(on: today, calendar: calendar) else { return nil }
             let status = book.record(for: quest, on: today)?.status ?? .open
             guard status != .excused else { return nil }
@@ -54,6 +60,7 @@ extension ProfileStore {
             guard expectedDay == day.widgetKey,
                   let quest = profile.questBook.quests.first(where: { $0.id == id }),
                   quest.period == .daily, quest.isScheduled(on: day, calendar: calendar),
+                  !profile.questBook.agenda([quest], at: date, selectedOnly: false, calendar: calendar).isEmpty,
                   (profile.questBook.record(for: quest, on: day)?.status ?? .open) == .open,
                   profile.questBook.ready(quest, on: day) else { return }
             try profile.questBook.setStatus(.complete, for: id, at: date, calendar: calendar)

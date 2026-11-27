@@ -6,9 +6,11 @@ struct QuestEditor: View {
     @State private var quest: Quest
     @State private var validation: String?
     @State private var exceptionDate = Date.now
+    let captureID: UUID?
 
-    init(model: ProfileModel, quest: Quest) {
+    init(model: ProfileModel, quest: Quest, captureID: UUID? = nil) {
         self.model = model
+        self.captureID = captureID
         _quest = State(initialValue: quest)
     }
 
@@ -25,6 +27,12 @@ struct QuestEditor: View {
                     TextField("Title", text: $quest.title)
                     TextField("Description", text: $quest.details, axis: .vertical)
                     TextField("Category", text: $quest.category)
+                    if !book.lifeWorkspace.profiles.isEmpty {
+                        Picker("Life profile", selection: $quest.lifeProfileID) {
+                            Text("Unassigned").tag(UUID?.none)
+                            ForEach(book.lifeWorkspace.profiles) { Text($0.name).tag(Optional($0.id)) }
+                        }
+                    }
                     Picker("Icon", selection: $quest.icon) {
                         Label("Flag", systemImage: "flag").tag("flag")
                         Label("Book", systemImage: "book").tag("book")
@@ -264,7 +272,10 @@ struct QuestEditor: View {
             var preview = book
             try preview.save(edited)
             let ask = edited.reminder != nil && existing?.reminder == nil
-            if model.changeQuests({ try $0.save(edited) }, requestReminderPermission: ask) {
+            if model.changeQuests({ book in
+                if let captureID { try book.convertCapture(captureID, to: edited) }
+                else { try book.save(edited) }
+            }, requestReminderPermission: ask) {
                 dismiss()
             }
         } catch {

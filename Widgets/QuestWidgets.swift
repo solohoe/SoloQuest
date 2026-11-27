@@ -19,7 +19,8 @@ private struct QuestProvider: TimelineProvider {
         let entry = current()
         let calendar = QuestDay.calendar
         let midnight = calendar.dateInterval(of: .day, for: entry.date)?.end ?? entry.date.addingTimeInterval(3_600)
-        let next = entry.data == nil ? min(midnight, entry.date.addingTimeInterval(900)) : midnight
+        let next = entry.data.map { min(midnight, $0.nextVisibilityChange ?? midnight) }
+            ?? min(midnight, entry.date.addingTimeInterval(900))
         completion(Timeline(entries: [entry], policy: .after(next)))
     }
 

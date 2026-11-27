@@ -105,6 +105,19 @@ struct ProfileBackup: Codable {
                 try check(parent != item.questID && questIDs.contains(parent))
             }
         }
+        let workspace = book.lifeWorkspace
+        try check(unique(workspace.profiles.map(\.id)) && unique(workspace.captures.map(\.id)))
+        let profileIDs = Set(workspace.profiles.map(\.id))
+        if let active = workspace.activeProfileID { try check(profileIDs.contains(active)) }
+        for profile in workspace.profiles {
+            try check(!profile.name.isEmpty && (0..<1440).contains(profile.opensAt)
+                      && (1...1440).contains(profile.closesAt) && profile.opensAt < profile.closesAt)
+            try check(!profile.workdays.isEmpty && profile.workdays.allSatisfy { (1...7).contains($0) })
+        }
+        for capture in workspace.captures {
+            try check(!capture.text.isEmpty && capture.text.count <= 1_000)
+            if let profile = capture.lifeProfileID { try check(profileIDs.contains(profile)) }
+        }
         let library = book.planningLibrary
         try check(unique(library.templates.map(\.id)) && unique(library.routines.map(\.id)))
         let templateIDs = Set(library.templates.map(\.id))

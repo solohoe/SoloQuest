@@ -6,6 +6,7 @@ struct QuestScreen: View {
     @State private var period: QuestPeriod = .daily
     @State private var showAll = false
     @State private var repeatQuest: Quest?
+    @State private var capturing = false
     @State private var moving: QuestMoveDraft?
     @State private var draft: Quest?
 
@@ -20,6 +21,11 @@ struct QuestScreen: View {
                 Button("New quest", systemImage: "plus") {
                     var quest = Quest()
                     quest.period = period
+                    if let profile = model.profile.questBook.activeLifeProfile {
+                        quest.lifeProfileID = profile.id
+                        quest.recurrence = profile.defaultRecurrence
+                        quest.weekdays = profile.workdays
+                    }
                     if period != .daily {
                         let component: Calendar.Component = period == .monthly ? .month : .year
                         if let end = QuestDay.calendar.dateInterval(of: component, for: .now)?.end,
@@ -31,6 +37,7 @@ struct QuestScreen: View {
                 }
             }
         }
+        .sheet(isPresented: $capturing) { CaptureScreen(model: model) }
         .sheet(item: $draft) { quest in
             QuestEditor(model: model, quest: quest)
         }
@@ -64,9 +71,11 @@ struct QuestScreen: View {
     private func list(now: Date) -> some View {
         let day = QuestDay(now)
         let book = model.profile.questBook
-        let quests = showAll ? book.quests.filter { $0.period == period } : book.visible(period, today: day)
+        let source = showAll ? book.quests.filter { $0.period == period } : book.visible(period, today: day)
+        let quests = book.agenda(source, at: now, showHidden: showAll)
         return List {
             Section {
+                LifeProfileMenu(model: model)
                 if dynamicTypeSize.isAccessibilitySize {
                     periodPicker.pickerStyle(.menu)
                 } else {
@@ -137,6 +146,9 @@ struct QuestScreen: View {
             } header: {
                 Text(period == .daily && !showAll ? "Today" : "\(period.title) quests")
             }
+            Button("Quick capture", systemImage: "tray.and.arrow.down") { capturing = true }
+            NavigationLink("Inbox") { InboxScreen(model: model) }
+            NavigationLink("Life profiles") { LifeProfileScreen(model: model) }
             NavigationLink("Routines and templates") { PlanningLibraryScreen(model: model) }
             NavigationLink("Copy a day or week") { ScheduleCopyScreen(model: model) }
             NavigationLink("Unfinished task settings") { UnfinishedTaskSettings(model: model) }
@@ -186,7 +198,7 @@ struct TodayQuestSummary: View {
     var body: some View {
         let book = model.profile.questBook
         let day = QuestDay(now)
-        let scheduled = book.visible(.daily, today: day)
+        let scheduled = book.agenda(book.visible(.daily, today: day), at: now)
         let counted = scheduled.filter { book.record(for: $0, on: day)?.status != .excused }
         let completed = counted.filter { book.record(for: $0, on: day)?.status == .complete }.count
 

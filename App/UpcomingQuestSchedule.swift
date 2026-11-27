@@ -8,7 +8,7 @@ struct UpcomingQuestSchedule: View {
     var body: some View {
         let day = QuestDay(date)
         let book = model.profile.questBook
-        let tasks = book.visible(.daily, today: day)
+        let tasks = book.visible(.daily, today: day).filter { book.matchesLifeProfile($0.lifeProfileID) }
         List {
             DatePicker("Date", selection: $date, displayedComponents: .date)
             Section("Scheduled tasks") {

@@ -84,8 +84,10 @@ extension QuestBook {
         guard previous < today else { return false }
         unfinishedCheckedThrough = today
         var moved = false
+        let profiles = Dictionary(uniqueKeysWithValues: lifeWorkspace.profiles.map { ($0.id, $0) })
         for quest in quests where quest.period == .daily && !quest.paused {
-            let policy = quest.unfinishedPolicy ?? defaultUnfinishedPolicy ?? .fresh
+            let localDefault = quest.lifeProfileID.flatMap { profiles[$0]?.unfinishedPolicy }
+            let policy = quest.unfinishedPolicy ?? localDefault ?? defaultUnfinishedPolicy ?? .fresh
             guard policy != .fresh else { continue }
 
             // A saved, unfinished occurrence takes precedence over an empty one.

@@ -6,6 +6,7 @@ struct RootView: View {
     @ObservedObject var model: ProfileModel
     @Environment(\.scenePhase) private var scenePhase
     @State private var editingProfile = false
+    @State private var capturing = false
     @State private var selectedTab: AppTab = .home
 
     var body: some View {
@@ -66,6 +67,11 @@ struct RootView: View {
                 }
                 .padding(.vertical, 12)
             }
+            Section("Planning") {
+                LifeProfileMenu(model: model)
+                Button("Quick capture", systemImage: "tray.and.arrow.down") { capturing = true }
+                NavigationLink("Inbox") { InboxScreen(model: model) }
+            }
             TimelineView(.everyMinute) { context in
                 TodayQuestSummary(model: model, now: context.date)
             }
@@ -81,6 +87,7 @@ struct RootView: View {
             }
         }
         .navigationTitle("SoloQuest")
+        .sheet(isPresented: $capturing) { CaptureScreen(model: model) }
     }
 
 

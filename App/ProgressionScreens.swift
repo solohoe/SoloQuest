@@ -51,7 +51,8 @@ struct SkillBookScreen: View {
 
     var body: some View {
         let progression = model.profile.progression
-        let skills = progression.skills.filter { showArchived || !$0.archived }
+        let book = model.profile.questBook
+        let skills = progression.skills.filter { (showArchived || !$0.archived) && book.matchesLifeProfile($0.lifeProfileID) }
         let scale = progression.settings.curveScale
         let totalXP = progression.skills.map { progression.xp(for: $0.id) }
         List {
@@ -91,6 +92,7 @@ struct SkillBookScreen: View {
                         Button(template) {
                             var skill = Skill()
                             skill.name = template
+                            skill.lifeProfileID = book.activeLifeProfile?.id
                             draft = skill
                         }
                     }
@@ -101,11 +103,11 @@ struct SkillBookScreen: View {
         .toolbar {
             ToolbarItem(placement: .topBarLeading) { EditButton() }
             ToolbarItem(placement: .topBarTrailing) {
-                Button("New skill", systemImage: "plus") { draft = Skill() }
+                Button("New skill", systemImage: "plus") { draft = Skill(lifeProfileID: book.activeLifeProfile?.id) }
             }
         }
         .sheet(item: $draft) { skill in
-            SkillEditor(skill: skill) { edited in
+            SkillEditor(skill: skill, profiles: book.lifeWorkspace.profiles) { edited in
                 model.changeProgression { try $0.saveSkill(edited) }
             }
         }
@@ -153,10 +155,12 @@ struct SkillBookScreen: View {
 private struct SkillEditor: View {
     @Environment(\.dismiss) private var dismiss
     @State private var skill: Skill
+    let profiles: [LifeProfile]
     let save: (Skill) -> Void
 
-    init(skill: Skill, save: @escaping (Skill) -> Void) {
+    init(skill: Skill, profiles: [LifeProfile], save: @escaping (Skill) -> Void) {
         _skill = State(initialValue: skill)
+        self.profiles = profiles
         self.save = save
     }
 
@@ -171,6 +175,12 @@ private struct SkillEditor: View {
                 }
                 Picker("Color", selection: $skill.color) {
                     ForEach(["green", "blue", "orange", "purple"], id: \.self) { Text($0.capitalized).tag($0) }
+                }
+                if !profiles.isEmpty {
+                    Picker("Life profile", selection: $skill.lifeProfileID) {
+                        Text("Unassigned").tag(UUID?.none)
+                        ForEach(profiles) { Text($0.name).tag(Optional($0.id)) }
+                    }
                 }
                 Toggle("Archived", isOn: $skill.archived)
             }

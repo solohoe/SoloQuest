@@ -127,6 +127,7 @@ struct Quest: Codable, Equatable, Identifiable {
     var healthReward: Int?
     var recurrenceOptions: RecurrenceOptions?
     var repeatOrigin: UUID?
+    var lifeProfileID: UUID?
     var routineID: UUID?
     var routineEntryID: UUID?
     var occurrenceMoves: [QuestMove]?
@@ -196,6 +197,7 @@ struct QuestBook: Codable, Equatable {
     var defaultUnfinishedPolicy: UnfinishedPolicy?
     var unfinishedCheckedThrough: QuestDay?
     var library: PlanningLibrary?
+    var workspace: LifeWorkspace?
 
     mutating func save(_ input: Quest, today: QuestDay = QuestDay()) throws {
         var quest = input

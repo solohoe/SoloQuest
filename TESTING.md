@@ -18,3 +18,5 @@ The first expansion milestone tests leap days, month-end anchors, date exception
 Milestone 2 tests occurrence identity, subtask preservation, destination conflicts, moved study minutes, backup round trips and idempotent carry across multiple missed days.
 
 Milestone 3 tests template reuse, fresh occurrence creation, week offsets, copy deduplication, routine pause history and backup round trips.
+
+Milestone 4 tests capture parsing and conversion, profile filtering, work hours, backups, and shared progression. Install a signed build to verify Siri and Shortcuts capture.

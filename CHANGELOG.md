@@ -6,6 +6,7 @@
 - Added repeat tomorrow and repeat on another date with existing-occurrence reuse.
 - Added Continue, Reschedule, move history and unfinished-task policies.
 - Added task templates, routines and a preview for copying historical schedules.
+- Added local quick capture, life profiles and a capture Shortcut.
 
 ## Phase 7 development
 

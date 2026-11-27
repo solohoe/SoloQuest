@@ -81,6 +81,7 @@ final class ProfileModel: ObservableObject {
             return true
         } catch {
             problem = (error as? QuestError)?.errorDescription ?? (error as? PlanningError)?.errorDescription ??
+                (error as? LifePlanningError)?.errorDescription ??
                 "SoloQuest could not save your quests."
             return false
         }
