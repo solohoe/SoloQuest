@@ -86,7 +86,8 @@ final class ProfileModel: ObservableObject {
         }
     }
 
-    func changeProgression(_ change: (inout Progression) throws -> Void) {
+    @discardableResult
+    func changeProgression(_ change: (inout Progression) throws -> Void) -> Bool {
         let previous = profile
         do {
             profile = try store.update { profile in
@@ -96,8 +97,10 @@ final class ProfileModel: ObservableObject {
             }
             QuestNotifications.announce(previous: previous, current: profile)
             WidgetRefresh.quests()
+            return true
         } catch {
-            problem = (error as? ProgressionError)?.errorDescription ?? "SoloQuest could not save progression."
+            problem = (error as? LocalizedError)?.errorDescription ?? "SoloQuest could not save progression."
+            return false
         }
     }
 

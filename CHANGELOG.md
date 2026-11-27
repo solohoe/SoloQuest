@@ -1,5 +1,9 @@
 # Changelog
 
+## RPG engagement expansion
+
+- Added skill trees, learning resources, linked work and explicit milestone confirmation.
+
 ## Advanced productivity expansion
 
 - Added projects, custom boards, milestones, private display controls, and task prerequisites.

@@ -1,10 +1,16 @@
 # Project status
 
+## RPG engagement, milestone 1
+
+Added per-skill learning roadmaps with specializations, milestones, certifications, practical exercises, prerequisite relationships, related tasks and projects, web resources, and optional XP and gold. Confirmation is explicit. Linked task completion does not validate a real-world credential. Milestone grants are source-keyed and reversible, and prerequisite loops are rejected. Simulator verification is pending.
+
+Next up: daily and weekly dungeons driven by recorded work.
+
 ## Advanced productivity, milestone 5
 
 Added weekly, monthly, and yearly reviews with elapsed-period comparisons, completion charts, focus breakdowns by profile, project and skill, earned rewards, missed and upcoming deadlines, and local CSV export. Added local search across tasks, projects, routines, the inbox and skills, with reusable filters. [Simulator run 22](https://github.com/solohoe/SoloQuest/actions/runs/46074674068) compiled the app and widgets, passed 59 unit and 2 UI tests, and uploaded the artifact. The first run caught a missing project-deadline helper, now resolved.
 
-The next roadmap priority is RPG engagement, beginning with skill trees and learning roadmaps.
+
 
 ## Advanced productivity, milestone 4
 

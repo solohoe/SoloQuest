@@ -54,6 +54,7 @@ extension Profile {
             questBook.syncStudy(study.sessions, now: now)
         }
         progression.reconcile(questBook, study: study, now: now)
+        progression.reconcileLearningRewards()
         for boss in game.bosses where game.progress(boss, quests: questBook, study: study).won {
             progression.putGameGrant(id: "boss-" + boss.id.uuidString, title: boss.name,
                                      reward: boss.prize, day: QuestDay(now))
@@ -99,11 +100,11 @@ extension Profile {
 }
 
 extension Progression {
-    mutating func putGameGrant(id: String, title: String, reward: Reward, day: QuestDay) {
+    mutating func putGameGrant(id: String, title: String, reward: Reward, day: QuestDay, skillXP: [UUID: Int] = [:]) {
         if let index = ledger.firstIndex(where: { $0.id == id }) {
             ledger[index].active = true
         } else {
-            ledger.append(RewardGrant(id: id, title: title, day: day, reward: reward))
+            ledger.append(RewardGrant(id: id, title: title, day: day, reward: reward, skillXP: skillXP))
         }
     }
 }

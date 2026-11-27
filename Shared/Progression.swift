@@ -7,6 +7,7 @@ struct Skill: Codable, Equatable, Identifiable {
     var color = "green"
     var archived = false
     var lifeProfileID: UUID?
+    var roadmap: [LearningMilestone]?
 
     static let templates = ["Strength", "Endurance", "Vitality", "Knowledge", "Cybersecurity",
                             "Networking", "Cloud Computing", "Programming", "Discipline",

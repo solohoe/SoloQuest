@@ -194,6 +194,14 @@ struct ProfileBackup: Codable {
 
     private static func validateProgression(_ progression: Progression) throws {
         try check(unique(progression.skills.map(\.id)))
+        for skill in progression.skills {
+            do { try Progression.validateRoadmap(skill.learningNodes) }
+            catch { throw BackupError.invalidData }
+            for node in skill.learningNodes {
+                try check(!node.title.isEmpty && valid(node.reward))
+                try check(node.resources.allSatisfy { LearningMilestone.resourceURL($0) != nil })
+            }
+        }
         try check(unique(progression.ledger.map(\.id)))
         try check(unique(progression.healthLog.map(\.day)))
         let settings = progression.settings
