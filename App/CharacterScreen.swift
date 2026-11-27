@@ -74,6 +74,7 @@ struct CharacterScreen: View {
                 NavigationLink("Shop") { GearCollectionScreen(model: model, shopping: true) }
                 NavigationLink("Achievements") { AchievementScreen(model: model) }
                 NavigationLink("Boss battles") { BossScreen(model: model) }
+                NavigationLink("Notifications") { NotificationSettingsScreen(model: model) }
                 NavigationLink("Progression settings") { ProgressionSettingsScreen(model: model) }
             }
         }

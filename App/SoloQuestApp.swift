@@ -1,9 +1,11 @@
 import ActivityKit
 import SwiftUI
 import WidgetKit
+import UserNotifications
 
 @main
 struct SoloQuestApp: App {
+    @UIApplicationDelegateAdaptor(NotificationDelegate.self) private var notificationDelegate
     @StateObject private var model = ProfileModel()
 
     var body: some Scene {
@@ -11,6 +13,19 @@ struct SoloQuestApp: App {
             RootView(model: model)
                 .tint(Color(red: 0.27, green: 0.53, blue: 0.36))
         }
+    }
+}
+
+final class NotificationDelegate: NSObject, UIApplicationDelegate, UNUserNotificationCenterDelegate {
+    func application(_ application: UIApplication,
+                     didFinishLaunchingWithOptions options: [UIApplication.LaunchOptionsKey: Any]? = nil) -> Bool {
+        UNUserNotificationCenter.current().delegate = self
+        return true
+    }
+
+    func userNotificationCenter(_ center: UNUserNotificationCenter,
+                                willPresent notification: UNNotification) async -> UNNotificationPresentationOptions {
+        [.banner, .sound]
     }
 }
 
@@ -54,12 +69,15 @@ final class ProfileModel: ObservableObject {
     }
 
     func changeQuests(_ change: (inout QuestBook) throws -> Void, requestReminderPermission: Bool = false) -> Bool {
+        let previous = profile
         do {
             profile = try store.update { profile in
                 try change(&profile.questBook)
                 profile.questBook.syncStudy(profile.study.sessions)
                 profile.reconcileGame()
             }
+            QuestNotifications.announce(previous: previous, current: profile)
+            WidgetRefresh.quests()
             refreshQuestReminders(requestPermission: requestReminderPermission)
             return true
         } catch {
@@ -69,12 +87,15 @@ final class ProfileModel: ObservableObject {
     }
 
     func changeProgression(_ change: (inout Progression) throws -> Void) {
+        let previous = profile
         do {
             profile = try store.update { profile in
                 profile.reconcileGame()
                 try change(&profile.progression)
                 profile.reconcileGame()
             }
+            QuestNotifications.announce(previous: previous, current: profile)
+            WidgetRefresh.quests()
         } catch {
             problem = (error as? ProgressionError)?.errorDescription ?? "SoloQuest could not save progression."
         }
@@ -94,12 +115,15 @@ final class ProfileModel: ObservableObject {
 
     @discardableResult
     func changeGame(_ change: (inout Profile) throws -> Void) -> Bool {
+        let previous = profile
         do {
             profile = try store.update { profile in
                 profile.reconcileGame()
                 try change(&profile)
                 profile.reconcileGame()
             }
+            QuestNotifications.announce(previous: previous, current: profile)
+            WidgetRefresh.quests()
             return true
         } catch {
             problem = (error as? GameError)?.errorDescription ?? "SoloQuest could not save your character changes."
@@ -111,10 +135,11 @@ final class ProfileModel: ObservableObject {
         let prior = reminderTask
         if !requestPermission { prior?.cancel() }
         let book = profile.questBook
+        let preferences = profile.notificationPreferences
         reminderTask = Task {
             await prior?.value
             guard !Task.isCancelled else { return }
-            await QuestNotifications.sync(book: book, requestPermission: requestPermission)
+            await QuestNotifications.sync(book: book, preferences: preferences, requestPermission: requestPermission)
         }
     }
 
@@ -127,6 +152,7 @@ final class ProfileModel: ObservableObject {
 
     @discardableResult
     func changeStudy(_ change: (inout StudyBook) throws -> Void) -> Bool {
+        let previous = profile
         do {
             profile = try store.update { profile in
                 try change(&profile.study)
@@ -135,6 +161,8 @@ final class ProfileModel: ObservableObject {
                 profile.reconcileGame()
             }
             syncStudyPlatform()
+            QuestNotifications.announce(previous: previous, current: profile)
+            WidgetRefresh.quests()
             refreshQuestReminders()
             return true
         } catch {
@@ -152,6 +180,13 @@ final class ProfileModel: ObservableObject {
         }
     }
 
+    func saveNotificationPreferences(_ preferences: NotificationPreferences) {
+        if update({ $0.notificationSettings = preferences }) {
+            refreshQuestReminders(requestPermission: preferences.enabled)
+            syncStudyPlatform()
+        }
+    }
+
     func setStudyNotifications(_ enabled: Bool) async {
         var allowed = false
         if enabled { allowed = await StudyNotifications.requestPermission() }
@@ -164,13 +199,14 @@ final class ProfileModel: ObservableObject {
     private func syncStudyPlatform() {
         let prior = studyTask
         prior?.cancel()
-        let book = profile.study
+        let current = profile
         studyTask = Task {
             await prior?.value
             guard !Task.isCancelled else { return }
-            await StudyNotifications.sync(timer: book.active, enabled: book.settings.notifications)
+            await StudyAlert.sync(timer: current.study.active, enabled: current.study.settings.notifications,
+                                  preferences: current.notificationPreferences)
             guard !Task.isCancelled else { return }
-            let message = await StudyNotifications.syncActivity(timer: book.active)
+            let message = await StudyNotifications.syncActivity(profile: current)
             if !Task.isCancelled { activityMessage = message }
         }
     }
@@ -179,6 +215,7 @@ final class ProfileModel: ObservableObject {
     private func update(_ change: (inout Profile) -> Void) -> Bool {
         do {
             profile = try store.update(change)
+            WidgetRefresh.quests()
             return true
         } catch {
             problem = "SoloQuest could not save your changes."

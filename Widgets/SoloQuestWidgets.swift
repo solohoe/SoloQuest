@@ -52,31 +52,70 @@ private struct FocusWidget: Widget {
     var body: some WidgetConfiguration {
         ActivityConfiguration(for: FocusAttributes.self) { context in
             HStack {
-                Label("SoloQuest focus", systemImage: "timer")
+                VStack(alignment: .leading, spacing: 3) {
+                    Text(context.state.heading ?? "SoloQuest focus").font(.headline)
+                    if let details = context.state.details, !details.isEmpty {
+                        Text(details).font(.caption).lineLimit(1).privacySensitive()
+                    }
+                    if context.state.waiting == true { Text("Open SoloQuest to continue").font(.caption) }
+                    else if context.state.paused == true { Text("Paused").font(.caption) }
+                }
                 Spacer()
-                countdown(context.state.deadline)
+                clock(context.state).font(.title2)
+                action(context)
             }
             .padding()
+            .widgetURL(URL(string: "soloquest://study"))
         } dynamicIsland: { context in
             DynamicIsland {
-                DynamicIslandExpandedRegion(.leading) { Label("Focus", systemImage: "timer") }
-                DynamicIslandExpandedRegion(.trailing) { countdown(context.state.deadline) }
+                DynamicIslandExpandedRegion(.leading) {
+                    Label(context.state.heading ?? "Focus", systemImage: "timer").lineLimit(1)
+                }
+                DynamicIslandExpandedRegion(.trailing) { clock(context.state) }
+                DynamicIslandExpandedRegion(.bottom) {
+                    HStack {
+                        if let details = context.state.details, !details.isEmpty {
+                            Text(details).lineLimit(1).privacySensitive()
+                        }
+                        if context.state.waiting == true { Text("Open SoloQuest to continue") }
+                        Spacer()
+                        action(context)
+                    }
+                }
             } compactLeading: {
-                Image(systemName: "timer")
+                Image(systemName: context.state.paused == true ? "pause.fill" : "timer")
             } compactTrailing: {
-                countdown(context.state.deadline).frame(maxWidth: 48)
+                clock(context.state).frame(maxWidth: 52)
             } minimal: {
                 Image(systemName: "timer").accessibilityLabel("SoloQuest focus")
             }
+            .widgetURL(URL(string: "soloquest://study"))
         }
     }
 
     @ViewBuilder
-    private func countdown(_ deadline: Date) -> some View {
-        if deadline > .now {
-            Text(timerInterval: Date.now...deadline, countsDown: true).monospacedDigit()
-        } else {
-            Text("0:00").monospacedDigit()
+    private func clock(_ state: FocusAttributes.ContentState) -> some View {
+        Group {
+            if let origin = state.stopwatchOrigin {
+                Text(origin, style: .timer)
+            } else if let deadline = state.deadline, deadline > .now {
+                Text(timerInterval: Date.now...deadline, countsDown: true)
+            } else {
+                let seconds = state.frozenSeconds ?? 0
+                Text(String(format: "%d:%02d", seconds / 60, seconds % 60))
+            }
+        }
+        .monospacedDigit()
+    }
+
+    @ViewBuilder
+    private func action(_ context: ActivityViewContext<FocusAttributes>) -> some View {
+        if let id = context.attributes.timerID, context.state.waiting != true, !context.isStale {
+            let paused = context.state.paused == true
+            Button(intent: ControlStudyActivity(timerID: id, resume: paused)) {
+                Image(systemName: paused ? "play.fill" : "pause.fill")
+            }
+            .accessibilityLabel(paused ? "Resume timer" : "Pause timer")
         }
     }
 }
@@ -84,6 +123,10 @@ private struct FocusWidget: Widget {
 @main
 struct SoloQuestWidgets: WidgetBundle {
     var body: some Widget {
+        DailyQuestWidget(variant: .character)
+        DailyQuestWidget(variant: .progress)
+        DailyQuestWidget(variant: .next)
+        DailyQuestWidget(variant: .checklist)
         WinsWidget()
         FocusWidget()
     }

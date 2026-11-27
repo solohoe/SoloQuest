@@ -1,5 +1,11 @@
 # Changelog
 
+## Phase 6 development
+
+- Added personal quest and character widgets, interactive daily checklists and navigation into the app.
+- Expanded Study Live Activities to countdown, stopwatch and Pomodoro, with native timer rendering and pause and resume controls.
+- Added notification category settings, quiet hours, and platform data operation tests.
+
 ## Phase 5 development
 
 - Added original layered character art, appearance customization and equipment.

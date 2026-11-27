@@ -1,22 +1,31 @@
 import SwiftUI
 
+private enum AppTab: String { case home, quests, skills, study, character }
+
 struct RootView: View {
     @ObservedObject var model: ProfileModel
     @Environment(\.scenePhase) private var scenePhase
     @State private var editingProfile = false
+    @State private var selectedTab: AppTab = .home
 
     var body: some View {
-        TabView {
-            NavigationStack { home }.tabItem { Label("Home", systemImage: "house") }
+        TabView(selection: $selectedTab) {
+            NavigationStack { home }.tabItem { Label("Home", systemImage: "house") }.tag(AppTab.home)
             NavigationStack {
                 QuestScreen(model: model)
-            }.tabItem { Label("Quests", systemImage: "checklist") }
+            }.tabItem { Label("Quests", systemImage: "checklist") }.tag(AppTab.quests)
             NavigationStack {
                 SkillBookScreen(model: model)
-            }.tabItem { Label("Skills", systemImage: "book.closed") }
-            NavigationStack { StudyScreen(model: model) }.tabItem { Label("Study", systemImage: "timer") }
-            NavigationStack { CharacterScreen(model: model, editProfile: { editingProfile = true }) }.tabItem { Label("Character", systemImage: "person.crop.circle") }
+            }.tabItem { Label("Skills", systemImage: "book.closed") }.tag(AppTab.skills)
+            NavigationStack { StudyScreen(model: model) }.tabItem { Label("Study", systemImage: "timer") }.tag(AppTab.study)
+            NavigationStack { CharacterScreen(model: model, editProfile: { editingProfile = true }) }.tabItem { Label("Character", systemImage: "person.crop.circle") }.tag(AppTab.character)
         }
+        .onOpenURL { url in
+            guard url.scheme == "soloquest", let host = url.host, let tab = AppTab(rawValue: host) else { return }
+            selectedTab = tab
+            model.reload()
+        }
+        .onReceive(NotificationCenter.default.publisher(for: .soloQuestStudyIntent)) { _ in model.reload() }
         .sheet(isPresented: $editingProfile) {
             ProfileEditor(profile: model.profile, save: model.saveProfile)
         }
@@ -29,7 +38,11 @@ struct RootView: View {
             model.reconcileFocus()
         }
         .onReceive(NotificationCenter.default.publisher(for: .NSCalendarDayChanged)) { _ in
-            if scenePhase == .active { model.reconcileProgression() }
+            if scenePhase == .active {
+                model.reconcileProgression()
+                WidgetRefresh.quests()
+                model.refreshQuestReminders()
+            }
         }
         .alert("SoloQuest", isPresented: Binding(
             get: { model.problem != nil },

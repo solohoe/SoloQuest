@@ -12,15 +12,17 @@ struct Profile: Codable, Equatable {
     var progression: Progression
     var study: StudyBook
     var game: Gameplay
+    var notificationSettings: NotificationPreferences?
+    var notificationPreferences: NotificationPreferences { notificationSettings ?? NotificationPreferences() }
 
     private enum CodingKeys: String, CodingKey {
-        case version, characterName, onboardingComplete, survivalEnabled, smallWins, focusEnd, questBook, progression, study, game
+        case version, characterName, onboardingComplete, survivalEnabled, smallWins, focusEnd, questBook, progression, study, game, notificationSettings
     }
 
     init(from decoder: Decoder) throws {
         let fields = try decoder.container(keyedBy: CodingKeys.self)
         let storedVersion = try fields.decode(Int.self, forKey: .version)
-        version = 5
+        version = 6
         characterName = try fields.decode(String.self, forKey: .characterName)
         onboardingComplete = try fields.decode(Bool.self, forKey: .onboardingComplete)
         survivalEnabled = try fields.decode(Bool.self, forKey: .survivalEnabled)
@@ -30,10 +32,11 @@ struct Profile: Codable, Equatable {
         progression = storedVersion < 3 ? Progression() : try fields.decode(Progression.self, forKey: .progression)
         study = storedVersion < 4 ? StudyBook() : try fields.decode(StudyBook.self, forKey: .study)
         game = storedVersion < 5 ? Gameplay() : try fields.decode(Gameplay.self, forKey: .game)
+        notificationSettings = try fields.decodeIfPresent(NotificationPreferences.self, forKey: .notificationSettings)
     }
 
     init() {
-        version = 5
+        version = 6
         characterName = ""
         onboardingComplete = false
         survivalEnabled = false
@@ -104,7 +107,7 @@ struct ProfileStore: Sendable {
         }
         let header = try JSONDecoder().decode(Header.self, from: data)
         switch header.version {
-        case 1, 2, 3, 4, 5: return try JSONDecoder().decode(Profile.self, from: data)
+        case 1, 2, 3, 4, 5, 6: return try JSONDecoder().decode(Profile.self, from: data)
         default: throw StoreError.unsupportedVersion(header.version)
         }
     }
