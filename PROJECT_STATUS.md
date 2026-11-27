@@ -2,7 +2,7 @@
 
 ## Productivity expansion, milestone 4
 
-Added quick capture and a local inbox, scheduling suggestions with a confirmation preview, conversion to tasks, goals, reminders, templates and notes, and a capture action for Siri and Shortcuts. Added life profiles with shared RPG progression, scope switching, customizable workdays and hours, and recurrence and unfinished-task defaults. Profiles group quests, goals, routines, inbox entries and skills. Project assignment and profile-specific notifications and analytics wait for their underlying systems. Signed Siri and device behavior still need iPhone verification. The simulator result is pending.
+Added quick capture and a local inbox, scheduling suggestions with a confirmation preview, conversion to tasks, goals, reminders, templates and notes, and a capture action for Siri and Shortcuts. Added life profiles with shared RPG progression, scope switching, customizable workdays and hours, and recurrence and unfinished-task defaults. Profiles group quests, goals, routines, inbox entries and skills. Project assignment and profile-specific notifications and analytics wait for their underlying systems. Signed Siri and device behavior still need iPhone verification. [Simulator run 14](https://github.com/solohoe/SoloQuest/actions/runs/46067711400) built the app and widgets, passed 42 unit and 2 UI tests, and uploaded the simulator artifact. The run generated App Intents metadata and reported a nonfatal error archiving shortcut phrase-training artifacts. Siri phrase activation remains unverified.
 
 ## Productivity expansion, milestone 3
 
