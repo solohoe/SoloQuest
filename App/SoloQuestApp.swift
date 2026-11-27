@@ -21,6 +21,7 @@ final class ProfileModel: ObservableObject {
     @Published var activityMessage: String?
 
     private let store: ProfileStore
+    private var reminderTask: Task<Void, Never>?
 
     init() {
         let files = FileManager.default
@@ -44,6 +45,28 @@ final class ProfileModel: ObservableObject {
             profile.characterName = String(name.trimmingCharacters(in: .whitespacesAndNewlines).prefix(60))
             profile.survivalEnabled = survival
             profile.onboardingComplete = true
+        }
+    }
+
+    func changeQuests(_ change: (inout QuestBook) throws -> Void, requestReminderPermission: Bool = false) -> Bool {
+        do {
+            profile = try store.update { profile in try change(&profile.questBook) }
+            refreshQuestReminders(requestPermission: requestReminderPermission)
+            return true
+        } catch {
+            problem = (error as? QuestError)?.errorDescription ?? "SoloQuest could not save your quests."
+            return false
+        }
+    }
+
+    func refreshQuestReminders(requestPermission: Bool = false) {
+        let prior = reminderTask
+        if !requestPermission { prior?.cancel() }
+        let book = profile.questBook
+        reminderTask = Task {
+            await prior?.value
+            guard !Task.isCancelled else { return }
+            await QuestNotifications.sync(book: book, requestPermission: requestPermission)
         }
     }
 

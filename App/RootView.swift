@@ -9,7 +9,7 @@ struct RootView: View {
         TabView {
             NavigationStack { home }.tabItem { Label("Home", systemImage: "house") }
             NavigationStack {
-                empty("Quests", icon: "checklist", detail: "Quest creation arrives in the quest management milestone.")
+                QuestScreen(model: model)
             }.tabItem { Label("Quests", systemImage: "checklist") }
             NavigationStack {
                 empty("Skills", icon: "book.closed", detail: "The skill book arrives in the progression milestone.")
@@ -24,6 +24,7 @@ struct RootView: View {
             guard scenePhase == .active else { return }
             model.reload()
             if !model.profile.onboardingComplete && model.problem == nil { editingProfile = true }
+            model.refreshQuestReminders()
             await model.reconcileFocus()
         }
         .alert("SoloQuest", isPresented: Binding(
@@ -46,6 +47,9 @@ struct RootView: View {
                     Text("Level up your real life.").font(.subheadline)
                 }
                 .padding(.vertical, 12)
+            }
+            TimelineView(.everyMinute) { context in
+                TodayQuestSummary(model: model, now: context.date)
             }
             Section("Small wins") {
                 LabeledContent("Recorded", value: model.profile.smallWins.formatted())

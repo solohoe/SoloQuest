@@ -1,0 +1,294 @@
+import SwiftUI
+
+struct QuestScreen: View {
+    @ObservedObject var model: ProfileModel
+    @State private var period: QuestPeriod = .daily
+    @State private var showAll = false
+    @State private var draft: Quest?
+
+    var body: some View {
+        TimelineView(.everyMinute) { context in
+            list(now: context.date)
+        }
+        .navigationTitle("Quests")
+        .toolbar {
+            ToolbarItem(placement: .topBarLeading) { EditButton() }
+            ToolbarItem(placement: .topBarTrailing) {
+                Button("New quest", systemImage: "plus") {
+                    var quest = Quest()
+                    quest.period = period
+                    if period != .daily {
+                        let component: Calendar.Component = period == .monthly ? .month : .year
+                        if let end = QuestDay.calendar.dateInterval(of: component, for: .now)?.end,
+                           let last = QuestDay.calendar.date(byAdding: .day, value: -1, to: end) {
+                            quest.deadline = QuestDay(last)
+                        }
+                    }
+                    draft = quest
+                }
+            }
+        }
+        .sheet(item: $draft) { quest in
+            QuestEditor(model: model, quest: quest)
+        }
+    }
+
+    private func list(now: Date) -> some View {
+        let day = QuestDay(now)
+        let book = model.profile.questBook
+        let quests = showAll ? book.quests.filter { $0.period == period } : book.visible(period, today: day)
+        return List {
+            Section {
+                Picker("Quest period", selection: $period) {
+                    ForEach(QuestPeriod.allCases) { Text($0.title).tag($0) }
+                }
+                .pickerStyle(.segmented)
+                if period == .daily {
+                    Toggle("Show paused and unscheduled quests", isOn: $showAll)
+                }
+            }
+            Section {
+                if quests.isEmpty {
+                    Text(period == .daily && !showAll ? "No quests scheduled today." : "No quests yet.")
+                        .foregroundStyle(.secondary)
+                }
+                ForEach(quests) { quest in
+                    NavigationLink {
+                        QuestDetail(model: model, id: quest.id)
+                    } label: {
+                        QuestRow(quest: quest, book: book, day: day)
+                    }
+                    .swipeActions(edge: .leading) {
+                        if quest.isScheduled(on: day) {
+                            let status = book.record(for: quest, on: day)?.status ?? .open
+                            if status != .open || book.ready(quest, on: day) {
+                                Button(status == .open ? "Complete" : "Reopen") {
+                                    _ = model.changeQuests {
+                                        try $0.setStatus(status == .open ? .complete : .open, for: quest.id)
+                                    }
+                                }
+                                .tint(.accentColor)
+                            }
+                        }
+                    }
+                }
+                .onMove { offsets, destination in
+                    var order = quests.map(\.id)
+                    order.move(fromOffsets: offsets, toOffset: destination)
+                    _ = model.changeQuests { $0.reorder(order) }
+                }
+            } header: {
+                Text(period == .daily && !showAll ? "Today" : "\(period.title) quests")
+            }
+            NavigationLink("Quest history") { QuestHistory(model: model) }
+        }
+    }
+}
+
+private struct QuestRow: View {
+    let quest: Quest
+    let book: QuestBook
+    let day: QuestDay
+
+    var body: some View {
+        let status = book.record(for: quest, on: day)?.status ?? .open
+        HStack(alignment: .top, spacing: 12) {
+            Image(systemName: status == .complete ? "checkmark.circle.fill" : quest.icon)
+                .foregroundStyle(Color.accentColor)
+                .accessibilityHidden(true)
+            VStack(alignment: .leading, spacing: 4) {
+                Text(quest.title).fontWeight(quest.priority ? .semibold : .regular)
+                if let detail = detail(status: status) {
+                    Text(detail).font(.subheadline).foregroundStyle(.secondary)
+                }
+            }
+        }
+    }
+
+    private func detail(status: QuestStatus) -> String? {
+        if status != .open { return status.rawValue.capitalized }
+        if quest.paused { return "Paused" }
+        if quest.start > day { return "Upcoming" }
+        if let deadline = quest.deadline, quest.period != .daily, let remaining = day.distance(to: deadline) {
+            if remaining < 0 { return "Overdue" }
+            if remaining == 0 { return "Due today" }
+            return "\(remaining) days remaining"
+        }
+        return nil
+    }
+}
+
+struct TodayQuestSummary: View {
+    @ObservedObject var model: ProfileModel
+    let now: Date
+
+    var body: some View {
+        let book = model.profile.questBook
+        let day = QuestDay(now)
+        let scheduled = book.visible(.daily, today: day)
+        let counted = scheduled.filter { book.record(for: $0, on: day)?.status != .excused }
+        let completed = counted.filter { book.record(for: $0, on: day)?.status == .complete }.count
+
+        Section("Daily quests") {
+            if !counted.isEmpty {
+                ProgressView(value: Double(completed), total: Double(counted.count)) {
+                    Text("\(completed) of \(counted.count) complete")
+                }
+            }
+            ForEach(scheduled.prefix(4)) { quest in
+                NavigationLink {
+                    QuestDetail(model: model, id: quest.id)
+                } label: {
+                    QuestRow(quest: quest, book: book, day: day)
+                }
+            }
+            NavigationLink("View quests") { QuestScreen(model: model) }
+        }
+    }
+}
+
+private struct QuestDetail: View {
+    @ObservedObject var model: ProfileModel
+    let id: UUID
+    @State private var draft: Quest?
+    @State private var amount = Decimal.zero
+    @State private var showingAmount = false
+
+    var body: some View {
+        TimelineView(.everyMinute) { context in
+            if let quest = model.profile.questBook.quests.first(where: { $0.id == id }) {
+                details(quest, day: QuestDay(context.date))
+            }
+        }
+        .sheet(item: $draft) { QuestEditor(model: model, quest: $0) }
+    }
+
+    private func details(_ quest: Quest, day: QuestDay) -> some View {
+        let book = model.profile.questBook
+        let record = book.record(for: quest, on: day)
+        let status = record?.status ?? .open
+        let active = quest.isScheduled(on: day)
+        let editable = active && status == .open
+
+        return List {
+            Section {
+                QuestRow(quest: quest, book: book, day: day)
+                if !quest.details.isEmpty { Text(quest.details) }
+                if !quest.category.isEmpty { LabeledContent("Category", value: quest.category) }
+                if let due = quest.deadline?.date(), quest.period != .daily {
+                    LabeledContent("Deadline") { Text(due, format: .dateTime.year().month().day()) }
+                }
+            }
+            if quest.measure.usesAmount {
+                Section("Progress") {
+                    LabeledContent(quest.unit.isEmpty ? "Total" : quest.unit) {
+                        Text("\(book.total(for: quest, on: day).formatted()) / \(quest.target.formatted())")
+                    }
+                    Button("Set manual progress") {
+                        amount = record?.amount ?? 0
+                        showingAmount = true
+                    }
+                    .disabled(!editable)
+                    if book.total(for: quest, on: day) != (record?.amount ?? 0) {
+                        Text("Total includes completed linked quests.").foregroundStyle(.secondary)
+                    }
+                }
+            }
+            if !quest.subtasks.isEmpty {
+                Section(quest.measure == .subtasks ? "Subtasks" : "Milestones") {
+                    ForEach(quest.subtasks) { subtask in
+                        let checked = record?.checked.contains(subtask.id) == true
+                        Button {
+                            _ = model.changeQuests { try $0.toggle(subtask.id, for: quest.id) }
+                        } label: {
+                            Label(subtask.title, systemImage: checked ? "checkmark.circle.fill" : "circle")
+                        }
+                        .accessibilityAddTraits(checked ? .isSelected : [])
+                        .disabled(!editable)
+                    }
+                }
+            }
+            if !quest.notes.isEmpty { Section("Notes") { Text(quest.notes) } }
+            if let parent = book.quests.first(where: { $0.id == quest.parentID }) {
+                Section("Parent goal") {
+                    NavigationLink(parent.title) { QuestDetail(model: model, id: parent.id) }
+                }
+            }
+            Section {
+                if status == .open {
+                    Button("Complete quest", systemImage: "checkmark.circle") { update(.complete) }
+                        .disabled(!editable || !book.ready(quest, on: day))
+                    if quest.period == .daily {
+                        Button("Skip today") { update(.skipped) }.disabled(!editable)
+                        Button("Excuse today") { update(.excused) }.disabled(!editable)
+                    }
+                } else {
+                    Button("Reopen quest") { update(.open) }.disabled(!active)
+                }
+                if quest.period == .monthly && status == .open {
+                    Button("Carry to another month", systemImage: "calendar.badge.plus") {
+                        var carried = quest
+                        let calendar = QuestDay.calendar
+                        if let base = quest.deadline?.date(),
+                           let next = calendar.date(byAdding: .month, value: 1, to: base) {
+                            carried.deadline = max(QuestDay(next), day)
+                        }
+                        draft = carried
+                    }
+                }
+            }
+        }
+        .navigationTitle(quest.title)
+        .navigationBarTitleDisplayMode(.inline)
+        .toolbar { Button("Edit quest") { draft = quest } }
+        .sheet(isPresented: $showingAmount) {
+            NavigationStack {
+                Form {
+                    TextField("Manual progress", value: $amount, format: .number)
+                        .keyboardType(.decimalPad)
+                }
+                .navigationTitle("Set progress")
+                .toolbar {
+                    ToolbarItem(placement: .cancellationAction) { Button("Cancel") { showingAmount = false } }
+                    ToolbarItem(placement: .confirmationAction) {
+                        Button("Save") {
+                            if model.changeQuests({ try $0.setAmount(amount, for: quest.id) }) {
+                                showingAmount = false
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    private func update(_ status: QuestStatus) {
+        _ = model.changeQuests { try $0.setStatus(status, for: id) }
+    }
+}
+
+private struct QuestHistory: View {
+    @ObservedObject var model: ProfileModel
+
+    var body: some View {
+        List {
+            let book = model.profile.questBook
+            if book.events.isEmpty {
+                Text("Quest completions and status changes will appear here.").foregroundStyle(.secondary)
+            }
+            ForEach(Array(book.events.reversed())) { event in
+                VStack(alignment: .leading, spacing: 4) {
+                    Text(event.title)
+                    Text(event.status == .open ? "Reopened" : event.status.rawValue.capitalized)
+                        .foregroundStyle(.secondary)
+                    if let day = event.occurrence?.date() {
+                        Text(day, format: .dateTime.year().month().day()).font(.caption)
+                    } else {
+                        Text(event.updated, format: .dateTime.year().month().day()).font(.caption)
+                    }
+                }
+            }
+        }
+        .navigationTitle("Quest history")
+    }
+}

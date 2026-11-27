@@ -1,19 +1,19 @@
 # Project status
 
-## Phase 1 foundation
+## Phase 2 quest management
 
-Implemented in source: native iOS 18 SwiftUI shell, five-tab navigation, skippable profile onboarding, an optional survival preference, timestamp-based 25-minute focus timer, versioned local persistence and early WidgetKit, App Intents and ActivityKit integrations. Quests and Skills are navigation placeholders. Character contains the editable profile.
+Implemented daily recurrence, weekday and interval schedules, monthly and yearly deadlines, quest editing, numeric and duration progress, milestones, subtasks, linked goal contributions, pause, skip, excuse, reorder, carry-forward, reminders, and history. The Home tab shows today's quest progress. Completion reversals remove contributions and reopen dependent goals below their targets.
 
-Decisions: use XcodeGen for Windows-friendly project generation. Use a file-locked, atomic snapshot for the thin foundation and move to a transactional database before implementing full quest and reward history. Use provisional identifiers and an unsigned simulator build as the first milestone.
+Quests use the existing locked local store with a schema 1 to 2 migration. Current-day schedule edits apply immediately and preserve earlier day revisions. A quest's period stays fixed after creation to preserve its occurrence identity. Pending reminders are rebuilt from the next 48 dates when the app opens or quests change. iPhone notification delivery requires a device check.
 
 ## Build and tests
 
-The Windows workspace has no Xcode or Swift compiler. The GitHub connection returned no accessible SoloQuest repository and does not expose repository creation. No cloud build or Swift/XCTest run has been completed. The initial CI workflow and tests are included. Windows checks passed for plist parsing, App Group identifier consistency, project configuration paths and bundle identifiers, and simulator selection with populated and empty synthetic device lists.
+Phase 1 passed the GitHub Actions simulator job on commit fdf9e47 in 3 minutes 4 seconds. Phase 2 adds tests for v1 data migration, recurring dates, linked goals, subtasks and the quest completion flow. Phase 2 simulator results are pending.
 
 ## Outstanding
 
-Push this project to a private SoloQuest repository and run the unsigned simulator workflow. Validate the app group and system surfaces on a provisioned iPhone after approval. Finish date behavior, migrations, widgets backed by real quest data, timer notifications, assets and later product phases after the first green build. A complete checklist is in ROADMAP.md.
+Verify Phase 2 on the simulator and verify reminders on iPhone. Phase 3 introduces custom skills, progression, transaction-backed rewards, streaks and character health. The transactional database, full study system and later platform features remain on the roadmap.
 
 ## Deployment
 
-No signed archive, TestFlight upload or App Store submission. No paid service was enabled.
+Unsigned simulator builds only. Signed device installation, iPhone integration checks, and TestFlight remain later milestones.

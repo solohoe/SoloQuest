@@ -1,0 +1,373 @@
+import Foundation
+
+struct QuestDay: Codable, Hashable, Comparable {
+    var year: Int
+    var month: Int
+    var day: Int
+
+    static var calendar: Calendar {
+        var calendar = Calendar(identifier: .gregorian)
+        calendar.timeZone = .autoupdatingCurrent
+        return calendar
+    }
+
+    init(_ date: Date = .now, calendar: Calendar = Self.calendar) {
+        let parts = calendar.dateComponents([.year, .month, .day], from: date)
+        year = parts.year ?? 1
+        month = parts.month ?? 1
+        day = parts.day ?? 1
+    }
+
+    func date(in calendar: Calendar = Self.calendar) -> Date? {
+        calendar.date(from: DateComponents(year: year, month: month, day: day))
+    }
+
+    func distance(to other: Self, calendar: Calendar = Self.calendar) -> Int? {
+        guard let start = date(in: calendar), let end = other.date(in: calendar) else { return nil }
+        return calendar.dateComponents([.day], from: start, to: end).day
+    }
+
+    static func < (lhs: Self, rhs: Self) -> Bool {
+        (lhs.year, lhs.month, lhs.day) < (rhs.year, rhs.month, rhs.day)
+    }
+}
+
+enum QuestPeriod: String, Codable, CaseIterable, Identifiable {
+    case daily, monthly, yearly
+    var id: Self { self }
+    var title: String { rawValue.capitalized }
+}
+
+enum QuestMeasure: String, Codable, CaseIterable, Identifiable {
+    case checklist, number, duration, distance, financial, cumulative, subtasks
+    var id: Self { self }
+    var title: String { rawValue.capitalized }
+    var usesAmount: Bool { self != .checklist && self != .subtasks }
+}
+
+enum QuestDifficulty: String, Codable, CaseIterable, Identifiable {
+    case easy, medium, hard, elite
+    var id: Self { self }
+}
+
+enum Recurrence: String, Codable, CaseIterable, Identifiable {
+    case everyDay, weekdays, interval
+    var id: Self { self }
+    var title: String {
+        switch self {
+        case .everyDay: "Every day"
+        case .weekdays: "Selected weekdays"
+        case .interval: "Every few days"
+        }
+    }
+}
+
+struct ScheduleRevision: Codable, Equatable {
+    var effective: QuestDay
+    var start: QuestDay
+    var recurrence: Recurrence
+    var weekdays: Set<Int>
+    var interval: Int
+    var paused: Bool
+}
+
+struct QuestSubtask: Codable, Equatable, Identifiable {
+    var id = UUID()
+    var title: String
+}
+
+struct QuestReminder: Codable, Equatable {
+    var hour: Int
+    var minute: Int
+}
+
+struct Quest: Codable, Equatable, Identifiable {
+    var id = UUID()
+    var title = ""
+    var details = ""
+    var notes = ""
+    var category = ""
+    var icon = "flag"
+    var priority = false
+    var difficulty: QuestDifficulty = .medium
+    var period: QuestPeriod = .daily
+    var start = QuestDay()
+    var deadline: QuestDay?
+    var recurrence: Recurrence = .everyDay
+    var weekdays: Set<Int> = [2, 3, 4, 5, 6]
+    var interval = 2
+    var reminder: QuestReminder?
+    var paused = false
+    var measure: QuestMeasure = .checklist
+    var target = Decimal(1)
+    var unit = ""
+    var subtasks: [QuestSubtask] = []
+    var parentID: UUID?
+    var parentCredit = Decimal(1)
+    var scheduleHistory: [ScheduleRevision] = []
+
+    func revision(effective day: QuestDay) -> ScheduleRevision {
+        ScheduleRevision(effective: day, start: start, recurrence: recurrence,
+                         weekdays: weekdays, interval: interval, paused: paused)
+    }
+
+    func isScheduled(on day: QuestDay, calendar: Calendar = QuestDay.calendar) -> Bool {
+        guard period == .daily else { return !paused && start <= day }
+        guard let schedule = scheduleHistory.last(where: { $0.effective <= day }),
+              !schedule.paused, schedule.start <= day else { return false }
+        switch schedule.recurrence {
+        case .everyDay: return true
+        case .weekdays:
+            guard let date = day.date(in: calendar) else { return false }
+            return schedule.weekdays.contains(calendar.component(.weekday, from: date))
+        case .interval:
+            guard let elapsed = schedule.start.distance(to: day, calendar: calendar) else { return false }
+            return elapsed.isMultiple(of: max(1, schedule.interval))
+        }
+    }
+}
+
+enum QuestStatus: String, Codable, CaseIterable, Identifiable {
+    case open, complete, skipped, excused
+    var id: Self { self }
+}
+
+struct QuestRecord: Codable, Equatable, Identifiable {
+    var id = UUID()
+    var questID: UUID
+    var occurrence: QuestDay?
+    var title: String
+    var status: QuestStatus = .open
+    var amount = Decimal.zero
+    var checked: Set<UUID> = []
+    var updated: Date
+    var completedAt: Date?
+    var parentID: UUID?
+    var parentCredit = Decimal.zero
+}
+
+enum QuestError: LocalizedError {
+    case title, target, deadline, schedule, subtasks, parent, missing, inactive, incomplete, amount, finished
+
+    var errorDescription: String? {
+        switch self {
+        case .title: "Enter a quest title."
+        case .target: "Enter a target greater than zero."
+        case .deadline: "Choose a deadline on or after the start date."
+        case .schedule: "Choose at least one weekday or enter a valid repeat interval."
+        case .subtasks: "Add at least one subtask."
+        case .parent: "Choose a longer-term quest with a numeric target."
+        case .missing: "This quest is no longer available."
+        case .inactive: "This quest is paused or unavailable today."
+        case .incomplete: "Reach the target or check all subtasks first."
+        case .amount: "Enter a valid nonnegative progress amount."
+        case .finished: "Reopen the quest before editing its progress."
+        }
+    }
+}
+
+struct QuestBook: Codable, Equatable {
+    var quests: [Quest] = []
+    var records: [QuestRecord] = []
+    var events: [QuestRecord] = []
+
+    mutating func save(_ input: Quest, today: QuestDay = QuestDay()) throws {
+        var quest = input
+        if let prior = quests.first(where: { $0.id == quest.id }) { quest.period = prior.period }
+        quest.title = quest.title.trimmingCharacters(in: .whitespacesAndNewlines)
+        quest.subtasks = quest.subtasks.compactMap { task in
+            var task = task
+            task.title = task.title.trimmingCharacters(in: .whitespacesAndNewlines)
+            return task.title.isEmpty ? nil : task
+        }
+        guard !quest.title.isEmpty else { throw QuestError.title }
+        if quest.period != .daily {
+            guard let due = quest.deadline, due >= quest.start else { throw QuestError.deadline }
+        }
+        if quest.measure.usesAmount, quest.target.isNaN || quest.target <= 0 || quest.target > 1_000_000_000_000 {
+            throw QuestError.target
+        }
+        if quest.measure == .subtasks, quest.subtasks.isEmpty { throw QuestError.subtasks }
+        if quest.period == .daily, (quest.recurrence == .weekdays && quest.weekdays.isEmpty ||
+                                   quest.recurrence == .interval && !(2...365).contains(quest.interval)) {
+            throw QuestError.schedule
+        }
+        if let parentID = quest.parentID {
+            guard let parent = quests.first(where: { $0.id == parentID }),
+                  canLink(quest.period, to: parent), !quest.parentCredit.isNaN,
+                  quest.parentCredit > 0, quest.parentCredit <= 1_000_000_000_000 else {
+                throw QuestError.parent
+            }
+        }
+
+        if let index = quests.firstIndex(where: { $0.id == quest.id }) {
+            let prior = quests[index]
+            if !quest.measure.usesAmount, quests.contains(where: { $0.parentID == quest.id }) {
+                throw QuestError.parent
+            }
+            quest.period = prior.period
+            quest.scheduleHistory = prior.scheduleHistory
+            let revision = quest.revision(effective: today)
+            if prior.revision(effective: today) != revision {
+                quest.scheduleHistory.removeAll { $0.effective == today }
+                quest.scheduleHistory.append(revision)
+                quest.scheduleHistory.sort { $0.effective < $1.effective }
+            }
+            quests[index] = quest
+        } else {
+            quest.scheduleHistory = [quest.revision(effective: today)]
+            quests.append(quest)
+        }
+    }
+
+    func canLink(_ child: QuestPeriod, to parent: Quest) -> Bool {
+        parent.measure.usesAmount && (child == .daily && parent.period == .monthly ||
+                                      child != .yearly && parent.period == .yearly)
+    }
+
+    func visible(_ period: QuestPeriod, today: QuestDay) -> [Quest] {
+        quests.filter { $0.period == period && (period != .daily || $0.isScheduled(on: today)) }
+    }
+
+    func record(for quest: Quest, on day: QuestDay) -> QuestRecord? {
+        records.first { $0.questID == quest.id && $0.occurrence == (quest.period == .daily ? day : nil) }
+    }
+
+    func total(for quest: Quest, on day: QuestDay) -> Decimal {
+        let manual = record(for: quest, on: day)?.amount ?? 0
+        return records.reduce(manual) { total, record in
+            record.status == .complete && record.parentID == quest.id ? total + record.parentCredit : total
+        }
+    }
+
+    func ready(_ quest: Quest, on day: QuestDay) -> Bool {
+        let record = record(for: quest, on: day)
+        switch quest.measure {
+        case .checklist: return true
+        case .subtasks: return quest.subtasks.allSatisfy { record?.checked.contains($0.id) == true }
+        default: return total(for: quest, on: day) >= quest.target
+        }
+    }
+
+    mutating func setStatus(_ status: QuestStatus, for id: UUID, at now: Date = .now,
+                            calendar: Calendar = QuestDay.calendar) throws {
+        let day = QuestDay(now, calendar: calendar)
+        let quest = try activeQuest(id, day: day, calendar: calendar)
+        var item = record(for: quest, on: day) ?? newRecord(quest, day: day, now: now)
+        guard item.status != status else { return }
+        if status == .complete && !ready(quest, on: day) { throw QuestError.incomplete }
+        let previousParent = item.parentID
+        item.status = status
+        item.completedAt = status == .complete ? now : nil
+        item.parentID = status == .complete ? quest.parentID : nil
+        item.parentCredit = status == .complete ? quest.parentCredit : 0
+        item.title = quest.title
+        store(item, at: now)
+        log(item, at: now)
+        reconcileParent(previousParent, day: day, now: now)
+    }
+
+    mutating func setAmount(_ amount: Decimal, for id: UUID, at now: Date = .now,
+                            calendar: Calendar = QuestDay.calendar) throws {
+        guard !amount.isNaN, amount >= 0, amount <= 1_000_000_000_000 else { throw QuestError.amount }
+        let day = QuestDay(now, calendar: calendar)
+        let quest = try activeQuest(id, day: day, calendar: calendar)
+        guard quest.measure.usesAmount else { throw QuestError.amount }
+        var item = record(for: quest, on: day) ?? newRecord(quest, day: day, now: now)
+        guard item.status == .open else { throw QuestError.finished }
+        item.amount = amount
+        store(item, at: now)
+    }
+
+    mutating func toggle(_ subtaskID: UUID, for id: UUID, at now: Date = .now,
+                         calendar: Calendar = QuestDay.calendar) throws {
+        let day = QuestDay(now, calendar: calendar)
+        let quest = try activeQuest(id, day: day, calendar: calendar)
+        guard quest.subtasks.contains(where: { $0.id == subtaskID }) else { throw QuestError.missing }
+        var item = record(for: quest, on: day) ?? newRecord(quest, day: day, now: now)
+        guard item.status == .open else { throw QuestError.finished }
+        if item.checked.remove(subtaskID) == nil { item.checked.insert(subtaskID) }
+        store(item, at: now)
+    }
+
+    mutating func reorder(_ ids: [UUID]) {
+        let selected = Set(ids)
+        let existing = quests.filter { selected.contains(    mutating func move(_ id: UUID, before other: UUID) {
+        guard id != other, let index = quests.firstIndex(where: { $0.id == id }),
+              quests.contains(where: { $0.id == other }) else { return }
+        let quest = quests.remove(at: index)
+        if let destination = quests.firstIndex(where: { $0.id == other }) {
+            quests.insert(quest, at: destination)
+        }
+    }.id) }
+        guard existing.count == ids.count else { return }
+        let byID = Dictionary(uniqueKeysWithValues: existing.map { (    mutating func move(_ id: UUID, before other: UUID) {
+        guard id != other, let index = quests.firstIndex(where: { $0.id == id }),
+              quests.contains(where: { $0.id == other }) else { return }
+        let quest = quests.remove(at: index)
+        if let destination = quests.firstIndex(where: { $0.id == other }) {
+            quests.insert(quest, at: destination)
+        }
+    }.id,     mutating func move(_ id: UUID, before other: UUID) {
+        guard id != other, let index = quests.firstIndex(where: { $0.id == id }),
+              quests.contains(where: { $0.id == other }) else { return }
+        let quest = quests.remove(at: index)
+        if let destination = quests.firstIndex(where: { $0.id == other }) {
+            quests.insert(quest, at: destination)
+        }
+    }) })
+        var ordered = ids.compactMap { byID[    mutating func move(_ id: UUID, before other: UUID) {
+        guard id != other, let index = quests.firstIndex(where: { $0.id == id }),
+              quests.contains(where: { $0.id == other }) else { return }
+        let quest = quests.remove(at: index)
+        if let destination = quests.firstIndex(where: { $0.id == other }) {
+            quests.insert(quest, at: destination)
+        }
+    }] }.makeIterator()
+        for index in quests.indices where selected.contains(quests[index].id) {
+            if let quest = ordered.next() { quests[index] = quest }
+        }
+    }
+
+    private mutating func log(_ item: QuestRecord, at now: Date) {
+        var event = item
+        event.id = UUID()
+        event.updated = now
+        events.append(event)
+    }
+
+    private mutating func reconcileParent(_ id: UUID?, day: QuestDay, now: Date) {
+        guard let id, let quest = quests.first(where: { $0.id == id }),
+              var item = record(for: quest, on: day), item.status == .complete,
+              !ready(quest, on: day) else { return }
+        let next = item.parentID
+        item.status = .open
+        item.completedAt = nil
+        item.parentID = nil
+        item.parentCredit = 0
+        store(item, at: now)
+        log(item, at: now)
+        reconcileParent(next, day: day, now: now)
+    }
+
+    private func activeQuest(_ id: UUID, day: QuestDay, calendar: Calendar) throws -> Quest {
+        guard let quest = quests.first(where: { $0.id == id }) else { throw QuestError.missing }
+        guard quest.isScheduled(on: day, calendar: calendar) else { throw QuestError.inactive }
+        return quest
+    }
+
+    private func newRecord(_ quest: Quest, day: QuestDay, now: Date) -> QuestRecord {
+        QuestRecord(questID: quest.id, occurrence: quest.period == .daily ? day : nil,
+                    title: quest.title, updated: now)
+    }
+
+    private mutating func store(_ item: QuestRecord, at now: Date) {
+        var item = item
+        item.updated = now
+        if let index = records.firstIndex(where: { $0.id == item.id }) {
+            records[index] = item
+        } else {
+            records.append(item)
+        }
+    }
+}

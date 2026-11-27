@@ -40,6 +40,20 @@ final class ProfileStoreTests: XCTestCase {
         XCTAssertEqual(try store.read().smallWins, 40)
     }
 
+    func testVersionOneProfileMigratesOnWrite() throws {
+        try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
+        let url = directory.appending(path: "profile.json")
+        let original = #"{"version":1,"characterName":"Rowan","onboardingComplete":true,"survivalEnabled":true,"smallWins":4}"#
+        try Data(original.utf8).write(to: url)
+        XCTAssertEqual(try store.read().questBook, QuestBook())
+        let profile = try store.recordWin()
+        XCTAssertEqual(profile.characterName, "Rowan")
+        XCTAssertTrue(profile.survivalEnabled)
+        XCTAssertEqual(profile.smallWins, 5)
+        let raw = try JSONSerialization.jsonObject(with: Data(contentsOf: url)) as? [String: Any]
+        XCTAssertEqual(raw?["version"] as? Int, 2)
+    }
+
     func testFutureSchemaIsPreserved() throws {
         try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
         let url = directory.appending(path: "profile.json")
