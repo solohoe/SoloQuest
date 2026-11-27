@@ -1,0 +1,256 @@
+import SwiftUI
+
+struct ProgressionSummary: View {
+    @ObservedObject var model: ProfileModel
+
+    var body: some View {
+        let progression = model.profile.progression
+        let scale = progression.settings.curveScale
+        let level = LevelCurve.level(for: progression.xp, scale: scale)
+        Section("Progression") {
+            LabeledContent("Character level", value: level.formatted())
+            XPProgress(xp: progression.xp, scale: scale)
+            LabeledContent("Gold", value: progression.gold.formatted())
+            LabeledContent("Current streak", value: progression.currentStreak.formatted())
+            LabeledContent("Best streak", value: progression.bestStreak.formatted())
+            if model.profile.survivalEnabled {
+                LabeledContent("Health", value: "\(progression.health) / 100")
+                if progression.health == 0 {
+                    Label("Weakened", systemImage: "heart.slash").foregroundStyle(.secondary)
+                }
+            }
+        }
+    }
+}
+
+struct XPProgress: View {
+    let xp: Int
+    let scale: Int
+
+    var body: some View {
+        let level = LevelCurve.level(for: xp, scale: scale)
+        let start = LevelCurve.threshold(level, scale: scale)
+        let next = LevelCurve.threshold(level + 1, scale: scale)
+        VStack(alignment: .leading, spacing: 6) {
+            Text("\(xp.formatted()) XP")
+            if level < 99 {
+                ProgressView(value: Double(xp - start), total: Double(next - start)) {
+                    Text("\((next - xp).formatted()) XP to level \(level + 1)").font(.caption)
+                }
+            } else {
+                Text("Maximum level").font(.caption)
+            }
+        }
+    }
+}
+
+struct SkillBookScreen: View {
+    @ObservedObject var model: ProfileModel
+    @State private var draft: Skill?
+    @State private var showArchived = false
+
+    var body: some View {
+        let progression = model.profile.progression
+        let skills = progression.skills.filter { showArchived || !$0.archived }
+        let scale = progression.settings.curveScale
+        let totalXP = progression.skills.map { progression.xp(for: $0.id) }
+        List {
+            Section("Skill book") {
+                LabeledContent("Total skill level", value: totalXP.map { LevelCurve.level(for: $0, scale: scale) }.reduce(0, +).formatted())
+                LabeledContent("Total skill XP", value: totalXP.reduce(0, +).formatted())
+                Toggle("Show archived skills", isOn: $showArchived)
+            }
+            Section("Skills") {
+                ForEach(skills) { skill in
+                    NavigationLink {
+                        skillDetails(id: skill.id)
+                    } label: {
+                        HStack {
+                            Label(skill.name, systemImage: skill.icon)
+                                .foregroundStyle(color(for: skill.color))
+                            Spacer()
+                            Text("Level \(LevelCurve.level(for: progression.xp(for: skill.id), scale: scale))")
+                                .foregroundStyle(.secondary)
+                        }
+                    }
+                }
+                .onMove { offsets, destination in
+                    var order = skills.map(\.id)
+                    order.move(fromOffsets: offsets, toOffset: destination)
+                    model.changeProgression { progression in
+                        let byID = Dictionary(uniqueKeysWithValues: progression.skills.map { ($0.id, $0) })
+                        let selected = Set(order)
+                        var ordered = order.compactMap { byID[$0] }.makeIterator()
+                        for index in progression.skills.indices where selected.contains(progression.skills[index].id) {
+                            if let skill = ordered.next() { progression.skills[index] = skill }
+                        }
+                    }
+                }
+                Menu("Add from templates", systemImage: "list.bullet") {
+                    ForEach(Skill.templates, id: \.self) { template in
+                        Button(template) {
+                            var skill = Skill()
+                            skill.name = template
+                            draft = skill
+                        }
+                    }
+                }
+            }
+        }
+        .navigationTitle("Skills")
+        .toolbar {
+            ToolbarItem(placement: .topBarLeading) { EditButton() }
+            ToolbarItem(placement: .topBarTrailing) {
+                Button("New skill", systemImage: "plus") { draft = Skill() }
+            }
+        }
+        .sheet(item: $draft) { skill in
+            SkillEditor(skill: skill) { edited in
+                model.changeProgression { try $0.saveSkill(edited) }
+            }
+        }
+    }
+
+    private func skillDetails(id: UUID) -> some View {
+        let profile = model.profile
+        let progression = profile.progression
+        let skill = progression.skills.first { $0.id == id }
+        let history = progression.ledger.filter { ($0.skillXP[id] ?? 0) > 0 }
+        let related = profile.questBook.quests.filter { ($0.skillWeights?[id] ?? 0) > 0 }
+        return List {
+            XPProgress(xp: progression.xp(for: id), scale: progression.settings.curveScale)
+            if skill?.archived == true { Text("Archived").foregroundStyle(.secondary) }
+            Section("Related quests") {
+                if related.isEmpty { Text("Assign this skill in a quest’s Rewards section.").foregroundStyle(.secondary) }
+                ForEach(related) { Text($0.title) }
+            }
+            Section("XP history") {
+                if history.isEmpty { Text("No XP earned yet.").foregroundStyle(.secondary) }
+                ForEach(Array(history.reversed())) { entry in
+                    VStack(alignment: .leading) {
+                        LabeledContent(entry.title, value: "\(entry.skillXP[id] ?? 0) XP")
+                        if let day = entry.day.date() { Text(day, format: .dateTime.month().day().year()).font(.caption) }
+                        if !entry.active { Text("Reversed").font(.caption).foregroundStyle(.secondary) }
+                    }
+                }
+            }
+        }
+        .navigationTitle(skill?.name ?? "Skill")
+        .toolbar { Button("Edit skill") { draft = skill } }
+    }
+
+    private func color(for name: String) -> Color {
+        switch name {
+        case "green": Color(red: 0.26, green: 0.57, blue: 0.32)
+        case "blue": .blue
+        case "orange": .orange
+        case "purple": .purple
+        default: .primary
+        }
+    }
+}
+
+private struct SkillEditor: View {
+    @Environment(\.dismiss) private var dismiss
+    @State private var skill: Skill
+    let save: (Skill) -> Void
+
+    init(skill: Skill, save: @escaping (Skill) -> Void) {
+        _skill = State(initialValue: skill)
+        self.save = save
+    }
+
+    var body: some View {
+        NavigationStack {
+            Form {
+                TextField("Skill name", text: $skill.name)
+                Picker("Icon", selection: $skill.icon) {
+                    ForEach(["sparkles", "book", "figure.run", "bolt", "star", "target"], id: \.self) {
+                        Label($0.capitalized, systemImage: $0).tag($0)
+                    }
+                }
+                Picker("Color", selection: $skill.color) {
+                    ForEach(["green", "blue", "orange", "purple"], id: \.self) { Text($0.capitalized).tag($0) }
+                }
+                Toggle("Archived", isOn: $skill.archived)
+            }
+            .navigationTitle("Skill")
+            .toolbar {
+                ToolbarItem(placement: .cancellationAction) { Button("Cancel") { dismiss() } }
+                ToolbarItem(placement: .confirmationAction) {
+                    Button("Save") {
+                        save(skill)
+                        dismiss()
+                    }
+                    .disabled(skill.name.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
+                }
+            }
+        }
+    }
+}
+
+struct ProgressionSettingsScreen: View {
+    @ObservedObject var model: ProfileModel
+    @State private var settings = RewardSettings()
+    @State private var restingDays = 1
+
+    var body: some View {
+        Form {
+            Section("Quest rewards") {
+                reward("Daily", reward: $settings.daily)
+                reward("Monthly", reward: $settings.monthly)
+                reward("Yearly", reward: $settings.yearly)
+            }
+            Section("Bonuses") {
+                reward("Perfect day", reward: $settings.perfect)
+                reward("Seven-day streak", reward: $settings.seven)
+                reward("Thirty-day streak", reward: $settings.thirty)
+            }
+            Section("Level curve") {
+                Stepper("Curve scale: \(settings.curveScale)", value: $settings.curveScale, in: 1...100)
+                Text("Changing the curve recalculates levels from your saved XP.").font(.footnote)
+            }
+            Section("Daily health adjustments") {
+                ForEach(Array(["100%", "75–99%", "50–74%", "25–49%", "Below 25%"].enumerated()), id: \.offset) { tier in
+                    Stepper("\(tier.element): \(settings.healthAdjustments[tier.offset]) HP",
+                            value: $settings.healthAdjustments[tier.offset], in: -100...100)
+                }
+                Stepper("\(restingDays) rest days", value: $restingDays, in: 1...90)
+                Button("Start rest period") {
+                    let calendar = QuestDay.calendar
+                    if let last = calendar.date(byAdding: .day, value: restingDays - 1, to: .now) {
+                        model.changeProgression { $0.restThrough = QuestDay(last, calendar: calendar) }
+                    }
+                }
+                if let end = model.profile.progression.restThrough?.date(), QuestDay(end) >= QuestDay() {
+                    LabeledContent("Rest through") { Text(end, format: .dateTime.month().day().year()) }
+                    Button("End rest period") { model.changeProgression { $0.restThrough = nil } }
+                }
+            }
+            NavigationLink("Reward history") {
+                List(Array(model.profile.progression.ledger.reversed())) { entry in
+                    VStack(alignment: .leading, spacing: 4) {
+                        Text(entry.title)
+                        Text("\(entry.reward.xp) XP · \(entry.reward.gold) gold")
+                        if !entry.active { Text("Reversed").foregroundStyle(.secondary) }
+                        if let day = entry.day.date() { Text(day, format: .dateTime.month().day().year()).font(.caption) }
+                    }
+                }
+                .navigationTitle("Reward history")
+            }
+        }
+        .navigationTitle("Progression settings")
+        .toolbar {
+            Button("Save") { model.changeProgression { $0.settings = settings } }
+                .disabled(settings == model.profile.progression.settings)
+        }
+        .onAppear { settings = model.profile.progression.settings }
+    }
+
+    private func reward(_ label: String, reward: Binding<Reward>) -> some View {
+        DisclosureGroup(label) {
+            Stepper("XP: \(reward.wrappedValue.xp)", value: reward.xp, in: 0...100_000)
+            Stepper("Gold: \(reward.wrappedValue.gold)", value: reward.gold, in: 0...100_000)
+        }
+    }
+}

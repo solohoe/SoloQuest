@@ -9,31 +9,34 @@ struct Profile: Codable, Equatable {
     var smallWins: Int
     var focusEnd: Date?
     var questBook: QuestBook
+    var progression: Progression
 
     private enum CodingKeys: String, CodingKey {
-        case version, characterName, onboardingComplete, survivalEnabled, smallWins, focusEnd, questBook
+        case version, characterName, onboardingComplete, survivalEnabled, smallWins, focusEnd, questBook, progression
     }
 
     init(from decoder: Decoder) throws {
         let fields = try decoder.container(keyedBy: CodingKeys.self)
         let storedVersion = try fields.decode(Int.self, forKey: .version)
-        version = 2
+        version = 3
         characterName = try fields.decode(String.self, forKey: .characterName)
         onboardingComplete = try fields.decode(Bool.self, forKey: .onboardingComplete)
         survivalEnabled = try fields.decode(Bool.self, forKey: .survivalEnabled)
         smallWins = try fields.decode(Int.self, forKey: .smallWins)
         focusEnd = try fields.decodeIfPresent(Date.self, forKey: .focusEnd)
         questBook = storedVersion == 1 ? QuestBook() : try fields.decode(QuestBook.self, forKey: .questBook)
+        progression = storedVersion < 3 ? Progression() : try fields.decode(Progression.self, forKey: .progression)
     }
 
     init() {
-        version = 2
+        version = 3
         characterName = ""
         onboardingComplete = false
         survivalEnabled = false
         smallWins = 0
         focusEnd = nil
         questBook = QuestBook()
+        progression = Progression()
     }
 
     var displayName: String { characterName.isEmpty ? "Adventurer" : characterName }
@@ -95,7 +98,7 @@ struct ProfileStore: Sendable {
         }
         let header = try JSONDecoder().decode(Header.self, from: data)
         switch header.version {
-        case 1, 2: return try JSONDecoder().decode(Profile.self, from: data)
+        case 1, 2, 3: return try JSONDecoder().decode(Profile.self, from: data)
         default: throw StoreError.unsupportedVersion(header.version)
         }
     }

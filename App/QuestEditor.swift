@@ -76,6 +76,7 @@ struct QuestEditor: View {
                         }
                     }
                 }
+                rewards
                 Section("Milestones and subtasks") {
                     ForEach($quest.subtasks) { $subtask in
                         TextField("Subtask", text: $subtask.title)
@@ -98,6 +99,46 @@ struct QuestEditor: View {
                 ToolbarItem(placement: .confirmationAction) { Button("Save", action: save) }
             }
         }
+    }
+
+    private var rewards: some View {
+        Section("Rewards") {
+            let settings = model.profile.progression.settings
+            let base = settings.reward(for: quest)
+            Toggle("Custom XP and gold", isOn: Binding(
+                get: { quest.customXP != nil || quest.customGold != nil },
+                set: { enabled in
+                    quest.customXP = enabled ? base.xp : nil
+                    quest.customGold = enabled ? base.gold : nil
+                }
+            ))
+            if quest.customXP != nil {
+                Stepper("XP: \(quest.customXP ?? 0)", value: binding(\.customXP), in: 0...100_000)
+                Stepper("Gold: \(quest.customGold ?? 0)", value: binding(\.customGold), in: 0...100_000)
+            } else {
+                Text("\(base.xp) XP · \(base.gold) gold").foregroundStyle(.secondary)
+            }
+            Stepper("Health reward: \(quest.healthReward ?? 0)", value: binding(\.healthReward), in: 0...100)
+            let skills = model.profile.progression.skills
+            ForEach(skills.filter { !$0.archived || quest.skillWeights?[$0.id] != nil }) { skill in
+                let weight = quest.skillWeights?[skill.id] ?? 0
+                Stepper("\(skill.name): \(weight)%", value: Binding(
+                    get: { quest.skillWeights?[skill.id] ?? 0 },
+                    set: { value in
+                        var weights = quest.skillWeights ?? [:]
+                        weights[skill.id] = value == 0 ? nil : value
+                        quest.skillWeights = weights
+                    }
+                ), in: 0...100, step: 5)
+            }
+            if let weights = quest.skillWeights, !weights.isEmpty {
+                Text("Allocated: \(weights.values.reduce(0, +))% of 100%").foregroundStyle(.secondary)
+            }
+        }
+    }
+
+    private func binding(_ field: WritableKeyPath<Quest, Int?>) -> Binding<Int> {
+        Binding(get: { quest[keyPath: field] ?? 0 }, set: { quest[keyPath: field] = $0 })
     }
 
     @ViewBuilder
@@ -153,6 +194,9 @@ struct QuestEditor: View {
         var edited = quest
         if edited.period != .daily && edited.deadline == nil { edited.deadline = edited.start }
         do {
+            if let weights = edited.skillWeights, !weights.isEmpty, weights.values.reduce(0, +) != 100 {
+                throw ProgressionError.weights
+            }
             var preview = book
             try preview.save(edited)
             let ask = edited.reminder != nil && existing?.reminder == nil

@@ -42,7 +42,11 @@ final class ProfileModel: ObservableObject {
 
     func saveProfile(name: String, survival: Bool) {
         update { profile in
+            profile.progression.reconcile(profile.questBook)
             profile.characterName = String(name.trimmingCharacters(in: .whitespacesAndNewlines).prefix(60))
+            if profile.survivalEnabled != survival {
+                profile.progression.healthStart = survival ? QuestDay() : nil
+            }
             profile.survivalEnabled = survival
             profile.onboardingComplete = true
         }
@@ -50,12 +54,36 @@ final class ProfileModel: ObservableObject {
 
     func changeQuests(_ change: (inout QuestBook) throws -> Void, requestReminderPermission: Bool = false) -> Bool {
         do {
-            profile = try store.update { profile in try change(&profile.questBook) }
+            profile = try store.update { profile in
+                try change(&profile.questBook)
+                profile.progression.reconcile(profile.questBook)
+            }
             refreshQuestReminders(requestPermission: requestReminderPermission)
             return true
         } catch {
             problem = (error as? QuestError)?.errorDescription ?? "SoloQuest could not save your quests."
             return false
+        }
+    }
+
+    func changeProgression(_ change: (inout Progression) throws -> Void) {
+        do {
+            profile = try store.update { profile in
+                profile.progression.reconcile(profile.questBook)
+                try change(&profile.progression)
+            }
+        } catch {
+            problem = (error as? ProgressionError)?.errorDescription ?? "SoloQuest could not save progression."
+        }
+    }
+
+    func reconcileProgression() {
+        var next = profile.progression
+        if profile.survivalEnabled && next.healthStart == nil { next.healthStart = QuestDay() }
+        next.reconcile(profile.questBook)
+        guard next != profile.progression else { return }
+        changeProgression { progression in
+            if profile.survivalEnabled && progression.healthStart == nil { progression.healthStart = QuestDay() }
         }
     }
 

@@ -1,5 +1,11 @@
 # Changelog
 
+## Phase 3 development
+
+- Added customizable skills, skill allocation per quest and levels 1–99.
+- Added XP, gold, streak rewards, reversible grant history and optional character health.
+- Added progression settings, schema v3 migration support and progression tests.
+
 ## Phase 2 development
 
 - Added daily, monthly and yearly quest creation, editing, recurrence, deadlines, subtasks and quantitative progress.

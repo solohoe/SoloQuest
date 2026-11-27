@@ -105,6 +105,10 @@ struct Quest: Codable, Equatable, Identifiable {
     var parentID: UUID?
     var parentCredit = Decimal(1)
     var scheduleHistory: [ScheduleRevision] = []
+    var skillWeights: [UUID: Int]?
+    var customXP: Int?
+    var customGold: Int?
+    var healthReward: Int?
 
     func revision(effective day: QuestDay) -> ScheduleRevision {
         ScheduleRevision(effective: day, start: start, recurrence: recurrence,
@@ -191,6 +195,10 @@ struct QuestBook: Codable, Equatable {
         if quest.period == .daily, (quest.recurrence == .weekdays && quest.weekdays.isEmpty ||
                                    quest.recurrence == .interval && !(2...365).contains(quest.interval)) {
             throw QuestError.schedule
+        }
+        if let weights = quest.skillWeights, !weights.isEmpty {
+            guard weights.values.allSatisfy({ (1...100).contains($0) }),
+                  weights.values.reduce(0, +) == 100 else { throw ProgressionError.weights }
         }
         if let parentID = quest.parentID {
             guard let parent = quests.first(where: { $0.id == parentID }),

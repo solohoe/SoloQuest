@@ -12,7 +12,7 @@ struct RootView: View {
                 QuestScreen(model: model)
             }.tabItem { Label("Quests", systemImage: "checklist") }
             NavigationStack {
-                empty("Skills", icon: "book.closed", detail: "The skill book arrives in the progression milestone.")
+                SkillBookScreen(model: model)
             }.tabItem { Label("Skills", systemImage: "book.closed") }
             NavigationStack { study }.tabItem { Label("Study", systemImage: "timer") }
             NavigationStack { character }.tabItem { Label("Character", systemImage: "person.crop.circle") }
@@ -24,8 +24,12 @@ struct RootView: View {
             guard scenePhase == .active else { return }
             model.reload()
             if !model.profile.onboardingComplete && model.problem == nil { editingProfile = true }
+            model.reconcileProgression()
             model.refreshQuestReminders()
             await model.reconcileFocus()
+        }
+        .onReceive(NotificationCenter.default.publisher(for: .NSCalendarDayChanged)) { _ in
+            if scenePhase == .active { model.reconcileProgression() }
         }
         .alert("SoloQuest", isPresented: Binding(
             get: { model.problem != nil },
@@ -51,6 +55,7 @@ struct RootView: View {
             TimelineView(.everyMinute) { context in
                 TodayQuestSummary(model: model, now: context.date)
             }
+            ProgressionSummary(model: model)
             Section("Small wins") {
                 LabeledContent("Recorded", value: model.profile.smallWins.formatted())
                 Button("Record a small win", systemImage: "plus.circle") { model.recordWin() }
@@ -88,9 +93,11 @@ struct RootView: View {
 
     private var character: some View {
         List {
+            ProgressionSummary(model: model)
             Section("Profile") {
                 Label(model.profile.displayName, systemImage: "person.crop.circle")
                 Button("Edit profile") { editingProfile = true }
+                NavigationLink("Progression settings") { ProgressionSettingsScreen(model: model) }
             }
         }
         .navigationTitle("Character")
@@ -116,7 +123,7 @@ private struct ProfileEditor: View {
                     TextField("Character name", text: $name)
                 }
                 Section {
-                    Toggle("Enable survival when available", isOn: $survival)
+                    Toggle("Enable character health", isOn: $survival)
                 }
             }
             .navigationTitle(profile.onboardingComplete ? "Edit profile" : "Welcome to SoloQuest")

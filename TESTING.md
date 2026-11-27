@@ -5,3 +5,5 @@ The macOS workflow runs hosted XCTest for default and reopened profiles, timer d
 Windows can check repository contents, configuration, scripts and archive integrity. Xcode generation, app compilation, XCTest and XCUITest run on macOS. App Group access, Lock Screen authentication, widget refresh, perceived timer accuracy, suspension and Dynamic Island require a provisioned iPhone to verify.
 
 On device, add the Small Wins widget to both screens, record one win from each entry point and verify a single increment in the app. Start focus, lock and resume the phone, then verify the countdown remains accurate and stopping clears the activity. Repeat with Live Activities disabled. Test across fresh install and update before relying on the store.
+
+Phase 3 extends XCTest coverage to immutable grant reuse, skill XP allocation, the level cap, streaks, health settlement, rest periods and revival. Verify the user-facing reward editor, skill book and progression settings during simulator review.
