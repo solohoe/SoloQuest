@@ -2,7 +2,7 @@
 
 ## Advanced productivity, milestone 5
 
-Added weekly, monthly, and yearly reviews with elapsed-period comparisons, completion charts, focus breakdowns by profile, project and skill, earned rewards, missed and upcoming deadlines, and local CSV export. Added local search across tasks, projects, routines, the inbox and skills, with reusable filters. Simulator verification is pending.
+Added weekly, monthly, and yearly reviews with elapsed-period comparisons, completion charts, focus breakdowns by profile, project and skill, earned rewards, missed and upcoming deadlines, and local CSV export. Added local search across tasks, projects, routines, the inbox and skills, with reusable filters. [Simulator run 22](https://github.com/solohoe/SoloQuest/actions/runs/46074674068) compiled the app and widgets, passed 59 unit and 2 UI tests, and uploaded the artifact. The first run caught a missing project-deadline helper, now resolved.
 
 The next roadmap priority is RPG engagement, beginning with skill trees and learning roadmaps.
 
