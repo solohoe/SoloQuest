@@ -8,7 +8,7 @@ Study Live Activities display countdown, stopwatch and Pomodoro phases with subj
 
 ## Verification
 
-Phase 5 passed 20 unit and 2 UI tests in [simulator run 6](https://github.com/solohoe/SoloQuest/actions/runs/46057995346). Phase 6 adds shared-store tests for widget completion, stale timelines, timer controls and quiet hours. The new simulator result is pending. Physical-device verification of App Group sharing, Lock Screen interactions, Local Notifications and Dynamic Island requires an authorized signed build.
+Phase 5 passed 20 unit and 2 UI tests in [simulator run 6](https://github.com/solohoe/SoloQuest/actions/runs/46057995346). Phase 6 adds shared-store tests for widget completion, stale timelines, timer controls and quiet hours. [Phase 6 simulator run 8](https://github.com/solohoe/SoloQuest/actions/runs/46059614278) compiled the app and widget extension, passed 24 unit and 2 UI tests, and uploaded the simulator build. Physical-device verification of App Group sharing, Lock Screen interactions, Local Notifications and Dynamic Island requires an authorized signed build.
 
 ## Storage and deployment
 
