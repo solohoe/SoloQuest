@@ -1,19 +1,21 @@
 # Project status
 
-## Phase 3 RPG progression
+## Phase 4 study and focus
 
-Implemented a customizable skill book with optional templates, per-quest skill distribution, independent character and skill XP, levels 1–99, gold, a persistent source-keyed reward ledger, streaks and optional health. Reopening quests reverses their active rewards and dependent bonuses. Re-completing restores the same historical grant. Standard quest, bonus, curve and health settings are editable.
+Implemented countdown presets and custom durations, stopwatch, configurable Pomodoro, pause and resume, stop and save, cancel, restart, and skip break. Timestamp-based timers recover after suspension or restart. Pomodoro waits for the next phase to be started explicitly. Permission-based local alerts fire when a timed phase is due. Countdown focus can use the existing Live Activity. Lock Screen and notification behavior require an iPhone check.
 
-Health settles each elapsed eligible day once, including days away. Rest periods suppress adjustments, all-excused days are neutral, and character progression stays intact at zero health. A configured quest health reward can revive a weakened character immediately, and a successful daily adjustment can revive the character on the next day. Food, potions, inventory and equipment are covered in Phase 5. Study XP and quest linkage are covered in Phase 4.
+Study sessions support custom subjects, notes, manual logging and manual duration correction. Sessions can split XP across skills and count toward daily, monthly and yearly duration quests. Crossing the duration target can finish a linked quest and grant its separate quest bonus. Removing or correcting sessions reconciles study rewards and study-completed quest progress in the same write. Boss linkage is part of Phase 5.
 
-## Phase 2 quest management
+Study analytics includes date and subject filters, a focus chart, lifetime through daily views, per-subject and per-skill totals, streaks, session statistics, and weekly and monthly targets. Dates use a calendar picker. A full calendar heatmap remains future UI work.
 
-Daily recurrence, weekday and interval schedules, monthly and yearly deadlines, editing, numeric and duration progress, milestones, parent goal contributions, pause, skip, excuse, reordering, carry-forward, reminders, and history are implemented. Current-day schedule edits apply immediately. Reminders are rebuilt from the next 48 occurrences on app open or quest changes. Physical iPhone delivery still needs verification.
+## Earlier milestones
+
+Phase 1 established the native iOS shell, offline persistence, basic platform integration and unsigned CI. Phase 2 added recurring and long-term quests. Phase 3 added skills, levels, experience, gold, streaks, optional health, rest periods and a reversible reward ledger.
 
 ## Build and tests
 
-Phase 1 passed the GitHub Actions simulator workflow in 3 minutes 4 seconds. Phase 2 was pushed with quest and migration tests. Its simulator result has not been verified in this workspace. Phase 3 adds tests for immutable grant reuse, reward reversal, skill allocation, streaks, missed days, recovery and the level cap. Phase 3 simulator verification is pending.
+Phase 1 passed the GitHub Actions simulator workflow. Phases 2 and 3 were pushed with tests. Their simulator results have not been verified here. Phase 4 adds tests for persisted countdown recovery, duplicate prevention, stopwatch pauses, Pomodoro breaks, chained duration progress and manual correction. Phase 4 simulator results are pending.
 
 ## Storage and deployment
 
-The file-locked store now migrates schema 1 and 2 to schema 3. Phase 2 completions are first credited at migration using the surviving quest settings. SQLite and economy debits remain future work before inventory purchases. Builds are unsigned. TestFlight and physical iPhone checks remain later milestones.
+Schema 4 migrates earlier files in place on the next successful write. The original prototype timer deadline is not converted into a rewardable study session because it has no recorded session metadata. Current builds are unsigned. Physical-device testing and TestFlight remain later milestones.

@@ -1,5 +1,11 @@
 # Changelog
 
+## Phase 4 development
+
+- Added persistent countdown, stopwatch and Pomodoro timers with completion alerts.
+- Added configurable study subjects, manual logs, analytics, skill rewards and duration-quest linkage.
+- Added schema v4 migration and tests for timer recovery, duplicate prevention and linked progress.
+
 ## Phase 3 development
 
 - Added customizable skills, skill allocation per quest and levels 1–99.

@@ -112,7 +112,7 @@ struct Progression: Codable, Equatable {
         ledger.reduce(0) { $0 + ($1.active ? ($1.skillXP[skill] ?? 0) : 0) }
     }
 
-    mutating func reconcile(_ book: QuestBook, now: Date = .now, calendar: Calendar = QuestDay.calendar) {
+    mutating func reconcile(_ book: QuestBook, study: StudyBook? = nil, now: Date = .now, calendar: Calendar = QuestDay.calendar) {
         let today = QuestDay(now, calendar: calendar)
         var indices = Dictionary(uniqueKeysWithValues: ledger.enumerated().map { ($0.element.id, $0.offset) })
         for index in ledger.indices { ledger[index].active = false }
@@ -128,6 +128,19 @@ struct Progression: Codable, Equatable {
                 grant.health = quest.healthReward ?? 0
             }
             activate(grant, indices: &indices)
+        }
+
+        for session in study?.sessions ?? [] {
+            let reward = session.reward
+            let grant = RewardGrant(id: "study-" + session.id.uuidString,
+                                    title: session.manual ? "Manual study session" : "Focus session",
+                                    day: session.day, reward: reward,
+                                    skillXP: RewardGrant.split(reward.xp, weights: session.weights))
+            if let index = indices[grant.id] {
+                ledger[index] = grant
+            } else {
+                activate(grant, indices: &indices)
+            }
         }
 
         let daily = book.quests.filter { $0.period == .daily }

@@ -148,6 +148,7 @@ struct QuestRecord: Codable, Equatable, Identifiable {
     var completedAt: Date?
     var parentID: UUID?
     var parentCredit = Decimal.zero
+    var completedByStudy: Bool?
 }
 
 enum QuestError: LocalizedError {
@@ -174,6 +175,7 @@ struct QuestBook: Codable, Equatable {
     var quests: [Quest] = []
     var records: [QuestRecord] = []
     var events: [QuestRecord] = []
+    var studyCredits: [StudyQuestCredit]?
 
     mutating func save(_ input: Quest, today: QuestDay = QuestDay()) throws {
         var quest = input
@@ -243,7 +245,11 @@ struct QuestBook: Codable, Equatable {
 
     func total(for quest: Quest, on day: QuestDay) -> Decimal {
         let manual = record(for: quest, on: day)?.amount ?? 0
-        return records.reduce(manual) { total, record in
+        let occurrence = quest.period == .daily ? day : nil
+        let seconds = (studyCredits ?? []).reduce(0) { total, credit in
+            credit.questID == quest.id && credit.occurrence == occurrence ? total + credit.seconds : total
+        }
+        return records.reduce(manual + Decimal(seconds) / 60) { total, record in
             record.status == .complete && record.parentID == quest.id ? total + record.parentCredit : total
         }
     }
@@ -258,14 +264,21 @@ struct QuestBook: Codable, Equatable {
     }
 
     mutating func setStatus(_ status: QuestStatus, for id: UUID, at now: Date = .now,
-                            calendar: Calendar = QuestDay.calendar) throws {
-        let day = QuestDay(now, calendar: calendar)
-        let quest = try activeQuest(id, day: day, calendar: calendar)
+                            calendar: Calendar = QuestDay.calendar, dayOverride: QuestDay? = nil,
+                            study: Bool = false) throws {
+        let day = dayOverride ?? QuestDay(now, calendar: calendar)
+        let quest: Quest
+        if study && status == .open, let existing = quests.first(where: { $0.id == id }) {
+            quest = existing
+        } else {
+            quest = try activeQuest(id, day: day, calendar: calendar)
+        }
         var item = record(for: quest, on: day) ?? newRecord(quest, day: day, now: now)
         guard item.status != status else { return }
         if status == .complete && !ready(quest, on: day) { throw QuestError.incomplete }
         let previousParent = item.parentID
         item.status = status
+        item.completedByStudy = study && status == .complete ? true : nil
         item.completedAt = status == .complete ? now : nil
         item.parentID = status == .complete ? quest.parentID : nil
         item.parentCredit = status == .complete ? quest.parentCredit : 0
@@ -350,6 +363,7 @@ struct QuestBook: Codable, Equatable {
               !ready(quest, on: day) else { return }
         let next = item.parentID
         item.status = .open
+        item.completedByStudy = nil
         item.completedAt = nil
         item.parentID = nil
         item.parentCredit = 0

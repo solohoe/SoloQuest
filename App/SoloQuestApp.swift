@@ -22,6 +22,7 @@ final class ProfileModel: ObservableObject {
 
     private let store: ProfileStore
     private var reminderTask: Task<Void, Never>?
+    private var studyTask: Task<Void, Never>?
 
     init() {
         let files = FileManager.default
@@ -42,7 +43,7 @@ final class ProfileModel: ObservableObject {
 
     func saveProfile(name: String, survival: Bool) {
         update { profile in
-            profile.progression.reconcile(profile.questBook)
+            profile.progression.reconcile(profile.questBook, study: profile.study)
             profile.characterName = String(name.trimmingCharacters(in: .whitespacesAndNewlines).prefix(60))
             if profile.survivalEnabled != survival {
                 profile.progression.healthStart = survival ? QuestDay() : nil
@@ -56,7 +57,8 @@ final class ProfileModel: ObservableObject {
         do {
             profile = try store.update { profile in
                 try change(&profile.questBook)
-                profile.progression.reconcile(profile.questBook)
+                profile.questBook.syncStudy(profile.study.sessions)
+                profile.progression.reconcile(profile.questBook, study: profile.study)
             }
             refreshQuestReminders(requestPermission: requestReminderPermission)
             return true
@@ -69,7 +71,7 @@ final class ProfileModel: ObservableObject {
     func changeProgression(_ change: (inout Progression) throws -> Void) {
         do {
             profile = try store.update { profile in
-                profile.progression.reconcile(profile.questBook)
+                profile.progression.reconcile(profile.questBook, study: profile.study)
                 try change(&profile.progression)
             }
         } catch {
@@ -80,7 +82,7 @@ final class ProfileModel: ObservableObject {
     func reconcileProgression() {
         var next = profile.progression
         if profile.survivalEnabled && next.healthStart == nil { next.healthStart = QuestDay() }
-        next.reconcile(profile.questBook)
+        next.reconcile(profile.questBook, study: profile.study)
         guard next != profile.progression else { return }
         changeProgression { progression in
             if profile.survivalEnabled && progression.healthStart == nil { progression.healthStart = QuestDay() }
@@ -105,54 +107,53 @@ final class ProfileModel: ObservableObject {
         } catch { problem = "SoloQuest could not record the win." }
     }
 
-    func startFocus() {
-        let now = Date.now
-        var started: Date?
-        update { profile in
-            guard profile.activeFocus(at: now) == nil else { return }
-            let deadline = now.addingTimeInterval(25 * 60)
-            profile.focusEnd = deadline
-            started = deadline
-        }
-        guard let deadline = started, profile.focusEnd == deadline else { return }
-        activityMessage = nil
-        guard ActivityAuthorizationInfo().areActivitiesEnabled else {
-            activityMessage = "Live Activities are unavailable on this device."
-            return
-        }
+    @discardableResult
+    func changeStudy(_ change: (inout StudyBook) throws -> Void) -> Bool {
         do {
-            _ = try Activity.request(
-                attributes: FocusAttributes(),
-                content: ActivityContent(state: .init(deadline: deadline), staleDate: deadline),
-                pushType: nil
-            )
-        } catch { activityMessage = "The timer is running. The Live Activity could not start." }
-    }
-
-    func stopFocus() async {
-        guard update({ $0.focusEnd = nil }) else { return }
-        activityMessage = nil
-        await endActivities(keeping: nil)
-    }
-
-    func reconcileFocus() async {
-        let now = Date.now
-        guard updateIfExpired(now) else { return }
-        await endActivities(keeping: profile.activeFocus(at: now))
-    }
-
-    private func updateIfExpired(_ now: Date) -> Bool {
-        guard let deadline = profile.focusEnd, deadline <= now else { return true }
-        return update { current in
-            if current.focusEnd == deadline { current.focusEnd = nil }
+            profile = try store.update { profile in
+                try change(&profile.study)
+                profile.focusEnd = nil
+                profile.questBook.syncStudy(profile.study.sessions)
+                profile.progression.reconcile(profile.questBook, study: profile.study)
+            }
+            syncStudyPlatform()
+            refreshQuestReminders()
+            return true
+        } catch {
+            problem = (error as? StudyError)?.errorDescription ?? "SoloQuest could not save your study session."
+            return false
         }
     }
 
-    private func endActivities(keeping deadline: Date?) async {
-        for activity in Activity<FocusAttributes>.activities {
-            if activity.content.state.deadline != deadline {
-                await activity.end(nil, dismissalPolicy: .immediate)
-            }
+    func reconcileFocus() {
+        let now = Date.now
+        if let deadline = profile.study.active?.deadline, deadline <= now {
+            changeStudy { $0.settle(at: now) }
+        } else {
+            syncStudyPlatform()
+        }
+    }
+
+    func setStudyNotifications(_ enabled: Bool) async {
+        var allowed = false
+        if enabled { allowed = await StudyNotifications.requestPermission() }
+        changeStudy { $0.settings.notifications = allowed }
+        if enabled && !allowed {
+            problem = "Allow SoloQuest notifications in iPhone Settings to receive timer alerts."
+        }
+    }
+
+    private func syncStudyPlatform() {
+        let prior = studyTask
+        prior?.cancel()
+        let book = profile.study
+        studyTask = Task {
+            await prior?.value
+            guard !Task.isCancelled else { return }
+            await StudyNotifications.sync(timer: book.active, enabled: book.settings.notifications)
+            guard !Task.isCancelled else { return }
+            let message = await StudyNotifications.syncActivity(timer: book.active)
+            if !Task.isCancelled { activityMessage = message }
         }
     }
 

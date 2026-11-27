@@ -14,7 +14,7 @@ struct RootView: View {
             NavigationStack {
                 SkillBookScreen(model: model)
             }.tabItem { Label("Skills", systemImage: "book.closed") }
-            NavigationStack { study }.tabItem { Label("Study", systemImage: "timer") }
+            NavigationStack { StudyScreen(model: model) }.tabItem { Label("Study", systemImage: "timer") }
             NavigationStack { character }.tabItem { Label("Character", systemImage: "person.crop.circle") }
         }
         .sheet(isPresented: $editingProfile) {
@@ -26,7 +26,7 @@ struct RootView: View {
             if !model.profile.onboardingComplete && model.problem == nil { editingProfile = true }
             model.reconcileProgression()
             model.refreshQuestReminders()
-            await model.reconcileFocus()
+            model.reconcileFocus()
         }
         .onReceive(NotificationCenter.default.publisher(for: .NSCalendarDayChanged)) { _ in
             if scenePhase == .active { model.reconcileProgression() }
@@ -62,33 +62,10 @@ struct RootView: View {
                 Button("Refresh from widgets", systemImage: "arrow.clockwise") { model.reload() }
             }
             Section("Focus") {
-                NavigationLink("Open focus timer") { study }
+                NavigationLink("Open focus timer") { StudyScreen(model: model) }
             }
         }
         .navigationTitle("SoloQuest")
-    }
-
-    private var study: some View {
-        List {
-            Section("Focus session") {
-                TimelineView(.periodic(from: .now, by: 1)) { context in
-                    if let deadline = model.profile.activeFocus(at: context.date) {
-                        Text(timerInterval: context.date...deadline, countsDown: true)
-                            .font(.largeTitle.monospacedDigit())
-                        Button("Stop session", role: .destructive) {
-                            Task { await model.stopFocus() }
-                        }
-                    } else {
-                        Text(model.profile.focusEnd == nil ? "25-minute countdown" : "Focus session complete")
-                        Button("Start 25-minute focus", systemImage: "play.fill") { model.startFocus() }
-                    }
-                }
-                if let message = model.activityMessage {
-                    Text(message).foregroundStyle(.secondary)
-                }
-            }
-        }
-        .navigationTitle("Study")
     }
 
     private var character: some View {
