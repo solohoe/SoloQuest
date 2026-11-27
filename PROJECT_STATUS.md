@@ -2,7 +2,7 @@
 
 ## Productivity expansion, milestone 3
 
-Added task templates, editable routines, one-tap routine application, automatic routine repeats, pausing and archiving. Copy a day or week with a selectable preview and save a selection as a reusable routine. Copies retain configuration and start without progress. Existing series on destination dates are reused. Simulator verification of planning-library changes is pending.
+Added task templates, editable routines, one-tap routine application, automatic routine repeats, pausing and archiving. Copy a day or week with a selectable preview and save a selection as a reusable routine. Copies retain configuration and start without progress. Existing series on destination dates are reused. [Simulator run 13](https://github.com/solohoe/SoloQuest/actions/runs/46066810037) compiled the app and widgets, passed 39 unit and 2 UI tests, and uploaded the simulator build.
 
 The next core milestone covers quick capture and life profiles. Routine dependencies, time blocks and profile assignment require their underlying project, calendar and profile features.
 
