@@ -2,7 +2,7 @@
 
 ## Advanced productivity, milestone 3
 
-Added task-linked countdown, stopwatch and Pomodoro timers, plus a dedicated Focus Mode with subtasks, session notes, task switching and continue-later controls. A timer can track any task, and timed tasks receive duration credit for the selected occurrence. Project and profile attribution are saved with sessions, and study analytics separates study from task focus. Focus and study share one active timer and reward ledger. Simulator verification is pending.
+Added task-linked countdown, stopwatch and Pomodoro timers, plus a dedicated Focus Mode with subtasks, session notes, task switching and continue-later controls. A timer can track any task, and timed tasks receive duration credit for the selected occurrence. Project and profile attribution are saved with sessions, and study analytics separates study from task focus. Focus and study share one active timer and reward ledger. [Simulator run 19](https://github.com/solohoe/SoloQuest/actions/runs/46072479708) compiled the app and widgets, passed 53 unit and 2 UI tests, and uploaded the simulator artifact.
 
 Live Activities include task context unless the project is private. Physical Lock Screen and Dynamic Island verification remains pending. Smart prioritization and goal forecasting are subsequent work.
 
