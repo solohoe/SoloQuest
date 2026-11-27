@@ -1,5 +1,11 @@
 # Project status
 
+## Productivity expansion, milestone 1
+
+Added civil-date recurrence for one-time tasks, weekdays and weekends, weeks and months, quarters and years, alternating workweeks and month-position rules. Added end dates, explicit date exceptions, future schedule viewing and duplicate-safe repeat actions. Schema 7 preserves earlier recurrence revisions and quest progress. The first expansion simulator run is pending.
+
+Continuation, rescheduling and unfinished-task policies are the next core productivity milestone. History-dependent recurrence, holiday sources, routine templates, profiles and the remaining priorities are tracked in ROADMAP.md.
+
 ## Phase 7 personal beta preparation
 
 Added validated local backup export and restore, a confirmation before replacement, and permanent on-device deletion. Backups preserve saved data and omit in-progress timers. Added an app icon based on the supplied shield design, privacy manifests, file protection, and accessibility-size layouts for quest navigation and inventory. VoiceOver and physical-device verification are pending.

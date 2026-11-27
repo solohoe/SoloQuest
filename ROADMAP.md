@@ -13,3 +13,17 @@
 # Public-release roadmap
 
 Phase 8 requires explicit approval. Review naming, licensing, privacy, accessibility, device coverage, metadata and current Apple rules, then validate public beta and submission separately. Consider optional sync and localization against product demand.
+
+# Productivity and RPG expansion
+
+The existing app already supplies daily recurrence, monthly and yearly goals, skills, study sessions, shop, bosses, achievements, widgets, Live Activities, backups, and an unsigned macOS build. Expand those systems in order and verify each milestone in CI.
+
+| Priority | Milestones and acceptance criteria |
+| --- | --- |
+| 1. Core productivity | First ship civil-date recurrence, end dates, date exceptions and duplicate-safe repeat actions. Next add occurrence overrides, continuation, and overdue policies with stable reward IDs. Then ship routines, templates, schedule copy with preview, life profiles, inbox, and morning and evening flows. |
+| 2. Advanced productivity | Projects and dependencies, calendar and time blocks, task-linked focus, distraction-free mode, transparent prioritization, forecasting, period reviews and saved searches. Time records must reconcile after corrections. |
+| 3. RPG engagement | Skill trees, productivity-driven dungeons, real-life rewards, records, world regions and pets. Reversal and replay must reconcile rewards and damage. |
+| 4. Long-term progression | Housing, collection log, prestige and optional seasonal catalog. Keep lifetime history and make cosmetics available without pressure. |
+| 5. Ecosystem and release | Calendar and Reminders with explicit sync ownership, Shortcuts, optional HealthKit, accessibility, performance, privacy review and approved physical-device testing. No external permissions are requested by the first milestone. |
+
+Calendar recurrence and long-term quest categories are independent. Existing monthly and yearly quests remain deadline goals. Schedule-driven tasks use the occurrence-based Daily area even if they recur monthly or yearly.

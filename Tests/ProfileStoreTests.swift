@@ -51,7 +51,7 @@ final class ProfileStoreTests: XCTestCase {
         XCTAssertTrue(profile.survivalEnabled)
         XCTAssertEqual(profile.smallWins, 5)
         let raw = try JSONSerialization.jsonObject(with: Data(contentsOf: url)) as? [String: Any]
-        XCTAssertEqual(raw?["version"] as? Int, 6)
+        XCTAssertEqual(raw?["version"] as? Int, Profile.currentVersion)
     }
 
     func testFutureSchemaIsPreserved() throws {

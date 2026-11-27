@@ -5,6 +5,7 @@ struct QuestEditor: View {
     @Environment(\.dismiss) private var dismiss
     @State private var quest: Quest
     @State private var validation: String?
+    @State private var exceptionDate = Date.now
 
     init(model: ProfileModel, quest: Quest) {
         self.model = model
@@ -146,22 +147,77 @@ struct QuestEditor: View {
         Picker("Repeat", selection: $quest.recurrence) {
             ForEach(Recurrence.allCases) { Text($0.title).tag($0) }
         }
-        if quest.recurrence == .weekdays {
-            let calendar = QuestDay.calendar
-            ForEach(0..<7) { offset in
-                let index = (calendar.firstWeekday - 1 + offset) % 7
-                let weekday = index + 1
-                Toggle(calendar.weekdaySymbols[index], isOn: Binding(
-                    get: { quest.weekdays.contains(weekday) },
-                    set: { enabled in
-                        if enabled { quest.weekdays.insert(weekday) }
-                        else { quest.weekdays.remove(weekday) }
-                    }
-                ))
+        if quest.recurrence == .weekdays || quest.recurrence == .alternating {
+            if quest.recurrence == .alternating { Text("Week A").font(.subheadline.weight(.semibold)) }
+            weekdayOptions(selected: $quest.weekdays)
+            if quest.recurrence == .alternating {
+                Text("Week B").font(.subheadline.weight(.semibold))
+                weekdayOptions(selected: option(\.alternateWeekdays))
             }
         }
-        if quest.recurrence == .interval {
-            Stepper("Every \(quest.interval) days", value: $quest.interval, in: 2...365)
+        if [.interval, .intervalWeeks, .intervalMonths].contains(quest.recurrence) {
+            let unit = quest.recurrence == .interval ? "days" : quest.recurrence == .intervalWeeks ? "weeks" : "months"
+            Stepper("Every \(quest.interval) \(unit)", value: $quest.interval, in: 1...365)
+        }
+        if quest.recurrence == .firstWeekday || quest.recurrence == .lastWeekday {
+            Picker("Weekday", selection: option(\.monthWeekday)) {
+                ForEach(1...7, id: \.self) { index in
+                    Text(QuestDay.calendar.weekdaySymbols[index - 1]).tag(index)
+                }
+            }
+        }
+        if quest.recurrence != .once {
+            DisclosureGroup("End date and exceptions") {
+                Toggle("Ends on a date", isOn: Binding(
+                    get: { quest.recurrenceOptions?.end != nil },
+                    set: { option(\.end).wrappedValue = $0 ? quest.start : nil }
+                ))
+                if quest.recurrenceOptions?.end != nil {
+                    DatePicker("Last eligible date", selection: Binding(
+                        get: { quest.recurrenceOptions?.end?.date() ?? .now },
+                        set: { option(\.end).wrappedValue = QuestDay($0) }
+                    ), displayedComponents: .date)
+                }
+                DatePicker("Date to exclude", selection: $exceptionDate, displayedComponents: .date)
+                Button("Exclude date", systemImage: "calendar.badge.minus") {
+                    option(\.excluded).wrappedValue.insert(QuestDay(exceptionDate))
+                }
+                let excluded = (quest.recurrenceOptions?.excluded ?? []).sorted()
+                ForEach(excluded, id: \.self) { day in
+                    if let date = day.date() {
+                        LabeledContent {
+                            Button("Remove") { option(\.excluded).wrappedValue.remove(day) }
+                        } label: {
+                            Text(date, format: .dateTime.year().month().day())
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    private func weekdayOptions(selected: Binding<Set<Int>>) -> some View {
+        let calendar = QuestDay.calendar
+        return ForEach(0..<7) { offset in
+            let index = (calendar.firstWeekday - 1 + offset) % 7
+            let weekday = index + 1
+            Toggle(calendar.weekdaySymbols[index], isOn: Binding(
+                get: { selected.wrappedValue.contains(weekday) },
+                set: { enabled in
+                    if enabled { selected.wrappedValue.insert(weekday) }
+                    else { selected.wrappedValue.remove(weekday) }
+                }
+            ))
+        }
+    }
+
+    private func option<Value>(_ field: WritableKeyPath<RecurrenceOptions, Value>) -> Binding<Value> {
+        Binding {
+            (quest.recurrenceOptions ?? RecurrenceOptions())[keyPath: field]
+        } set: { value in
+            var options = quest.recurrenceOptions ?? RecurrenceOptions()
+            options[keyPath: field] = value
+            quest.recurrenceOptions = options
         }
     }
 

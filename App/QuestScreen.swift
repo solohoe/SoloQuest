@@ -5,6 +5,7 @@ struct QuestScreen: View {
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     @State private var period: QuestPeriod = .daily
     @State private var showAll = false
+    @State private var repeatQuest: Quest?
     @State private var draft: Quest?
 
     var body: some View {
@@ -32,6 +33,12 @@ struct QuestScreen: View {
         .sheet(item: $draft) { quest in
             QuestEditor(model: model, quest: quest)
         }
+        .sheet(item: $repeatQuest) { RepeatQuestEditor(model: model, quest: $0) }
+    }
+
+    private func repeatTomorrow(_ quest: Quest, now: Date) {
+        guard let tomorrow = QuestDay.calendar.date(byAdding: .day, value: 1, to: now) else { return }
+        _ = model.changeQuests { _ = try $0.repeatTask(quest.id, on: QuestDay(tomorrow), today: QuestDay(now)) }
     }
 
     private var periodPicker: some View {
@@ -66,6 +73,18 @@ struct QuestScreen: View {
                     } label: {
                         QuestRow(quest: quest, book: book, day: day)
                     }
+                    .contextMenu {
+                        if quest.period == .daily {
+                            Button("Repeat tomorrow", systemImage: "repeat") { repeatTomorrow(quest, now: now) }
+                            Button("Repeat on another date", systemImage: "calendar") { repeatQuest = quest }
+                        }
+                    }
+                    .swipeActions(edge: .trailing, allowsFullSwipe: false) {
+                        if quest.period == .daily {
+                            Button("Repeat tomorrow", systemImage: "repeat") { repeatTomorrow(quest, now: now) }
+                                .tint(.blue)
+                        }
+                    }
                     .swipeActions(edge: .leading) {
                         if quest.isScheduled(on: day) {
                             let status = book.record(for: quest, on: day)?.status ?? .open
@@ -88,6 +107,7 @@ struct QuestScreen: View {
             } header: {
                 Text(period == .daily && !showAll ? "Today" : "\(period.title) quests")
             }
+            NavigationLink("Upcoming schedule") { UpcomingQuestSchedule(model: model) }
             NavigationLink("Quest history") { QuestHistory(model: model) }
         }
     }
@@ -161,6 +181,7 @@ private struct QuestDetail: View {
     @State private var draft: Quest?
     @State private var amount = Decimal.zero
     @State private var showingAmount = false
+    @State private var repeating = false
 
     var body: some View {
         TimelineView(.everyMinute) { context in
@@ -233,6 +254,14 @@ private struct QuestDetail: View {
                 } else {
                     Button("Reopen quest") { update(.open) }.disabled(!active)
                 }
+                if quest.period == .daily {
+                    Button("Repeat tomorrow", systemImage: "repeat") {
+                        if let tomorrow = QuestDay.calendar.date(byAdding: .day, value: 1, to: .now) {
+                            _ = model.changeQuests { _ = try $0.repeatTask(quest.id, on: QuestDay(tomorrow)) }
+                        }
+                    }
+                    Button("Repeat on another date", systemImage: "calendar") { repeating = true }
+                }
                 if quest.period == .monthly && status == .open {
                     Button("Carry to another month", systemImage: "calendar.badge.plus") {
                         var carried = quest
@@ -249,6 +278,7 @@ private struct QuestDetail: View {
         .navigationTitle(quest.title)
         .navigationBarTitleDisplayMode(.inline)
         .toolbar { Button("Edit quest") { draft = quest } }
+        .sheet(isPresented: $repeating) { RepeatQuestEditor(model: model, quest: quest) }
         .sheet(isPresented: $showingAmount) {
             NavigationStack {
                 Form {

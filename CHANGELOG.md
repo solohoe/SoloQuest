@@ -1,5 +1,10 @@
 # Changelog
 
+## Core productivity expansion
+
+- Added civil-date recurrence, date exceptions, temporary series and a future schedule view.
+- Added repeat tomorrow and repeat on another date with existing-occurrence reuse.
+
 ## Phase 7 development
 
 - Added versioned backups, validated restore, permanent local deletion and protected profile writes.

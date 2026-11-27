@@ -51,11 +51,26 @@ enum QuestDifficulty: String, Codable, CaseIterable, Identifiable {
 }
 
 enum Recurrence: String, Codable, CaseIterable, Identifiable {
-    case everyDay, weekdays, interval
+    case once, everyDay, workdays, weekends, weekdays, weekly, biweekly, monthly, quarterly, yearly
+    case interval, intervalWeeks, intervalMonths, firstWeekday, lastWeekday, lastDay, alternating
     var id: Self { self }
     var title: String {
         switch self {
+        case .once: "One time"
         case .everyDay: "Every day"
+        case .workdays: "Every weekday"
+        case .weekends: "Every weekend"
+        case .weekly: "Every week"
+        case .biweekly: "Every two weeks"
+        case .monthly: "Every month"
+        case .quarterly: "Every quarter"
+        case .yearly: "Every year"
+        case .intervalWeeks: "Every X weeks"
+        case .intervalMonths: "Every X months"
+        case .firstWeekday: "First specified weekday"
+        case .lastWeekday: "Last specified weekday"
+        case .lastDay: "Last day of the month"
+        case .alternating: "Alternating workweeks"
         case .weekdays: "Selected weekdays"
         case .interval: "Every few days"
         }
@@ -69,6 +84,7 @@ struct ScheduleRevision: Codable, Equatable {
     var weekdays: Set<Int>
     var interval: Int
     var paused: Bool
+    var options: RecurrenceOptions?
 }
 
 struct QuestSubtask: Codable, Equatable, Identifiable {
@@ -109,25 +125,18 @@ struct Quest: Codable, Equatable, Identifiable {
     var customXP: Int?
     var customGold: Int?
     var healthReward: Int?
+    var recurrenceOptions: RecurrenceOptions?
+    var repeatOrigin: UUID?
 
     func revision(effective day: QuestDay) -> ScheduleRevision {
         ScheduleRevision(effective: day, start: start, recurrence: recurrence,
-                         weekdays: weekdays, interval: interval, paused: paused)
+                         weekdays: weekdays, interval: interval, paused: paused, options: recurrenceOptions)
     }
 
     func isScheduled(on day: QuestDay, calendar: Calendar = QuestDay.calendar) -> Bool {
         guard period == .daily else { return !paused && start <= day }
-        guard let schedule = scheduleHistory.last(where: { $0.effective <= day }),
-              !schedule.paused, schedule.start <= day else { return false }
-        switch schedule.recurrence {
-        case .everyDay: return true
-        case .weekdays:
-            guard let date = day.date(in: calendar) else { return false }
-            return schedule.weekdays.contains(calendar.component(.weekday, from: date))
-        case .interval:
-            guard let elapsed = schedule.start.distance(to: day, calendar: calendar) else { return false }
-            return elapsed.isMultiple(of: max(1, schedule.interval))
-        }
+        guard let schedule = scheduleHistory.last(where: { $0.effective <= day }) else { return false }
+        return schedule.includes(day, calendar: calendar)
     }
 }
 
@@ -152,7 +161,7 @@ struct QuestRecord: Codable, Equatable, Identifiable {
 }
 
 enum QuestError: LocalizedError {
-    case title, target, deadline, schedule, subtasks, parent, missing, inactive, incomplete, amount, finished
+    case title, target, deadline, schedule, subtasks, parent, missing, inactive, incomplete, amount, finished, repeatDate
 
     var errorDescription: String? {
         switch self {
@@ -166,6 +175,7 @@ enum QuestError: LocalizedError {
         case .inactive: "This quest is paused or unavailable today."
         case .incomplete: "Reach the target or check all subtasks first."
         case .amount: "Enter a valid nonnegative progress amount."
+        case .repeatDate: "Choose a future date for the fresh occurrence."
         case .finished: "Reopen the quest before editing its progress."
         }
     }
@@ -194,9 +204,14 @@ struct QuestBook: Codable, Equatable {
             throw QuestError.target
         }
         if quest.measure == .subtasks, quest.subtasks.isEmpty { throw QuestError.subtasks }
-        if quest.period == .daily, (quest.recurrence == .weekdays && quest.weekdays.isEmpty ||
-                                   quest.recurrence == .interval && !(2...365).contains(quest.interval)) {
-            throw QuestError.schedule
+        if quest.period == .daily {
+            let options = quest.recurrenceOptions ?? RecurrenceOptions()
+            let validInterval = !(quest.recurrence == .interval || quest.recurrence == .intervalWeeks ||
+                                  quest.recurrence == .intervalMonths) || (1...365).contains(quest.interval)
+            let validDays = quest.recurrence != .weekdays || !quest.weekdays.isEmpty
+            let validAlternate = quest.recurrence != .alternating || !quest.weekdays.isEmpty || !options.alternateWeekdays.isEmpty
+            guard validInterval, validDays, validAlternate, (1...7).contains(options.monthWeekday),
+                  options.end.map({ $0 >= quest.start }) ?? true else { throw QuestError.schedule }
         }
         if let weights = quest.skillWeights, !weights.isEmpty {
             guard weights.values.allSatisfy({ (1...100).contains($0) }),

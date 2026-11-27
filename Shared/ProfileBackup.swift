@@ -67,6 +67,7 @@ struct ProfileBackup: Codable {
         let questIDs = Set(book.quests.map(\.id))
         for quest in book.quests {
             try check(valid(quest.start) && valid(quest.deadline))
+            try check(valid(quest.recurrenceOptions))
             try check(unique(quest.subtasks.map(\.id)))
             try check(!quest.target.isNaN && (0...1_000_000_000_000).contains(quest.target))
             try check(!quest.parentCredit.isNaN && (0...1_000_000_000_000).contains(quest.parentCredit))
@@ -82,6 +83,7 @@ struct ProfileBackup: Codable {
             try check(unique(quest.scheduleHistory.map(\.effective)))
             for schedule in quest.scheduleHistory {
                 try check(valid(schedule.effective) && valid(schedule.start) && (1...365).contains(schedule.interval))
+                try check(valid(schedule.options))
             }
         }
         for item in book.records + book.events {
@@ -165,6 +167,12 @@ struct ProfileBackup: Codable {
     private static func weightsAreValid(_ values: [UUID: Int]) -> Bool {
         values.isEmpty || (values.count <= 100 && values.values.allSatisfy { (1...100).contains($0) } &&
                            values.values.reduce(0, +) == 100)
+    }
+
+    private static func valid(_ options: RecurrenceOptions?) -> Bool {
+        guard let options else { return true }
+        return valid(options.end) && options.excluded.allSatisfy { valid($0) } &&
+            (1...7).contains(options.monthWeekday) && options.alternateWeekdays.allSatisfy { (1...7).contains($0) }
     }
 
     private static func valid(_ reward: Reward) -> Bool {
