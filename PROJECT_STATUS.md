@@ -2,7 +2,7 @@
 
 ## Advanced productivity, milestone 2
 
-Added Day, Week, Month and Agenda calendar views, local time blocks, repeating blocks, task and project links, profile colors, deadlines, an unscheduled-task list and a project calendar. Drag a task onto a calendar date or use its scheduling button, then confirm the block. Morning Briefing accounts for overlapping blocks in the work window and Evening Review includes tomorrow’s time blocks. Simulator verification is pending.
+Added Day, Week, Month and Agenda calendar views, local time blocks, repeating blocks, task and project links, profile colors, deadlines, an unscheduled-task list and a project calendar. Drag a task onto a calendar date or use its scheduling button, then confirm the block. Morning Briefing accounts for overlapping blocks in the work window and Evening Review includes tomorrow’s time blocks. [Simulator run 18](https://github.com/solohoe/SoloQuest/actions/runs/46071138543) compiled the app and widgets, passed 51 unit and 2 UI tests, and uploaded the simulator artifact.
 
 Time blocks use local clock time and can end at midnight. Recurring edits apply to the series. Calendar import, export and synchronization are tracked in the ecosystem milestone.
 
