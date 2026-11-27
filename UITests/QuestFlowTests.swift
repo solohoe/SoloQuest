@@ -14,7 +14,11 @@ final class QuestFlowTests: XCTestCase {
 
         let title = app.textFields["Title"]
         XCTAssertTrue(title.waitForExistence(timeout: 5))
-        title.tap()
+        let titleEntry = title.coordinate(withNormalizedOffset: CGVector(dx: 0.12, dy: 0.5))
+        let keyboard = app.keyboards.firstMatch
+        titleEntry.tap()
+        if !keyboard.waitForExistence(timeout: 3) { titleEntry.tap() }
+        XCTAssertTrue(keyboard.waitForExistence(timeout: 5), "The title field should open the keyboard")
         title.typeText("Read one page")
         app.navigationBars.buttons["Save"].tap()
 
