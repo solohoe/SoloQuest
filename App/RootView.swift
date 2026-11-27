@@ -71,6 +71,8 @@ struct RootView: View {
                 LifeProfileMenu(model: model)
                 Button("Quick capture", systemImage: "tray.and.arrow.down") { capturing = true }
                 NavigationLink("Inbox") { InboxScreen(model: model) }
+                NavigationLink("Morning briefing") { MorningBriefing(model: model) }
+                NavigationLink("Evening review") { EveningReview(model: model) }
             }
             TimelineView(.everyMinute) { context in
                 TodayQuestSummary(model: model, now: context.date)

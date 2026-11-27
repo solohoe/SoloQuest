@@ -59,12 +59,13 @@ extension ScheduleRevision {
 
 extension QuestBook {
     @discardableResult
-    mutating func repeatTask(_ id: UUID, on destination: QuestDay, today: QuestDay = QuestDay()) throws -> UUID {
+    mutating func repeatTask(_ id: UUID, on destination: QuestDay, today: QuestDay = QuestDay(),
+                             calendar: Calendar = QuestDay.calendar) throws -> UUID {
         guard let source = quests.first(where: { $0.id == id && $0.period == .daily }) else { throw QuestError.missing }
         guard destination > today else { throw QuestError.repeatDate }
         let origin = source.repeatOrigin ?? source.id
         if let scheduled = quests.first(where: {
-            ($0.id == origin || $0.repeatOrigin == origin) && $0.isScheduled(on: destination)
+            ($0.id == origin || $0.repeatOrigin == origin) && $0.isScheduled(on: destination, calendar: calendar)
         }) {
             return scheduled.id
         }

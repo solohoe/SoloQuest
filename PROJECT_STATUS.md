@@ -1,5 +1,9 @@
 # Project status
 
+## Productivity expansion, milestone 5
+
+Added Morning Briefing and Evening Review to Home, with up to three daily priorities per profile, workload and deadline summaries, routine shortcuts, daily rewards and study totals, bulk unfinished-task decisions, next-day previews, and optional reflections. Moved work remains visible in review history. Projects, scheduled time blocks, dungeons, and personal record summaries can be included as those features arrive. Simulator verification is pending for this milestone.
+
 ## Productivity expansion, milestone 4
 
 Added quick capture and a local inbox, scheduling suggestions with a confirmation preview, conversion to tasks, goals, reminders, templates and notes, and a capture action for Siri and Shortcuts. Added life profiles with shared RPG progression, scope switching, customizable workdays and hours, and recurrence and unfinished-task defaults. Profiles group quests, goals, routines, inbox entries and skills. Project assignment and profile-specific notifications and analytics wait for their underlying systems. Signed Siri and device behavior still need iPhone verification. [Simulator run 14](https://github.com/solohoe/SoloQuest/actions/runs/46067711400) built the app and widgets, passed 42 unit and 2 UI tests, and uploaded the simulator artifact. The run generated App Intents metadata and reported a nonfatal error archiving shortcut phrase-training artifacts. Siri phrase activation remains unverified.

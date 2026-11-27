@@ -19,3 +19,5 @@ The first expansion milestone extends schedule revisions with optional end dates
 Schema 9 adds optional planning-library records. Templates hold a frozen task configuration. Routines contain ordered template references and relative day offsets. Routine-generated series retain stable entry IDs, while day and week copies use the source series identity and target civil date to avoid duplicates. Backup restores the library with the rest of the quest book.
 
 Schema 10 adds the optional life workspace, profile and inbox IDs, and profile references on tasks, routines, and skills. Existing records remain unassigned and visible in All profiles. Profile selection and work hours affect views, not reward eligibility. Inbox conversion creates the requested destination and removes the capture in a single profile write.
+
+Schema 11 adds optional daily plans keyed by civil day and active life-profile scope. Plans hold up to three quest IDs and an optional reflection. Review totals derive from active reward grants and recorded study sessions. Bulk decisions commit atomically alongside the existing occurrence transitions.

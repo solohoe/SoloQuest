@@ -118,6 +118,14 @@ struct ProfileBackup: Codable {
             try check(!capture.text.isEmpty && capture.text.count <= 1_000)
             if let profile = capture.lifeProfileID { try check(profileIDs.contains(profile)) }
         }
+        let plans = book.dailyPlans ?? []
+        try check(unique(plans.map { $0.day.widgetKey + "/" + ($0.lifeProfileID?.uuidString ?? "all") }))
+        for plan in plans {
+            try check(valid(plan.day) && plan.reflection.count <= 8_000)
+            try check(plan.priorities.count <= 3 && unique(plan.priorities))
+            try check(plan.priorities.allSatisfy { questIDs.contains($0) })
+            if let scope = plan.lifeProfileID { try check(profileIDs.contains(scope)) }
+        }
         let library = book.planningLibrary
         try check(unique(library.templates.map(\.id)) && unique(library.routines.map(\.id)))
         let templateIDs = Set(library.templates.map(\.id))

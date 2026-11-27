@@ -220,7 +220,7 @@ struct TodayQuestSummary: View {
     }
 }
 
-private struct QuestDetail: View {
+struct QuestDetail: View {
     @ObservedObject var model: ProfileModel
     let id: UUID
     @State private var draft: Quest?

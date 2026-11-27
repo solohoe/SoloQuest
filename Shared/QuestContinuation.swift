@@ -139,11 +139,9 @@ extension QuestBook {
         return moved
     }
 
-    private func nextAvailable(for quest: Quest, from day: QuestDay, calendar: Calendar) -> QuestDay? {
+    func nextAvailable(for quest: Quest, from day: QuestDay, calendar: Calendar) -> QuestDay? {
         guard let base = day.date(in: calendar) else { return nil }
-        let horizon = quest.recurrence == .intervalMonths ? max(366, quest.interval * 31)
-            : quest.recurrence == .intervalWeeks ? max(366, quest.interval * 7) : 366
-        for offset in 0...horizon {
+        for offset in 0...quest.recurrenceHorizon {
             guard let date = calendar.date(byAdding: .day, value: offset, to: base) else { return nil }
             let candidate = QuestDay(date, calendar: calendar)
             if quest.isScheduled(on: candidate, calendar: calendar),

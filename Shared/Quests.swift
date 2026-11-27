@@ -198,6 +198,7 @@ struct QuestBook: Codable, Equatable {
     var unfinishedCheckedThrough: QuestDay?
     var library: PlanningLibrary?
     var workspace: LifeWorkspace?
+    var dailyPlans: [DailyPlan]?
 
     mutating func save(_ input: Quest, today: QuestDay = QuestDay()) throws {
         var quest = input
