@@ -10,7 +10,7 @@ struct ProgressionSummary: View {
         Section("Progression") {
             LabeledContent("Character level", value: level.formatted())
             XPProgress(xp: progression.xp, scale: scale)
-            LabeledContent("Gold", value: progression.gold.formatted())
+            LabeledContent("Gold", value: model.profile.availableGold.formatted())
             LabeledContent("Current streak", value: progression.currentStreak.formatted())
             LabeledContent("Best streak", value: progression.bestStreak.formatted())
             if model.profile.survivalEnabled {

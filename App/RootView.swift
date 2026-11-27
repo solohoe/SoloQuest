@@ -15,7 +15,7 @@ struct RootView: View {
                 SkillBookScreen(model: model)
             }.tabItem { Label("Skills", systemImage: "book.closed") }
             NavigationStack { StudyScreen(model: model) }.tabItem { Label("Study", systemImage: "timer") }
-            NavigationStack { character }.tabItem { Label("Character", systemImage: "person.crop.circle") }
+            NavigationStack { CharacterScreen(model: model, editProfile: { editingProfile = true }) }.tabItem { Label("Character", systemImage: "person.crop.circle") }
         }
         .sheet(isPresented: $editingProfile) {
             ProfileEditor(profile: model.profile, save: model.saveProfile)
@@ -49,6 +49,7 @@ struct RootView: View {
                         .foregroundStyle(.secondary)
                     Text("Welcome, \(model.profile.displayName)").font(.largeTitle.bold())
                     Text("Level up your real life.").font(.subheadline)
+                    LiveCharacterPortrait(profile: model.profile)
                 }
                 .padding(.vertical, 12)
             }
@@ -56,6 +57,7 @@ struct RootView: View {
                 TodayQuestSummary(model: model, now: context.date)
             }
             ProgressionSummary(model: model)
+            ActiveBossSummary(profile: model.profile)
             Section("Small wins") {
                 LabeledContent("Recorded", value: model.profile.smallWins.formatted())
                 Button("Record a small win", systemImage: "plus.circle") { model.recordWin() }
@@ -68,22 +70,7 @@ struct RootView: View {
         .navigationTitle("SoloQuest")
     }
 
-    private var character: some View {
-        List {
-            ProgressionSummary(model: model)
-            Section("Profile") {
-                Label(model.profile.displayName, systemImage: "person.crop.circle")
-                Button("Edit profile") { editingProfile = true }
-                NavigationLink("Progression settings") { ProgressionSettingsScreen(model: model) }
-            }
-        }
-        .navigationTitle("Character")
-    }
 
-    private func empty(_ title: String, icon: String, detail: String) -> some View {
-        ContentUnavailableView(title, systemImage: icon, description: Text(detail))
-            .navigationTitle(title)
-    }
 }
 
 private struct ProfileEditor: View {

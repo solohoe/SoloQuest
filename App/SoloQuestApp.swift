@@ -43,7 +43,7 @@ final class ProfileModel: ObservableObject {
 
     func saveProfile(name: String, survival: Bool) {
         update { profile in
-            profile.progression.reconcile(profile.questBook, study: profile.study)
+            profile.reconcileGame()
             profile.characterName = String(name.trimmingCharacters(in: .whitespacesAndNewlines).prefix(60))
             if profile.survivalEnabled != survival {
                 profile.progression.healthStart = survival ? QuestDay() : nil
@@ -58,7 +58,7 @@ final class ProfileModel: ObservableObject {
             profile = try store.update { profile in
                 try change(&profile.questBook)
                 profile.questBook.syncStudy(profile.study.sessions)
-                profile.progression.reconcile(profile.questBook, study: profile.study)
+                profile.reconcileGame()
             }
             refreshQuestReminders(requestPermission: requestReminderPermission)
             return true
@@ -71,8 +71,9 @@ final class ProfileModel: ObservableObject {
     func changeProgression(_ change: (inout Progression) throws -> Void) {
         do {
             profile = try store.update { profile in
-                profile.progression.reconcile(profile.questBook, study: profile.study)
+                profile.reconcileGame()
                 try change(&profile.progression)
+                profile.reconcileGame()
             }
         } catch {
             problem = (error as? ProgressionError)?.errorDescription ?? "SoloQuest could not save progression."
@@ -80,12 +81,29 @@ final class ProfileModel: ObservableObject {
     }
 
     func reconcileProgression() {
-        var next = profile.progression
-        if profile.survivalEnabled && next.healthStart == nil { next.healthStart = QuestDay() }
-        next.reconcile(profile.questBook, study: profile.study)
-        guard next != profile.progression else { return }
-        changeProgression { progression in
-            if profile.survivalEnabled && progression.healthStart == nil { progression.healthStart = QuestDay() }
+        var next = profile
+        if next.survivalEnabled && next.progression.healthStart == nil { next.progression.healthStart = QuestDay() }
+        next.reconcileGame()
+        guard next != profile else { return }
+        changeGame { current in
+            if current.survivalEnabled && current.progression.healthStart == nil {
+                current.progression.healthStart = QuestDay()
+            }
+        }
+    }
+
+    @discardableResult
+    func changeGame(_ change: (inout Profile) throws -> Void) -> Bool {
+        do {
+            profile = try store.update { profile in
+                profile.reconcileGame()
+                try change(&profile)
+                profile.reconcileGame()
+            }
+            return true
+        } catch {
+            problem = (error as? GameError)?.errorDescription ?? "SoloQuest could not save your character changes."
+            return false
         }
     }
 
@@ -114,7 +132,7 @@ final class ProfileModel: ObservableObject {
                 try change(&profile.study)
                 profile.focusEnd = nil
                 profile.questBook.syncStudy(profile.study.sessions)
-                profile.progression.reconcile(profile.questBook, study: profile.study)
+                profile.reconcileGame()
             }
             syncStudyPlatform()
             refreshQuestReminders()

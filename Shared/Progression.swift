@@ -92,6 +92,7 @@ struct Progression: Codable, Equatable {
     var ledger: [RewardGrant] = []
     var healthLog: [HealthEntry] = []
     var healthStart: QuestDay?
+    var recoveryItems: [QuestDay: Int]?
     var restThrough: QuestDay?
     var currentStreak = 0
     var bestStreak = 0
@@ -101,9 +102,9 @@ struct Progression: Codable, Equatable {
     var health: Int {
         let rewards = Dictionary(grouping: ledger.filter { $0.active && $0.health > 0 }, by: \.day)
         let adjustments = Dictionary(uniqueKeysWithValues: healthLog.map { ($0.day, $0.delta) })
-        let days = Set(rewards.keys).union(adjustments.keys).sorted()
+        let days = Set(rewards.keys).union(adjustments.keys).union((recoveryItems ?? [:]).keys).sorted()
         return days.reduce(100) { health, day in
-            let healed = min(100, health + (rewards[day] ?? []).reduce(0) { $0 + $1.health })
+            let healed = min(100, health + (recoveryItems?[day] ?? 0) + (rewards[day] ?? []).reduce(0) { $0 + $1.health })
             return min(100, max(0, healed + (adjustments[day] ?? 0)))
         }
     }

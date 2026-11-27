@@ -178,6 +178,14 @@ struct StudyPlanFields: View {
                 ))
             }
         }
+        if !model.profile.game.bosses.isEmpty {
+            Section("Boss battle") {
+                Picker("Linked boss", selection: $plan.bossID) {
+                    Text("None").tag(UUID?.none)
+                    ForEach(model.profile.game.bosses) { Text($0.name).tag(Optional($0.id)) }
+                }
+            }
+        }
         Section("Notes") { TextField("Session notes", text: $plan.notes, axis: .vertical) }
     }
 }

@@ -1,5 +1,11 @@
 # Changelog
 
+## Phase 5 development
+
+- Added original layered character art, appearance customization and equipment.
+- Added inventory, a virtual gold shop, health items, achievements and skill capes.
+- Added custom bosses, linked preparation damage and victory rewards.
+
 ## Phase 4 development
 
 - Added persistent countdown, stopwatch and Pomodoro timers with completion alerts.
