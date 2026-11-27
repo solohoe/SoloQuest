@@ -1,5 +1,11 @@
 # Project status
 
+## Productivity expansion, milestone 3
+
+Added task templates, editable routines, one-tap routine application, automatic routine repeats, pausing and archiving. Copy a day or week with a selectable preview and save a selection as a reusable routine. Copies retain configuration and start without progress. Existing series on destination dates are reused. Simulator verification of planning-library changes is pending.
+
+The next core milestone covers quick capture and life profiles. Routine dependencies, time blocks and profile assignment require their underlying project, calendar and profile features.
+
 ## Productivity expansion, milestone 2
 
 Continue and Reschedule move a daily task occurrence while keeping its ID, saved progress, checked subtasks, and recorded study time. A move can occupy an untouched destination occurrence and cannot overwrite saved work. The original date remains in the history and reward eligibility calculations. Repeat remains the action for a fresh occurrence.

@@ -72,6 +72,8 @@ extension QuestBook {
         copy.id = UUID()
         copy.repeatOrigin = origin
         copy.occurrenceMoves = nil
+        copy.routineID = nil
+        copy.routineEntryID = nil
         copy.start = destination
         copy.recurrence = .once
         copy.paused = false

@@ -105,6 +105,20 @@ struct ProfileBackup: Codable {
                 try check(parent != item.questID && questIDs.contains(parent))
             }
         }
+        let library = book.planningLibrary
+        try check(unique(library.templates.map(\.id)) && unique(library.routines.map(\.id)))
+        let templateIDs = Set(library.templates.map(\.id))
+        try check(unique(library.routines.flatMap { $0.entries.map(\.id) }))
+        for routine in library.routines {
+            try check(!routine.entries.isEmpty && routine.entries.allSatisfy {
+                templateIDs.contains($0.templateID) && (0...6).contains($0.offset)
+            })
+        }
+        for template in library.templates {
+            try check(template.task.period == .daily && unique(template.task.subtasks.map(\.id)))
+            try check(!template.task.target.isNaN && (0...1_000_000_000_000).contains(template.task.target))
+            try check(weightsAreValid(template.task.skillWeights ?? [:]))
+        }
         let periods = Dictionary(uniqueKeysWithValues: book.quests.map { ($0.id, $0.period) })
         for (source, target) in book.quests.map({ ($0.id, $0.parentID) }) + book.records.map({ ($0.questID, $0.parentID) }) {
             if let target {

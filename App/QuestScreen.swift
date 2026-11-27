@@ -100,6 +100,9 @@ struct QuestScreen: View {
                         if quest.period == .daily {
                             Button("Repeat tomorrow", systemImage: "repeat") { repeatTomorrow(quest, now: now) }
                             Button("Repeat on another date", systemImage: "calendar") { repeatQuest = quest }
+                            Button("Save as template", systemImage: "bookmark") {
+                                _ = model.changeQuests { _ = try $0.saveTemplate(for: quest.id) }
+                            }
                         }
                     }
                     .swipeActions(edge: .trailing, allowsFullSwipe: false) {
@@ -134,6 +137,8 @@ struct QuestScreen: View {
             } header: {
                 Text(period == .daily && !showAll ? "Today" : "\(period.title) quests")
             }
+            NavigationLink("Routines and templates") { PlanningLibraryScreen(model: model) }
+            NavigationLink("Copy a day or week") { ScheduleCopyScreen(model: model) }
             NavigationLink("Unfinished task settings") { UnfinishedTaskSettings(model: model) }
             NavigationLink("Upcoming schedule") { UpcomingQuestSchedule(model: model) }
             NavigationLink("Quest history") { QuestHistory(model: model) }
@@ -305,6 +310,9 @@ private struct QuestDetail: View {
                         }
                     }
                     Button("Repeat on another date", systemImage: "calendar") { repeating = true }
+                    Button("Save as template", systemImage: "bookmark") {
+                        _ = model.changeQuests { _ = try $0.saveTemplate(for: quest.id) }
+                    }
                 }
                 if quest.period == .monthly && status == .open {
                     Button("Carry to another month", systemImage: "calendar.badge.plus") {

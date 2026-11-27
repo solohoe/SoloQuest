@@ -16,3 +16,5 @@ Phase 7 tests backup round trips, timer exclusion, invalid and future files, sch
 The first expansion milestone tests leap days, month-end anchors, date exceptions, alternating workweeks, daylight saving boundaries, older revisions and duplicate-safe repeat.
 
 Milestone 2 tests occurrence identity, subtask preservation, destination conflicts, moved study minutes, backup round trips and idempotent carry across multiple missed days.
+
+Milestone 3 tests template reuse, fresh occurrence creation, week offsets, copy deduplication, routine pause history and backup round trips.
