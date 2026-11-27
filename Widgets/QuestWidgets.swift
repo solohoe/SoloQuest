@@ -70,8 +70,17 @@ enum QuestWidgetVariant {
     }
 }
 
-struct DailyQuestWidget: Widget {
-    let variant: QuestWidgetVariant
+protocol QuestWidgetDefinition {
+    static var variant: QuestWidgetVariant { get }
+}
+
+enum CharacterWidgetDefinition: QuestWidgetDefinition { static let variant = QuestWidgetVariant.character }
+enum ProgressWidgetDefinition: QuestWidgetDefinition { static let variant = QuestWidgetVariant.progress }
+enum NextQuestWidgetDefinition: QuestWidgetDefinition { static let variant = QuestWidgetVariant.next }
+enum ChecklistWidgetDefinition: QuestWidgetDefinition { static let variant = QuestWidgetVariant.checklist }
+
+struct DailyQuestWidget<Definition: QuestWidgetDefinition>: Widget {
+    private var variant: QuestWidgetVariant { Definition.variant }
 
     var body: some WidgetConfiguration {
         StaticConfiguration(kind: variant.kind, provider: QuestProvider()) { entry in

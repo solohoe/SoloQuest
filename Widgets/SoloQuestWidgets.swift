@@ -123,10 +123,10 @@ private struct FocusWidget: Widget {
 @main
 struct SoloQuestWidgets: WidgetBundle {
     var body: some Widget {
-        DailyQuestWidget(variant: .character)
-        DailyQuestWidget(variant: .progress)
-        DailyQuestWidget(variant: .next)
-        DailyQuestWidget(variant: .checklist)
+        DailyQuestWidget<CharacterWidgetDefinition>()
+        DailyQuestWidget<ProgressWidgetDefinition>()
+        DailyQuestWidget<NextQuestWidgetDefinition>()
+        DailyQuestWidget<ChecklistWidgetDefinition>()
         WinsWidget()
         FocusWidget()
     }
