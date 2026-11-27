@@ -2,6 +2,7 @@ import Darwin
 import Foundation
 
 struct Profile: Codable, Equatable {
+    static let currentVersion = 6
     let version: Int
     var characterName: String
     var onboardingComplete: Bool
@@ -22,7 +23,7 @@ struct Profile: Codable, Equatable {
     init(from decoder: Decoder) throws {
         let fields = try decoder.container(keyedBy: CodingKeys.self)
         let storedVersion = try fields.decode(Int.self, forKey: .version)
-        version = 6
+        version = Self.currentVersion
         characterName = try fields.decode(String.self, forKey: .characterName)
         onboardingComplete = try fields.decode(Bool.self, forKey: .onboardingComplete)
         survivalEnabled = try fields.decode(Bool.self, forKey: .survivalEnabled)
@@ -36,7 +37,7 @@ struct Profile: Codable, Equatable {
     }
 
     init() {
-        version = 6
+        version = Self.currentVersion
         characterName = ""
         onboardingComplete = false
         survivalEnabled = false
@@ -83,9 +84,32 @@ struct ProfileStore: Sendable {
         try withLock(exclusive: true) {
             var profile = try load()
             try change(&profile)
-            try JSONEncoder().encode(profile).write(to: dataURL, options: .atomic)
+            try persist(profile)
             return profile
         }
+    }
+
+    func replace(with backup: ProfileBackup) throws -> Profile {
+        try withLock(exclusive: true) {
+            try persist(backup.profile)
+            return backup.profile
+        }
+    }
+
+    func clear() throws -> Profile {
+        try withLock(exclusive: true) {
+            do {
+                try FileManager.default.removeItem(at: dataURL)
+            } catch let error as CocoaError where error.code == .fileNoSuchFile {
+                return Profile()
+            }
+            return Profile()
+        }
+    }
+
+    private func persist(_ profile: Profile) throws {
+        let data = try JSONEncoder().encode(profile)
+        try data.write(to: dataURL, options: [.atomic, .completeFileProtectionUntilFirstUserAuthentication])
     }
 
     func recordWin() throws -> Profile {
@@ -106,10 +130,8 @@ struct ProfileStore: Sendable {
             return Profile()
         }
         let header = try JSONDecoder().decode(Header.self, from: data)
-        switch header.version {
-        case 1, 2, 3, 4, 5, 6: return try JSONDecoder().decode(Profile.self, from: data)
-        default: throw StoreError.unsupportedVersion(header.version)
-        }
+        guard (1...Profile.currentVersion).contains(header.version) else { throw StoreError.unsupportedVersion(header.version) }
+        return try JSONDecoder().decode(Profile.self, from: data)
     }
 
     private func withLock<T>(exclusive: Bool, _ operation: () throws -> T) throws -> T {

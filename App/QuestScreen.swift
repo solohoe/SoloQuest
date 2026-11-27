@@ -2,6 +2,7 @@ import SwiftUI
 
 struct QuestScreen: View {
     @ObservedObject var model: ProfileModel
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     @State private var period: QuestPeriod = .daily
     @State private var showAll = false
     @State private var draft: Quest?
@@ -33,16 +34,23 @@ struct QuestScreen: View {
         }
     }
 
+    private var periodPicker: some View {
+        Picker("Quest period", selection: $period) {
+            ForEach(QuestPeriod.allCases) { Text($0.title).tag($0) }
+        }
+    }
+
     private func list(now: Date) -> some View {
         let day = QuestDay(now)
         let book = model.profile.questBook
         let quests = showAll ? book.quests.filter { $0.period == period } : book.visible(period, today: day)
         return List {
             Section {
-                Picker("Quest period", selection: $period) {
-                    ForEach(QuestPeriod.allCases) { Text($0.title).tag($0) }
+                if dynamicTypeSize.isAccessibilitySize {
+                    periodPicker.pickerStyle(.menu)
+                } else {
+                    periodPicker.pickerStyle(.segmented)
                 }
-                .pickerStyle(.segmented)
                 if period == .daily {
                     Toggle("Show paused and unscheduled quests", isOn: $showAll)
                 }

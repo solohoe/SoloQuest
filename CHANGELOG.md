@@ -1,5 +1,11 @@
 # Changelog
 
+## Phase 7 development
+
+- Added versioned backups, validated restore, permanent local deletion and protected profile writes.
+- Added the app icon, privacy manifests and large-text layout adjustments.
+- Added a separate manual workflow for approved signing and internal TestFlight.
+
 ## Phase 6 development
 
 - Added personal quest and character widgets, interactive daily checklists and navigation into the app.

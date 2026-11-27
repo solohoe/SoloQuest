@@ -74,6 +74,7 @@ struct CharacterScreen: View {
                 NavigationLink("Shop") { GearCollectionScreen(model: model, shopping: true) }
                 NavigationLink("Achievements") { AchievementScreen(model: model) }
                 NavigationLink("Boss battles") { BossScreen(model: model) }
+                NavigationLink("Backup and restore") { BackupScreen(model: model) }
                 NavigationLink("Notifications") { NotificationSettingsScreen(model: model) }
                 NavigationLink("Progression settings") { ProgressionSettingsScreen(model: model) }
             }
@@ -154,6 +155,7 @@ private struct EquipmentScreen: View {
 private struct GearCollectionScreen: View {
     @ObservedObject var model: ProfileModel
     let shopping: Bool
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     @State private var showLocked = false
 
     var body: some View {
@@ -172,7 +174,7 @@ private struct GearCollectionScreen: View {
                     Toggle("Show locked items", isOn: $showLocked)
                 }
                 if items.isEmpty { Text("Your inventory is empty.").foregroundStyle(.secondary) }
-                LazyVGrid(columns: [GridItem(.adaptive(minimum: 140), spacing: 12)], spacing: 12) {
+                LazyVGrid(columns: [GridItem(dynamicTypeSize.isAccessibilitySize ? .flexible() : .adaptive(minimum: 140), spacing: 12)], spacing: 12) {
                     ForEach(items) { item in
                         NavigationLink {
                             GearDetailScreen(model: model, item: item)

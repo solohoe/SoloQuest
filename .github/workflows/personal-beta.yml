@@ -1,0 +1,106 @@
+name: Personal iPhone Beta
+on:
+  workflow_dispatch:
+    inputs:
+      destination:
+        description: Prepare a signed archive or upload to internal TestFlight
+        type: choice
+        options: [archive, testflight]
+        default: archive
+        required: true
+      confirmation:
+        description: Type ARCHIVE to sign or UPLOAD to sign and upload
+        type: string
+        required: true
+
+permissions:
+  contents: read
+
+concurrency:
+  group: soloquest-personal-beta
+  cancel-in-progress: false
+
+jobs:
+  archive:
+    if: >-
+      github.ref == 'refs/heads/main' &&
+      ((inputs.destination == 'archive' && inputs.confirmation == 'ARCHIVE') ||
+       (inputs.destination == 'testflight' && inputs.confirmation == 'UPLOAD'))
+    runs-on: macos-26
+    timeout-minutes: 35
+    environment: soloquest-signing
+    steps:
+      - name: Check signing authorization
+        env:
+          SIGNING_ENABLED: ${{ vars.SOLOQUEST_SIGNING_ENABLED }}
+        run: |
+          if [ "$SIGNING_ENABLED" != "true" ]; then
+            echo "::error::Signing must be explicitly enabled in the soloquest-signing environment."
+            exit 1
+          fi
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Prepare Xcode
+        run: |
+          xcodebuild -version
+          xcode_major="$(xcodebuild -version | awk '/^Xcode / {split($2, version, "."); print version[1]}')"
+          test "$xcode_major" -ge 26
+          brew list --versions xcodegen || brew install xcodegen
+      - name: Sign and archive
+        env:
+          TEAM_ID: ${{ vars.APPLE_TEAM_ID }}
+          CERTIFICATE: ${{ secrets.DIST_CERTIFICATE_BASE64 }}
+          CERTIFICATE_PASSWORD: ${{ secrets.DIST_CERTIFICATE_PASSWORD }}
+          APP_PROFILE: ${{ secrets.APP_PROVISIONING_PROFILE_BASE64 }}
+          WIDGET_PROFILE: ${{ secrets.WIDGET_PROVISIONING_PROFILE_BASE64 }}
+        run: bash Scripts/sign-beta.sh
+      - uses: actions/upload-artifact@v4
+        with:
+          name: SoloQuest-signed-beta
+          path: |
+            ${{ runner.temp }}/soloquest-beta/SoloQuest.xcarchive.zip
+            ${{ runner.temp }}/soloquest-beta/export/SoloQuest.ipa
+          if-no-files-found: error
+          retention-days: 3
+
+  upload:
+    needs: archive
+    if: inputs.destination == 'testflight' && inputs.confirmation == 'UPLOAD'
+    runs-on: macos-26
+    timeout-minutes: 20
+    environment: soloquest-testflight
+    steps:
+      - name: Check upload authorization
+        env:
+          UPLOAD_ENABLED: ${{ vars.SOLOQUEST_TESTFLIGHT_ENABLED }}
+        run: |
+          if [ "$UPLOAD_ENABLED" != "true" ]; then
+            echo "::error::TestFlight uploads must be explicitly enabled in the soloquest-testflight environment."
+            exit 1
+          fi
+      - uses: actions/download-artifact@v4
+        with:
+          name: SoloQuest-signed-beta
+          path: signed-beta
+      - name: Upload to internal TestFlight
+        env:
+          ASC_KEY: ${{ secrets.ASC_API_KEY_BASE64 }}
+          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+        run: |
+          set -euo pipefail
+          umask 077
+          : "${ASC_KEY:?Missing ASC_API_KEY_BASE64}"
+          : "${ASC_KEY_ID:?Missing ASC_KEY_ID}"
+          : "${ASC_ISSUER_ID:?Missing ASC_ISSUER_ID}"
+          [[ "$ASC_KEY_ID" =~ ^[A-Za-z0-9]+$ ]]
+          key_dir="$RUNNER_TEMP/soloquest-upload-keys"
+          mkdir -p "$key_dir"
+          export API_PRIVATE_KEYS_DIR="$key_dir"
+          key="$key_dir/AuthKey_$ASC_KEY_ID.p8"
+          trap 'rm -f "$key"; rmdir "$key_dir"' EXIT
+          printf '%s' "$ASC_KEY" | base64 -D > "$key"
+          ipa="$(find signed-beta -type f -name 'SoloQuest.ipa' -print -quit)"
+          test -n "$ipa"
+          xcrun altool --upload-app --type ios --file "$ipa" --apiKey "$ASC_KEY_ID" --apiIssuer "$ASC_ISSUER_ID"

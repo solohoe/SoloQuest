@@ -1,15 +1,15 @@
 # Project status
 
-## Phase 6 iPhone integrations
+## Phase 7 personal beta preparation
 
-Added real-data Character, Daily Progress and Next Quest widgets for the Lock Screen and Home Screen. Medium and large Home Screen checklists provide completion controls. The completion intent runs through the shared transaction and checks the date, active schedule and readiness. Widgets refresh after supported mutations and request a timeline reload around local midnight.
+Added validated local backup export and restore, a confirmation before replacement, and permanent on-device deletion. Backups preserve saved data and omit in-progress timers. Added an app icon based on the supplied shield design, privacy manifests, file protection, and accessibility-size layouts for quest navigation and inventory. VoiceOver and physical-device verification are pending.
 
-Study Live Activities display countdown, stopwatch and Pomodoro phases with subject and skill details. Lock Screen and expanded Dynamic Island controls pause or resume the same saved timer. New Pomodoro phases still wait for a manual start. Notification settings add category controls, quiet hours and a master switch. Configurable daily, weekly and monthly review alerts share the local reminder budget.
+Added a manual GitHub Actions workflow for an App Store-signed archive and optional internal TestFlight upload. Both jobs have independent authorization gates. Signing credentials have not been configured and signed builds have not run. See DEPLOYMENT.md for Windows setup and the steps that require user approval.
 
 ## Verification
 
-Phase 5 passed 20 unit and 2 UI tests in [simulator run 6](https://github.com/solohoe/SoloQuest/actions/runs/46057995346). Phase 6 adds shared-store tests for widget completion, stale timelines, timer controls and quiet hours. [Phase 6 simulator run 8](https://github.com/solohoe/SoloQuest/actions/runs/46059614278) compiled the app and widget extension, passed 24 unit and 2 UI tests, and uploaded the simulator build. Physical-device verification of App Group sharing, Lock Screen interactions, Local Notifications and Dynamic Island requires an authorized signed build.
+Phase 6 passed 24 unit tests and 2 UI tests in [simulator run 8](https://github.com/solohoe/SoloQuest/actions/runs/46059614278). The Phase 7 simulator run is pending. Backup tests cover saved-data round trips, invalid and future backups, legacy data, and deletion. iPhone verification, signing and distribution are still pending.
 
-## Storage and deployment
+## Scope and deployment
 
-Schema 6 adds notification preferences using existing per-quest and timer alert defaults. Widget extensions access the Release App Group only when provisioned. Current cloud builds are unsigned. Phase 7 includes backup and restore and preparation for a personal TestFlight beta. Paid Developer Program enrollment, credentials and distribution require approval.
+SoloQuest remains offline by default. The system Files picker can export a backup to a location you choose. Automatic iCloud and CloudKit synchronization remain optional future work. Public App Store release remains a separate milestone requiring explicit authorization.

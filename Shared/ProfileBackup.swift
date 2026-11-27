@@ -1,0 +1,186 @@
+import Foundation
+
+enum BackupError: LocalizedError {
+    case tooLarge, invalidFile, unsupportedFormat, unsupportedProfile, invalidData
+    var errorDescription: String? {
+        switch self {
+        case .tooLarge: "This backup is larger than 32 MB."
+        case .invalidFile: "Choose a SoloQuest backup file."
+        case .unsupportedFormat, .unsupportedProfile: "This backup needs a newer version of SoloQuest."
+        case .invalidData: "The backup contains invalid or inconsistent data."
+        }
+    }
+}
+
+struct ProfileBackup: Codable {
+    static let maximumBytes = 32 * 1024 * 1024
+    private static let marker = "com.soloquest.backup"
+    private static let formatVersion = 1
+
+    let format: String
+    let version: Int
+    let exported: Date
+    let profile: Profile
+
+    static func encode(_ original: Profile, at date: Date = .now) throws -> Data {
+        var profile = original
+        profile.study.active = nil
+        profile.focusEnd = nil
+        let backup = Self(format: marker, version: formatVersion, exported: date, profile: profile)
+        let data = try JSONEncoder().encode(backup)
+        guard data.count <= maximumBytes else { throw BackupError.tooLarge }
+        return data
+    }
+
+    static func decode(_ data: Data) throws -> Self {
+        guard data.count <= maximumBytes else { throw BackupError.tooLarge }
+        struct Header: Decodable {
+            let format: String
+            let version: Int
+            let profile: ProfileHeader
+            struct ProfileHeader: Decodable { let version: Int }
+        }
+        let decoder = JSONDecoder()
+        guard let header = try? decoder.decode(Header.self, from: data), header.format == marker else {
+            throw BackupError.invalidFile
+        }
+        guard header.version == formatVersion else { throw BackupError.unsupportedFormat }
+        guard (1...Profile.currentVersion).contains(header.profile.version) else { throw BackupError.unsupportedProfile }
+        guard let backup = try? decoder.decode(Self.self, from: data) else { throw BackupError.invalidData }
+        var profile = backup.profile
+        profile.study.active = nil
+        profile.focusEnd = nil
+        try validate(profile)
+        return Self(format: marker, version: formatVersion, exported: backup.exported, profile: profile)
+    }
+
+    private static func validate(_ profile: Profile) throws {
+        try check(profile.smallWins >= 0)
+        try check(profile.characterName.count <= 60)
+        let book = profile.questBook
+        try check(unique(book.quests.map(\.id)))
+        try check(unique(book.records.map(\.id)))
+        try check(unique(book.events.map(\.id)))
+        try check(unique(book.records.map {
+            $0.questID.uuidString + "/" + ($0.occurrence?.widgetKey ?? "goal")
+        }))
+        let questIDs = Set(book.quests.map(\.id))
+        for quest in book.quests {
+            try check(valid(quest.start) && valid(quest.deadline))
+            try check(unique(quest.subtasks.map(\.id)))
+            try check(!quest.target.isNaN && (0...1_000_000_000_000).contains(quest.target))
+            try check(!quest.parentCredit.isNaN && (0...1_000_000_000_000).contains(quest.parentCredit))
+            try check((0...400_000).contains(quest.customXP ?? 0) && (0...400_000).contains(quest.customGold ?? 0))
+            try check((0...100).contains(quest.healthReward ?? 0))
+            try check(weightsAreValid(quest.skillWeights ?? [:]))
+            if let parent = quest.parentID {
+                try check(parent != quest.id && questIDs.contains(parent))
+            }
+            if let reminder = quest.reminder {
+                try check((0..<24).contains(reminder.hour) && (0..<60).contains(reminder.minute))
+            }
+            try check(unique(quest.scheduleHistory.map(\.effective)))
+            for schedule in quest.scheduleHistory {
+                try check(valid(schedule.effective) && valid(schedule.start) && (1...365).contains(schedule.interval))
+            }
+        }
+        for item in book.records + book.events {
+            try check(questIDs.contains(item.questID) && valid(item.occurrence))
+            try check(!item.amount.isNaN && (0...1_000_000_000_000).contains(item.amount))
+            try check(!item.parentCredit.isNaN && (0...1_000_000_000_000).contains(item.parentCredit))
+            if let parent = item.parentID {
+                try check(parent != item.questID && questIDs.contains(parent))
+            }
+        }
+        let periods = Dictionary(uniqueKeysWithValues: book.quests.map { ($0.id, $0.period) })
+        for (source, target) in book.quests.map({ ($0.id, $0.parentID) }) + book.records.map({ ($0.questID, $0.parentID) }) {
+            if let target {
+                let allowed = periods[source] == .daily && periods[target] == .monthly ||
+                    periods[source] != .yearly && periods[target] == .yearly
+                try check(allowed)
+            }
+        }
+        for credit in book.studyCredits ?? [] {
+            try check(questIDs.contains(credit.questID) && valid(credit.day) && valid(credit.occurrence))
+            try check((0...1_000_000_000).contains(credit.seconds))
+        }
+        try validateProgression(profile.progression)
+        try validateStudy(profile.study)
+        try validateGame(profile.game, questIDs: questIDs)
+        let settings = profile.notificationPreferences
+        try check([settings.quietStart, settings.quietEnd, settings.reviewMinute].allSatisfy { (0..<1_440).contains($0) })
+    }
+
+    private static func validateProgression(_ progression: Progression) throws {
+        try check(unique(progression.skills.map(\.id)))
+        try check(unique(progression.ledger.map(\.id)))
+        try check(unique(progression.healthLog.map(\.day)))
+        let settings = progression.settings
+        try check((1...100).contains(settings.curveScale))
+        try check(settings.healthAdjustments.count == 5 && settings.healthAdjustments.allSatisfy { (-100...100).contains($0) })
+        for reward in [settings.daily, settings.monthly, settings.yearly, settings.perfect, settings.seven, settings.thirty] {
+            try check(valid(reward))
+        }
+        for grant in progression.ledger {
+            try check(valid(grant.day) && valid(grant.reward) && (0...100).contains(grant.health))
+            try check(grant.skillXP.values.allSatisfy { (0...10_000_000_000).contains($0) })
+        }
+        for entry in progression.healthLog {
+            try check(valid(entry.day) && (-100...100).contains(entry.delta))
+        }
+        for (date, amount) in progression.recoveryItems ?? [:] {
+            try check(valid(date) && (0...1_000_000_000).contains(amount))
+        }
+        try check(valid(progression.healthStart) && valid(progression.restThrough))
+    }
+
+    private static func validateStudy(_ study: StudyBook) throws {
+        try check(unique(study.subjects.map(\.id)))
+        try check(unique(study.sessions.map(\.id)))
+        try check((0...100).contains(study.settings.xpPerMinute) && (1...120).contains(study.settings.goldInterval))
+        for session in study.sessions {
+            try check(valid(session.day) && (1...1_000_000_000).contains(session.seconds))
+            try check((0...100).contains(session.xpPerMinute) && (1...120).contains(session.goldInterval))
+            try check(weightsAreValid(session.weights))
+        }
+    }
+
+    private static func validateGame(_ game: Gameplay, questIDs: Set<UUID>) throws {
+        try check(unique(game.purchases.map(\.id)))
+        try check(unique(game.bosses.map(\.id)))
+        try check(unique(game.achievements.map(\.id)))
+        try check((0...1_000_000_000).contains(game.recoveries))
+        for purchase in game.purchases { try check((0...100_000).contains(purchase.price)) }
+        for count in game.inventory.values { try check((1...1_000_000).contains(count)) }
+        for boss in game.bosses {
+            try check((10...10_000).contains(boss.maximum))
+            try check((0...100).contains(boss.questDamage) && (0...100).contains(boss.studyDamage))
+            try check(valid(boss.deadline) && valid(boss.prize))
+            if let goal = boss.goal { try check(questIDs.contains(goal)) }
+        }
+        for rule in game.achievements { try check(rule.target > 0 && valid(rule.reward)) }
+        for unlock in game.unlocked.values { try check(valid(unlock.reward)) }
+    }
+
+    private static func weightsAreValid(_ values: [UUID: Int]) -> Bool {
+        values.isEmpty || (values.count <= 100 && values.values.allSatisfy { (1...100).contains($0) } &&
+                           values.values.reduce(0, +) == 100)
+    }
+
+    private static func valid(_ reward: Reward) -> Bool {
+        (0...10_000_000_000).contains(reward.xp) && (0...10_000_000_000).contains(reward.gold)
+    }
+
+    private static func valid(_ day: QuestDay?) -> Bool {
+        guard let day else { return true }
+        guard (1900...2200).contains(day.year), (1...12).contains(day.month), (1...31).contains(day.day),
+              let date = day.date() else { return false }
+        return QuestDay(date) == day
+    }
+
+    private static func unique<T: Hashable>(_ values: [T]) -> Bool { Set(values).count == values.count }
+
+    private static func check(_ condition: Bool) throws {
+        guard condition else { throw BackupError.invalidData }
+    }
+}

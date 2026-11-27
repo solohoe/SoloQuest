@@ -6,6 +6,7 @@ on:
 
 permissions:
   contents: read
+  statuses: write
 
 concurrency:
   group: ios-${{ github.workflow }}-${{ github.ref }}
@@ -16,6 +17,14 @@ jobs:
     runs-on: macos-15
     timeout-minutes: 25
     steps:
+      - name: Link simulator run to commit
+        if: github.event_name != 'pull_request'
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh api "repos/$GITHUB_REPOSITORY/statuses/$GITHUB_SHA" -f state=pending \
+            -f "context=SoloQuest / Simulator" -f "target_url=$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID"
       - uses: actions/checkout@v4
       - name: Generate project
         run: |
@@ -60,3 +69,14 @@ jobs:
             SoloQuest.xcresult
             SoloQuest-Simulator.zip
             xcodebuild.log
+      - name: Report simulator outcome
+        if: ${{ always() && github.event_name != 'pull_request' }}
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SIMULATOR_STATUS: ${{ job.status }}
+        run: |
+          status="$SIMULATOR_STATUS"
+          if [ "$status" = "cancelled" ]; then status=error; fi
+          gh api "repos/$GITHUB_REPOSITORY/statuses/$GITHUB_SHA" -f "state=$status" \
+            -f "context=SoloQuest / Simulator" -f "target_url=$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID"

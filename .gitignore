@@ -13,3 +13,6 @@ xcuserdata/
 *.p8
 .env
 .env.*
+
+/Config/Generated*Signing.xcconfig
+SoloQuest-*.json

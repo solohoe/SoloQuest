@@ -143,6 +143,46 @@ final class ProfileModel: ObservableObject {
         }
     }
 
+    func exportBackup() -> Data? {
+        do {
+            return try ProfileBackup.encode(store.read())
+        } catch {
+            problem = (error as? BackupError)?.errorDescription ?? "The backup could not be created."
+            return nil
+        }
+    }
+
+    func restoreBackup(_ backup: ProfileBackup) -> Bool {
+        do {
+            profile = try store.replace(with: backup)
+            rebuildSystemSurfaces()
+            return true
+        } catch {
+            problem = "The backup could not be restored."
+            return false
+        }
+    }
+
+    func deleteAllData() -> Bool {
+        do {
+            profile = try store.clear()
+            rebuildSystemSurfaces()
+            return true
+        } catch {
+            problem = "SoloQuest could not delete its saved data."
+            return false
+        }
+    }
+
+    private func rebuildSystemSurfaces() {
+        let center = UNUserNotificationCenter.current()
+        center.removeAllPendingNotificationRequests()
+        center.removeAllDeliveredNotifications()
+        refreshQuestReminders()
+        syncStudyPlatform()
+        WidgetCenter.shared.reloadAllTimelines()
+    }
+
     func recordWin() {
         do {
             profile = try store.recordWin()

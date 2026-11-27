@@ -13,10 +13,13 @@ targets:
     type: application
     platform: iOS
     sources: [App, Shared]
+    configFiles:
+      Release: Config/AppRelease.xcconfig
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.soloquest.personal
         INFOPLIST_FILE: Config/App.plist
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
       configs:
         Release:
           CODE_SIGN_ENTITLEMENTS: Config/SharedGroup.entitlements
@@ -27,6 +30,8 @@ targets:
     type: app-extension
     platform: iOS
     sources: [Widgets, Shared]
+    configFiles:
+      Release: Config/WidgetRelease.xcconfig
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.soloquest.personal.widgets
