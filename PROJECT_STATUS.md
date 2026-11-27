@@ -8,7 +8,7 @@ Added default, hidden and custom achievements. Achievements retain the first unl
 
 ## Verification
 
-The combined Phases 1–4 source passed 16 unit tests and 2 UI tests in [simulator run 5](https://github.com/solohoe/SoloQuest/actions/runs/46053889006). Phase 5 adds unit tests for purchase deduplication, reward reversal after spending, equipment unlocks, skill capes and boss victory conditions. Phase 5 simulator verification is pending.
+The combined Phases 1–4 source passed 16 unit tests and 2 UI tests in [simulator run 5](https://github.com/solohoe/SoloQuest/actions/runs/46053889006). Phase 5 adds unit tests for purchase deduplication, reward reversal after spending, equipment unlocks, skill capes and boss victory conditions. [Phase 5 simulator run 6](https://github.com/solohoe/SoloQuest/actions/runs/46057995346) compiled the app, passed 20 unit tests and 2 UI tests, and uploaded the simulator artifact. Physical iPhone verification remains pending.
 
 ## Storage and deployment
 
