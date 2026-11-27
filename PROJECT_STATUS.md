@@ -2,7 +2,7 @@
 
 ## Advanced productivity, milestone 1
 
-Added Projects with profile assignment, task lists, prerequisites, milestones, custom board columns, pinning, status, priority, planned time and linked focus totals. Drag or use the Move to column menu on cards. Dependencies gate completion across in-app, study and widget entry points, and cycles are rejected. Projects can be created from the Inbox. Private projects hide tasks from widgets and suppress task names in reminders and study Live Activity details. Simulator verification is pending for this milestone.
+Added Projects with profile assignment, task lists, prerequisites, milestones, custom board columns, pinning, status, priority, planned time and linked focus totals. Drag or use the Move to column menu on cards. Dependencies gate completion across in-app, study and widget entry points, and cycles are rejected. Projects can be created from the Inbox. Private projects hide tasks from widgets and suppress task names in reminders and study Live Activity details. [Simulator run 17](https://github.com/solohoe/SoloQuest/actions/runs/46070048293) built the app and widgets, passed 48 unit and 2 UI tests, and uploaded the simulator artifact.
 
 Calendar, time blocks, attachment management, recurring project templates and task-specific focus improvements are subsequent work.
 
