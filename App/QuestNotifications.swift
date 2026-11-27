@@ -107,8 +107,10 @@ enum QuestNotifications {
                 continue
             }
 
+            let moved = quest.occurrenceMoves?.map(\.to).filter { $0 >= today }.min()
+            let first = min(max(today, quest.start), moved ?? max(today, quest.start))
             guard preferences.dailyQuests, let reminder = quest.reminder,
-                  let beginning = max(today, quest.start).date(in: calendar) else { continue }
+                  let beginning = first.date(in: calendar) else { continue }
             let startCount = result.count
             for offset in 0..<370 {
                 guard let date = calendar.date(byAdding: .day, value: offset, to: beginning) else { continue }

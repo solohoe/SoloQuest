@@ -67,7 +67,6 @@ extension ProfileStore {
             guard let active = profile.study.active, id == active.id, !active.waiting,
                   active.isPaused == resume else { return }
             profile.study.act(resume ? .resume : .pause, at: now)
-            profile.questBook.syncStudy(profile.study.sessions, now: now)
             profile.reconcileGame(now: now)
         }
     }

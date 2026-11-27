@@ -6,6 +6,7 @@ struct QuestScreen: View {
     @State private var period: QuestPeriod = .daily
     @State private var showAll = false
     @State private var repeatQuest: Quest?
+    @State private var moving: QuestMoveDraft?
     @State private var draft: Quest?
 
     var body: some View {
@@ -34,11 +35,24 @@ struct QuestScreen: View {
             QuestEditor(model: model, quest: quest)
         }
         .sheet(item: $repeatQuest) { RepeatQuestEditor(model: model, quest: $0) }
+        .sheet(item: $moving) { TaskMoveEditor(model: model, draft: $0) }
+    }
+
+    private func continueTomorrow(_ quest: Quest, now: Date) {
+        guard let tomorrow = QuestDay.calendar.date(byAdding: .day, value: 1, to: now) else { return }
+        _ = model.changeQuests {
+            try $0.moveTask(quest.id, from: QuestDay(now), to: QuestDay(tomorrow), reason: .continueWork)
+        }
     }
 
     private func repeatTomorrow(_ quest: Quest, now: Date) {
         guard let tomorrow = QuestDay.calendar.date(byAdding: .day, value: 1, to: now) else { return }
         _ = model.changeQuests { _ = try $0.repeatTask(quest.id, on: QuestDay(tomorrow), today: QuestDay(now)) }
+    }
+
+    private func canMove(_ quest: Quest, book: QuestBook, on day: QuestDay) -> Bool {
+        quest.period == .daily && quest.isScheduled(on: day) &&
+            (book.record(for: quest, on: day)?.status ?? .open) == .open
     }
 
     private var periodPicker: some View {
@@ -74,12 +88,25 @@ struct QuestScreen: View {
                         QuestRow(quest: quest, book: book, day: day)
                     }
                     .contextMenu {
+                        if canMove(quest, book: book, on: day) {
+                            Button("Continue tomorrow", systemImage: "arrow.forward") { continueTomorrow(quest, now: now) }
+                            Button("Continue on another date") {
+                                moving = QuestMoveDraft(quest: quest, source: day, reason: .continueWork)
+                            }
+                            Button("Reschedule", systemImage: "calendar") {
+                                moving = QuestMoveDraft(quest: quest, source: day, reason: .reschedule)
+                            }
+                        }
                         if quest.period == .daily {
                             Button("Repeat tomorrow", systemImage: "repeat") { repeatTomorrow(quest, now: now) }
                             Button("Repeat on another date", systemImage: "calendar") { repeatQuest = quest }
                         }
                     }
                     .swipeActions(edge: .trailing, allowsFullSwipe: false) {
+                        if canMove(quest, book: book, on: day) {
+                            Button("Continue", systemImage: "arrow.forward") { continueTomorrow(quest, now: now) }
+                                .tint(.indigo)
+                        }
                         if quest.period == .daily {
                             Button("Repeat tomorrow", systemImage: "repeat") { repeatTomorrow(quest, now: now) }
                                 .tint(.blue)
@@ -107,6 +134,7 @@ struct QuestScreen: View {
             } header: {
                 Text(period == .daily && !showAll ? "Today" : "\(period.title) quests")
             }
+            NavigationLink("Unfinished task settings") { UnfinishedTaskSettings(model: model) }
             NavigationLink("Upcoming schedule") { UpcomingQuestSchedule(model: model) }
             NavigationLink("Quest history") { QuestHistory(model: model) }
         }
@@ -182,6 +210,7 @@ private struct QuestDetail: View {
     @State private var amount = Decimal.zero
     @State private var showingAmount = false
     @State private var repeating = false
+    @State private var moving: QuestMoveDraft?
 
     var body: some View {
         TimelineView(.everyMinute) { context in
@@ -255,6 +284,21 @@ private struct QuestDetail: View {
                     Button("Reopen quest") { update(.open) }.disabled(!active)
                 }
                 if quest.period == .daily {
+                    if editable {
+                        Button("Continue tomorrow", systemImage: "arrow.forward") {
+                            if let tomorrow = QuestDay.calendar.date(byAdding: .day, value: 1, to: .now) {
+                                _ = model.changeQuests {
+                                    try $0.moveTask(quest.id, from: day, to: QuestDay(tomorrow), reason: .continueWork)
+                                }
+                            }
+                        }
+                        Button("Continue on another date") {
+                            moving = QuestMoveDraft(quest: quest, source: day, reason: .continueWork)
+                        }
+                        Button("Reschedule", systemImage: "calendar") {
+                            moving = QuestMoveDraft(quest: quest, source: day, reason: .reschedule)
+                        }
+                    }
                     Button("Repeat tomorrow", systemImage: "repeat") {
                         if let tomorrow = QuestDay.calendar.date(byAdding: .day, value: 1, to: .now) {
                             _ = model.changeQuests { _ = try $0.repeatTask(quest.id, on: QuestDay(tomorrow)) }
@@ -278,6 +322,7 @@ private struct QuestDetail: View {
         .navigationTitle(quest.title)
         .navigationBarTitleDisplayMode(.inline)
         .toolbar { Button("Edit quest") { draft = quest } }
+        .sheet(item: $moving) { TaskMoveEditor(model: model, draft: $0) }
         .sheet(isPresented: $repeating) { RepeatQuestEditor(model: model, quest: quest) }
         .sheet(isPresented: $showingAmount) {
             NavigationStack {
@@ -311,7 +356,19 @@ private struct QuestHistory: View {
     var body: some View {
         List {
             let book = model.profile.questBook
-            if book.events.isEmpty {
+            let moves = book.quests.flatMap { quest in (quest.occurrenceMoves ?? []).map { (quest.title, $0) } }
+            if !moves.isEmpty {
+                Section("Moved tasks") {
+                    ForEach(moves.sorted { $0.1.changed > $1.1.changed }.map { MovedHistoryRow(title: $0.0, move: $0.1) }) { row in
+                        VStack(alignment: .leading, spacing: 4) {
+                            Text(row.title)
+                            Text("\(row.move.reason.title) from \(row.move.from.widgetKey) to \(row.move.to.widgetKey)")
+                                .foregroundStyle(.secondary)
+                        }
+                    }
+                }
+            }
+            if book.events.isEmpty && moves.isEmpty {
                 Text("Quest completions and status changes will appear here.").foregroundStyle(.secondary)
             }
             ForEach(Array(book.events.reversed())) { event in
@@ -329,4 +386,10 @@ private struct QuestHistory: View {
         }
         .navigationTitle("Quest history")
     }
+}
+
+private struct MovedHistoryRow: Identifiable {
+    let title: String
+    let move: QuestMove
+    var id: UUID { move.id }
 }

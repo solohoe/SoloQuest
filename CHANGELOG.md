@@ -4,6 +4,7 @@
 
 - Added civil-date recurrence, date exceptions, temporary series and a future schedule view.
 - Added repeat tomorrow and repeat on another date with existing-occurrence reuse.
+- Added Continue, Reschedule, move history and unfinished-task policies.
 
 ## Phase 7 development
 

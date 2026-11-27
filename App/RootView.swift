@@ -33,9 +33,9 @@ struct RootView: View {
             guard scenePhase == .active else { return }
             model.reload()
             if !model.profile.onboardingComplete && model.problem == nil { editingProfile = true }
+            model.reconcileFocus()
             model.reconcileProgression()
             model.refreshQuestReminders()
-            model.reconcileFocus()
         }
         .onReceive(NotificationCenter.default.publisher(for: .NSCalendarDayChanged)) { _ in
             if scenePhase == .active {

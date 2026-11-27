@@ -127,6 +127,8 @@ struct Quest: Codable, Equatable, Identifiable {
     var healthReward: Int?
     var recurrenceOptions: RecurrenceOptions?
     var repeatOrigin: UUID?
+    var occurrenceMoves: [QuestMove]?
+    var unfinishedPolicy: UnfinishedPolicy?
 
     func revision(effective day: QuestDay) -> ScheduleRevision {
         ScheduleRevision(effective: day, start: start, recurrence: recurrence,
@@ -135,6 +137,7 @@ struct Quest: Codable, Equatable, Identifiable {
 
     func isScheduled(on day: QuestDay, calendar: Calendar = QuestDay.calendar) -> Bool {
         guard period == .daily else { return !paused && start <= day }
+        if let move = move(on: day) { return move.to == day }
         guard let schedule = scheduleHistory.last(where: { $0.effective <= day }) else { return false }
         return schedule.includes(day, calendar: calendar)
     }
@@ -161,7 +164,7 @@ struct QuestRecord: Codable, Equatable, Identifiable {
 }
 
 enum QuestError: LocalizedError {
-    case title, target, deadline, schedule, subtasks, parent, missing, inactive, incomplete, amount, finished, repeatDate
+    case title, target, deadline, schedule, subtasks, parent, missing, inactive, incomplete, amount, finished, repeatDate, moveDate, moveConflict
 
     var errorDescription: String? {
         switch self {
@@ -175,6 +178,8 @@ enum QuestError: LocalizedError {
         case .inactive: "This quest is paused or unavailable today."
         case .incomplete: "Reach the target or check all subtasks first."
         case .amount: "Enter a valid nonnegative progress amount."
+        case .moveDate: "Choose a different date. Continued work must move forward."
+        case .moveConflict: "That date already has saved progress for this task. Choose another date."
         case .repeatDate: "Choose a future date for the fresh occurrence."
         case .finished: "Reopen the quest before editing its progress."
         }
@@ -186,6 +191,8 @@ struct QuestBook: Codable, Equatable {
     var records: [QuestRecord] = []
     var events: [QuestRecord] = []
     var studyCredits: [StudyQuestCredit]?
+    var defaultUnfinishedPolicy: UnfinishedPolicy?
+    var unfinishedCheckedThrough: QuestDay?
 
     mutating func save(_ input: Quest, today: QuestDay = QuestDay()) throws {
         var quest = input
@@ -232,6 +239,7 @@ struct QuestBook: Codable, Equatable {
             }
             quest.period = prior.period
             quest.scheduleHistory = prior.scheduleHistory
+            quest.occurrenceMoves = prior.occurrenceMoves
             let revision = quest.revision(effective: today)
             if prior.revision(effective: today) != revision {
                 quest.scheduleHistory.removeAll { $0.effective == today }

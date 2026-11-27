@@ -65,9 +65,20 @@ struct ProfileBackup: Codable {
             $0.questID.uuidString + "/" + ($0.occurrence?.widgetKey ?? "goal")
         }))
         let questIDs = Set(book.quests.map(\.id))
+        let recordsByID = Dictionary(uniqueKeysWithValues: book.records.map { ($0.id, $0) })
+        try check(valid(book.unfinishedCheckedThrough))
+        try check(unique(book.quests.flatMap { ($0.occurrenceMoves ?? []).map(\.id) }))
         for quest in book.quests {
             try check(valid(quest.start) && valid(quest.deadline))
             try check(valid(quest.recurrenceOptions))
+            var latestByRecord: [UUID: QuestDay] = [:]
+            for move in quest.occurrenceMoves ?? [] {
+                try check(valid(move.from) && valid(move.to) && move.from != move.to)
+                try check(recordsByID[move.recordID]?.questID == quest.id)
+                if let previous = latestByRecord[move.recordID] { try check(previous == move.from) }
+                latestByRecord[move.recordID] = move.to
+            }
+            for (id, day) in latestByRecord { try check(recordsByID[id]?.occurrence == day) }
             try check(unique(quest.subtasks.map(\.id)))
             try check(!quest.target.isNaN && (0...1_000_000_000_000).contains(quest.target))
             try check(!quest.parentCredit.isNaN && (0...1_000_000_000_000).contains(quest.parentCredit))

@@ -7,8 +7,8 @@ extension QuestBook {
         let next = sessions.flatMap { session in
             session.quests.sorted { $0.uuidString < $1.uuidString }.compactMap { id -> StudyQuestCredit? in
                 guard let quest = definitions[id], quest.measure == .duration,
-                      quest.start <= session.day else { return nil }
-                return StudyQuestCredit(questID: id, occurrence: quest.period == .daily ? session.day : nil,
+                      quest.start <= session.day || quest.move(on: session.day)?.to == session.day else { return nil }
+                return StudyQuestCredit(questID: id, occurrence: quest.period == .daily ? quest.creditDay(from: session.day) : nil,
                                         day: session.day, ended: session.ended, seconds: session.seconds)
             }
         }
@@ -38,7 +38,7 @@ extension QuestBook {
             let item = record(for: quest, on: day)
             if item?.completedByStudy == true && !ready(quest, on: day) {
                 try? setStatus(.open, for: key.id, at: now, calendar: calendar, dayOverride: day, study: true)
-            } else if let newest, (item?.status ?? .open) == .open, ready(quest, on: day) {
+            } else if day <= today, let newest, (item?.status ?? .open) == .open, ready(quest, on: day) {
                 try? setStatus(.complete, for: key.id, at: newest.ended, calendar: calendar,
                                dayOverride: day, study: true)
             }

@@ -159,7 +159,7 @@ struct Progression: Codable, Equatable {
                 let states = Dictionary(uniqueKeysWithValues: (byDay[day] ?? []).map {
                     ($0.1.questID, $0.1.status)
                 })
-                let eligible = daily.filter { $0.isScheduled(on: day, calendar: calendar) && states[$0.id] != .excused }
+                let eligible = daily.filter { $0.wasPlanned(on: day, calendar: calendar) && states[$0.id] != .excused }
                 let complete = eligible.filter { states[$0.id] == .complete }.count
                 if !eligible.isEmpty {
                     if complete == eligible.count {
@@ -213,6 +213,7 @@ struct Progression: Codable, Equatable {
     private mutating func activate(_ grant: RewardGrant, indices: inout [String: Int]) {
         if let index = indices[grant.id] {
             ledger[index].active = true
+            if grant.id.hasPrefix("quest-") { ledger[index].day = grant.day }
         } else {
             indices[grant.id] = ledger.count
             ledger.append(grant)

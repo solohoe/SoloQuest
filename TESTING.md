@@ -14,3 +14,5 @@ Phase 6 simulator tests exercise the shared persistence operations used by App I
 Phase 7 tests backup round trips, timer exclusion, invalid and future files, schema migration, and idempotent deletion. During iPhone verification, export to Files, create a second quest, restore the backup, and verify the restored history and widgets. Then verify data deletion with a throwaway profile. Check VoiceOver focus order, extra-large Dynamic Type, reduced motion, widget redaction while locked, and notification quiet hours. Use the separate manual archive gate to validate real provisioning.
 
 The first expansion milestone tests leap days, month-end anchors, date exceptions, alternating workweeks, daylight saving boundaries, older revisions and duplicate-safe repeat.
+
+Milestone 2 tests occurrence identity, subtask preservation, destination conflicts, moved study minutes, backup round trips and idempotent carry across multiple missed days.

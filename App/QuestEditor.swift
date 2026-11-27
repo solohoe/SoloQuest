@@ -48,6 +48,14 @@ struct QuestEditor: View {
                     } else {
                         DatePicker("Deadline", selection: deadline, displayedComponents: .date)
                     }
+                    if quest.period == .daily {
+                        Picker("If unfinished", selection: $quest.unfinishedPolicy) {
+                            Text("Use default").tag(UnfinishedPolicy?.none)
+                            ForEach(UnfinishedPolicy.allCases) { policy in
+                                Text(policy.title).tag(Optional(policy))
+                            }
+                        }
+                    }
                     Toggle("Paused", isOn: $quest.paused)
                     Toggle("Reminder", isOn: reminderEnabled)
                     if quest.reminder != nil {

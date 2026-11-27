@@ -48,6 +48,10 @@ extension Profile {
     }
 
     mutating func reconcileGame(now: Date = .now) {
+        questBook.syncStudy(study.sessions, now: now)
+        if questBook.handleUnfinished(at: now) {
+            questBook.syncStudy(study.sessions, now: now)
+        }
         progression.reconcile(questBook, study: study, now: now)
         for boss in game.bosses where game.progress(boss, quests: questBook, study: study).won {
             progression.putGameGrant(id: "boss-" + boss.id.uuidString, title: boss.name,

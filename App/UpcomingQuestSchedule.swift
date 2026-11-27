@@ -3,6 +3,7 @@ import SwiftUI
 struct UpcomingQuestSchedule: View {
     @ObservedObject var model: ProfileModel
     @State private var date = Date.now
+    @State private var moving: QuestMoveDraft?
 
     var body: some View {
         let day = QuestDay(date)
@@ -17,10 +18,18 @@ struct UpcomingQuestSchedule: View {
                 ForEach(tasks) { task in
                     let status = book.record(for: task, on: day)?.status
                     LabeledContent(task.title, value: status?.rawValue.capitalized ?? task.recurrence.title)
+                        .contextMenu {
+                            if (status ?? .open) == .open {
+                                Button("Reschedule", systemImage: "calendar") {
+                                    moving = QuestMoveDraft(quest: task, source: day, reason: .reschedule)
+                                }
+                            }
+                        }
                 }
             }
         }
         .navigationTitle("Upcoming schedule")
+        .sheet(item: $moving) { TaskMoveEditor(model: model, draft: $0) }
     }
 }
 

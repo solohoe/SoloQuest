@@ -1,10 +1,16 @@
 # Project status
 
+## Productivity expansion, milestone 2
+
+Continue and Reschedule move a daily task occurrence while keeping its ID, saved progress, checked subtasks, and recorded study time. A move can occupy an untouched destination occurrence and cannot overwrite saved work. The original date remains in the history and reward eligibility calculations. Repeat remains the action for a fresh occurrence.
+
+Global unfinished-task defaults and per-task overrides support continuing, skipping, excusing, or starting fresh after a day rolls over. The shared store applies one decision per task per reconciliation day. This keeps a single outstanding carry when several days pass. Profile, project, and category policies and evening review decisions depend on later productivity milestones. Simulator verification is pending.
+
 ## Productivity expansion, milestone 1
 
 Added civil-date recurrence for one-time tasks, weekdays and weekends, weeks and months, quarters and years, alternating workweeks and month-position rules. Added end dates, explicit date exceptions, future schedule viewing and duplicate-safe repeat actions. Schema 7 preserves earlier recurrence revisions and quest progress. [Simulator run 10](https://github.com/solohoe/SoloQuest/actions/runs/46062172414) compiled the app and widgets, passed 32 unit and 2 UI tests, and uploaded the simulator build.
 
-Continuation, rescheduling and unfinished-task policies are the next core productivity milestone. History-dependent recurrence, holiday sources, routine templates, profiles and the remaining priorities are tracked in ROADMAP.md.
+History-dependent recurrence, holiday sources, routine templates, profiles and the remaining priorities are tracked in ROADMAP.md.
 
 ## Phase 7 personal beta preparation
 

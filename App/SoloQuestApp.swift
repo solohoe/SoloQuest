@@ -73,7 +73,6 @@ final class ProfileModel: ObservableObject {
         do {
             profile = try store.update { profile in
                 try change(&profile.questBook)
-                profile.questBook.syncStudy(profile.study.sessions)
                 profile.reconcileGame()
             }
             QuestNotifications.announce(previous: previous, current: profile)
@@ -197,7 +196,6 @@ final class ProfileModel: ObservableObject {
             profile = try store.update { profile in
                 try change(&profile.study)
                 profile.focusEnd = nil
-                profile.questBook.syncStudy(profile.study.sessions)
                 profile.reconcileGame()
             }
             syncStudyPlatform()
