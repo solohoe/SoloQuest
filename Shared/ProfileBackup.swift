@@ -145,6 +145,12 @@ struct ProfileBackup: Codable {
             try check(questIDs.contains(change.questID) && valid(change.day))
             try check(!change.delta.isNaN && (-1_000_000_000_000...1_000_000_000_000).contains(change.delta))
         }
+        let searches = book.searchPresets ?? []
+        try check(unique(searches.map(\.id)))
+        for preset in searches {
+            try check(!preset.title.isEmpty && preset.title.count <= 80)
+            if let scope = preset.query.lifeProfileID { try check(profileIDs.contains(scope)) }
+        }
         let plans = book.dailyPlans ?? []
         try check(unique(plans.map { $0.day.widgetKey + "/" + ($0.lifeProfileID?.uuidString ?? "all") }))
         for plan in plans {

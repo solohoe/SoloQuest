@@ -29,3 +29,5 @@ Schema 13 adds optional local time block definitions with civil dates, start min
 Schema 14 adds optional task-focus context to active timer plans and saved sessions. It captures the task, selected occurrence, project, profile and system-surface privacy at timer start. Session IDs and reward keys are unchanged. Task duration credit follows an occurrence when it is moved. A session keeps its actual elapsed time and completion date.
 
 Schema 15 adds optional task priority and classification flags, recommendation preferences, and signed numeric changes for long-term goals. Forecast pace uses the most recent seven civil days and derives linked contributions from active completions and sessions.
+
+Schema 16 adds optional named search filters. Periodic reviews derive metrics from existing schedule revisions, records, study sessions, and the active reward ledger. Scoped reward totals include identifiable quest and session grants. All-profiles totals include shared bonuses.

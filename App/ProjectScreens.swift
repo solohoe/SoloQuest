@@ -43,7 +43,7 @@ private enum ProjectViewChoice: String, CaseIterable, Identifiable {
     var id: Self { self }
 }
 
-private struct ProjectDetail: View {
+struct ProjectDetail: View {
     @ObservedObject var model: ProfileModel
     let id: UUID
     @State private var view = ProjectViewChoice.checklist

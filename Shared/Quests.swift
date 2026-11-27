@@ -210,6 +210,7 @@ struct QuestBook: Codable, Equatable {
     var calendarBlocks: [TimeBlock]?
     var priorityPreferences: PriorityPreferences?
     var goalProgressChanges: [GoalProgressChange]?
+    var searchPresets: [SearchPreset]?
 
     mutating func save(_ input: Quest, today: QuestDay = QuestDay()) throws {
         var quest = input

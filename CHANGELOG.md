@@ -6,6 +6,7 @@
 - Added calendar views, recurring time blocks, task scheduling and project calendars.
 - Added task-linked timers, Focus Mode, and separate study and task-focus views.
 - Added explainable task recommendations, an Eisenhower matrix and goal pace forecasts.
+- Added period reviews, local CSV export, workspace search and reusable filters.
 
 ## Core productivity expansion
 

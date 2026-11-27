@@ -63,7 +63,7 @@ private struct TemplateDetails: View {
     }
 }
 
-private struct RoutineDetails: View {
+struct RoutineDetails: View {
     @ObservedObject var model: ProfileModel
     let id: UUID
     @State private var date = Date.now

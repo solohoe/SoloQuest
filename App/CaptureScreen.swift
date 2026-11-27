@@ -58,7 +58,7 @@ struct InboxScreen: View {
     }
 }
 
-private struct CaptureDetail: View {
+struct CaptureDetail: View {
     @ObservedObject var model: ProfileModel
     @Environment(\.dismiss) private var dismiss
     let item: CaptureItem
