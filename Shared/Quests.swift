@@ -105,6 +105,9 @@ struct Quest: Codable, Equatable, Identifiable {
     var category = ""
     var icon = "flag"
     var priority = false
+    var priorityLevel: ProjectPriority?
+    var urgentOverride: Bool?
+    var importantOverride: Bool?
     var difficulty: QuestDifficulty = .medium
     var period: QuestPeriod = .daily
     var start = QuestDay()
@@ -205,6 +208,8 @@ struct QuestBook: Codable, Equatable {
     var dailyPlans: [DailyPlan]?
     var projects: [TaskProject]?
     var calendarBlocks: [TimeBlock]?
+    var priorityPreferences: PriorityPreferences?
+    var goalProgressChanges: [GoalProgressChange]?
 
     mutating func save(_ input: Quest, today: QuestDay = QuestDay()) throws {
         var quest = input
@@ -340,6 +345,10 @@ struct QuestBook: Codable, Equatable {
         guard quest.measure.usesAmount else { throw QuestError.amount }
         var item = record(for: quest, on: day) ?? newRecord(quest, day: day, now: now)
         guard item.status == .open else { throw QuestError.finished }
+        if quest.period != .daily && item.amount != amount {
+            let delta = amount - item.amount
+            goalProgressChanges = (goalProgressChanges ?? []) + [GoalProgressChange(questID: id, day: day, delta: delta)]
+        }
         item.amount = amount
         store(item, at: now)
     }

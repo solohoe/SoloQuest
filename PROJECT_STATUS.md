@@ -1,10 +1,16 @@
 # Project status
 
+## Advanced productivity, milestone 4
+
+Added explainable task recommendations using task and project priority, deadlines, pinned priorities, prerequisites, time estimates, chosen energy and profile scope. The Eisenhower view supports manual urgency and importance overrides. Numeric long-term goals show daily and weekly pace, recent progress and a projected completion date when data supports it. Forecasts use observed changes, linked completions and duration credits. Legacy manual progress remains in the overall total. Simulator verification is pending.
+
+Periodic reviews, search, and saved filters are next.
+
 ## Advanced productivity, milestone 3
 
 Added task-linked countdown, stopwatch and Pomodoro timers, plus a dedicated Focus Mode with subtasks, session notes, task switching and continue-later controls. A timer can track any task, and timed tasks receive duration credit for the selected occurrence. Project and profile attribution are saved with sessions, and study analytics separates study from task focus. Focus and study share one active timer and reward ledger. [Simulator run 19](https://github.com/solohoe/SoloQuest/actions/runs/46072479708) compiled the app and widgets, passed 53 unit and 2 UI tests, and uploaded the simulator artifact.
 
-Live Activities include task context unless the project is private. Physical Lock Screen and Dynamic Island verification remains pending. Smart prioritization and goal forecasting are subsequent work.
+Live Activities include task context unless the project is private. Physical Lock Screen and Dynamic Island verification remains pending.
 
 ## Advanced productivity, milestone 2
 

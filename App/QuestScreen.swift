@@ -148,6 +148,7 @@ struct QuestScreen: View {
             }
             Button("Quick capture", systemImage: "tray.and.arrow.down") { capturing = true }
             NavigationLink("Inbox") { InboxScreen(model: model) }
+            NavigationLink("What to work on") { PrioritiesScreen(model: model) }
             NavigationLink("Projects") { ProjectScreen(model: model) }
             NavigationLink("Life profiles") { LifeProfileScreen(model: model) }
             NavigationLink("Routines and templates") { PlanningLibraryScreen(model: model) }
@@ -266,6 +267,9 @@ struct QuestDetail: View {
                 Section("Progress") {
                     LabeledContent(quest.unit.isEmpty ? "Total" : quest.unit) {
                         Text("\(book.total(for: quest, on: day).formatted()) / \(quest.target.formatted())")
+                    }
+                    if quest.period != .daily {
+                        NavigationLink("Goal forecast") { GoalForecastScreen(model: model, id: quest.id) }
                     }
                     Button("Set manual progress") {
                         amount = record?.amount ?? 0

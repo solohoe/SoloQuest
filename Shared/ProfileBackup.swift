@@ -140,6 +140,11 @@ struct ProfileBackup: Codable {
             catch { throw BackupError.invalidData }
             if let scope = block.lifeProfileID { try check(profileIDs.contains(scope)) }
         }
+        if let preferences = book.priorityPreferences { try check((0...480).contains(preferences.availableMinutes)) }
+        for change in book.goalProgressChanges ?? [] {
+            try check(questIDs.contains(change.questID) && valid(change.day))
+            try check(!change.delta.isNaN && (-1_000_000_000_000...1_000_000_000_000).contains(change.delta))
+        }
         let plans = book.dailyPlans ?? []
         try check(unique(plans.map { $0.day.widgetKey + "/" + ($0.lifeProfileID?.uuidString ?? "all") }))
         for plan in plans {

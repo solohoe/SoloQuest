@@ -28,3 +28,5 @@ Project tests cover dependency enforcement, cycle rejection, board movement, bac
 Calendar tests cover local time across daylight saving, project filtering, linked blocks, deadline projection, backup and overlapping work capacity.
 
 Task focus tests cover timer persistence, overlap prevention, pausing across dates, project and task attribution, private Live Activity context, and atomic work completion with duration credit.
+
+Priority and forecast tests cover time and energy ranking, prerequisite handling, missing progress history, corrected amounts, and linked reward reversal.

@@ -101,6 +101,7 @@ struct MorningBriefing: View {
                 }
             }
             Section("Quick actions") {
+                NavigationLink("What to work on") { PrioritiesScreen(model: model) }
                 NavigationLink("Repeat yesterday") { ScheduleCopyScreen(model: model) }
                 NavigationLink("Review unfinished work") { EveningReview(model: model) }
                 NavigationLink("Start focus") { StudyScreen(model: model) }

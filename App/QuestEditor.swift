@@ -47,7 +47,27 @@ struct QuestEditor: View {
                     Picker("Difficulty", selection: $quest.difficulty) {
                         ForEach(QuestDifficulty.allCases) { Text($0.rawValue.capitalized).tag($0) }
                     }
-                    Toggle("High priority", isOn: $quest.priority)
+                    Picker("Priority", selection: Binding(
+                        get: { quest.planningPriority },
+                        set: { level in
+                            quest.priorityLevel = level
+                            quest.priority = level == .high || level == .critical
+                        }
+                    )) {
+                        ForEach(ProjectPriority.allCases) { Text($0.rawValue.capitalized).tag($0) }
+                    }
+                    DisclosureGroup("Planning flags") {
+                        Picker("Urgent", selection: $quest.urgentOverride) {
+                            Text("Automatic").tag(Bool?.none)
+                            Text("Yes").tag(Optional(true))
+                            Text("No").tag(Optional(false))
+                        }
+                        Picker("Important", selection: $quest.importantOverride) {
+                            Text("Automatic").tag(Bool?.none)
+                            Text("Yes").tag(Optional(true))
+                            Text("No").tag(Optional(false))
+                        }
+                    }
                 }
                 Section("Schedule") {
                     DatePicker("Start date", selection: start, displayedComponents: .date)
