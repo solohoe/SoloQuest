@@ -204,6 +204,7 @@ struct QuestBook: Codable, Equatable {
     var workspace: LifeWorkspace?
     var dailyPlans: [DailyPlan]?
     var projects: [TaskProject]?
+    var calendarBlocks: [TimeBlock]?
 
     mutating func save(_ input: Quest, today: QuestDay = QuestDay()) throws {
         var quest = input

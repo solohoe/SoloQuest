@@ -73,6 +73,7 @@ struct RootView: View {
                 NavigationLink("Inbox") { InboxScreen(model: model) }
                 NavigationLink("Morning briefing") { MorningBriefing(model: model) }
                 NavigationLink("Evening review") { EveningReview(model: model) }
+                NavigationLink("Calendar") { CalendarScreen(model: model) }
             }
             TimelineView(.everyMinute) { context in
                 TodayQuestSummary(model: model, now: context.date)

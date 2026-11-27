@@ -153,6 +153,7 @@ struct QuestScreen: View {
             NavigationLink("Routines and templates") { PlanningLibraryScreen(model: model) }
             NavigationLink("Copy a day or week") { ScheduleCopyScreen(model: model) }
             NavigationLink("Unfinished task settings") { UnfinishedTaskSettings(model: model) }
+            NavigationLink("Calendar") { CalendarScreen(model: model) }
             NavigationLink("Upcoming schedule") { UpcomingQuestSchedule(model: model) }
             NavigationLink("Quest history") { QuestHistory(model: model) }
         }

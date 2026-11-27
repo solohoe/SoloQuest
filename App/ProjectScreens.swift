@@ -110,6 +110,7 @@ private struct ProjectDetail: View {
                 if !skills.isEmpty { LabeledContent("Skills", value: skills.map(\.name).joined(separator: ", ")) }
                 if !project.notes.isEmpty { Text(project.notes) }
             }
+            NavigationLink("Project calendar and timeline") { CalendarScreen(model: model, projectID: project.id) }
             Section("Tasks") {
                 if tasks.isEmpty { Text("Add a task here or assign an existing quest to this project.").foregroundStyle(.secondary) }
                 ForEach(tasks) { task in

@@ -66,12 +66,23 @@ struct MorningBriefing: View {
             }
             if !overdue.isEmpty { goalsSection("Overdue", goals: overdue) }
             if !upcoming.isEmpty { goalsSection("Upcoming deadlines", goals: upcoming) }
+            let schedule = book.calendarPlan(on: day)
+            if !schedule.blocks.isEmpty {
+                Section("Time blocks") {
+                    ForEach(schedule.blocks) { block in
+                        if let start = TimeBlock.clock(block.startMinute, on: day) {
+                            LabeledContent(block.title) { Text(start, format: .dateTime.hour().minute()) }
+                        }
+                    }
+                    NavigationLink("Open calendar") { CalendarScreen(model: model) }
+                }
+            }
             Section("Workload") {
                 LabeledContent("Potential quest rewards", value: "\(potential.xp) XP · \(potential.gold) gold")
                 let timed = durationRemaining(for: open, book: book, day: day)
                 if timed > 0 { LabeledContent("Remaining duration targets", value: "\(timed.formatted()) min") }
-                if let remaining = workTime(for: book.activeLifeProfile, now: now) {
-                    LabeledContent("Work window remaining", value: "\(remaining) min")
+                if let remaining = workTime(book: book, now: now) {
+                    LabeledContent("Unblocked work window", value: "\(remaining) min")
                 }
                 let target = profile.study.settings.weeklyMinutes
                 if target > 0 { LabeledContent("Weekly study target", value: "\(target) min") }
@@ -121,12 +132,12 @@ struct MorningBriefing: View {
         }
     }
 
-    private func workTime(for profile: LifeProfile?, now: Date) -> Int? {
-        guard let profile else { return nil }
+    private func workTime(book: QuestBook, now: Date) -> Int? {
+        guard let profile = book.activeLifeProfile else { return nil }
         let calendar = QuestDay.calendar
         guard profile.workdays.contains(calendar.component(.weekday, from: now)) else { return 0 }
         let minute = calendar.component(.hour, from: now) * 60 + calendar.component(.minute, from: now)
-        return max(0, profile.closesAt - max(minute, profile.opensAt))
+        return book.freeWorkMinutes(on: QuestDay(now), profile: profile, after: minute)
     }
 }
 
@@ -243,11 +254,17 @@ struct EveningReview: View {
     private func tomorrowPreview(_ book: QuestBook, day: QuestDay) -> some View {
         let calendar = QuestDay.calendar
         let next = day.date(in: calendar).flatMap { calendar.date(byAdding: .day, value: 1, to: $0) }
+        let blocks = next.map { book.calendarPlan(on: QuestDay($0)).blocks } ?? []
         let tasks = next.map { date in
             book.visible(.daily, today: QuestDay(date)).filter { book.matchesLifeProfile($0.lifeProfileID) }
         } ?? []
         return Section(day == QuestDay() ? "Tomorrow" : "Next day") {
-            if tasks.isEmpty { Text("No tasks scheduled.").foregroundStyle(.secondary) }
+            if tasks.isEmpty && blocks.isEmpty { Text("No tasks or blocks scheduled.").foregroundStyle(.secondary) }
+            ForEach(blocks) { block in
+                if let next, let time = TimeBlock.clock(block.startMinute, on: QuestDay(next)) {
+                    LabeledContent(block.title) { Text(time, format: .dateTime.hour().minute()) }
+                }
+            }
             ForEach(tasks) { Text($0.title) }
         }
     }

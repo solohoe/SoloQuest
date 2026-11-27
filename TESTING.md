@@ -24,3 +24,5 @@ Milestone 4 tests capture parsing and conversion, profile filtering, work hours,
 Milestone 5 tests scoped priorities, reflection persistence, atomic bulk decisions and derived rewards after reversal.
 
 Project tests cover dependency enforcement, cycle rejection, board movement, backup round trips, private widget projection and deduplicated focus totals.
+
+Calendar tests cover local time across daylight saving, project filtering, linked blocks, deadline projection, backup and overlapping work capacity.

@@ -1,5 +1,11 @@
 # Project status
 
+## Advanced productivity, milestone 2
+
+Added Day, Week, Month and Agenda calendar views, local time blocks, repeating blocks, task and project links, profile colors, deadlines, an unscheduled-task list and a project calendar. Drag a task onto a calendar date or use its scheduling button, then confirm the block. Morning Briefing accounts for overlapping blocks in the work window and Evening Review includes tomorrow’s time blocks. Simulator verification is pending.
+
+Time blocks use local clock time and can end at midnight. Recurring edits apply to the series. Calendar import, export and synchronization are tracked in the ecosystem milestone.
+
 ## Advanced productivity, milestone 1
 
 Added Projects with profile assignment, task lists, prerequisites, milestones, custom board columns, pinning, status, priority, planned time and linked focus totals. Drag or use the Move to column menu on cards. Dependencies gate completion across in-app, study and widget entry points, and cycles are rejected. Projects can be created from the Inbox. Private projects hide tasks from widgets and suppress task names in reminders and study Live Activity details. [Simulator run 17](https://github.com/solohoe/SoloQuest/actions/runs/46070048293) built the app and widgets, passed 48 unit and 2 UI tests, and uploaded the simulator artifact.

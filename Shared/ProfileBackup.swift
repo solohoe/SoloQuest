@@ -133,6 +133,13 @@ struct ProfileBackup: Codable {
             catch { throw BackupError.invalidData }
             if let estimate = quest.estimatedMinutes { try check((0...1_000_000).contains(estimate)) }
         }
+        try check(unique(book.timeBlocks.map(\.id)))
+        for block in book.timeBlocks {
+            try check(valid(block.day) && valid(block.ends))
+            do { _ = try book.validatedBlock(block) }
+            catch { throw BackupError.invalidData }
+            if let scope = block.lifeProfileID { try check(profileIDs.contains(scope)) }
+        }
         let plans = book.dailyPlans ?? []
         try check(unique(plans.map { $0.day.widgetKey + "/" + ($0.lifeProfileID?.uuidString ?? "all") }))
         for plan in plans {

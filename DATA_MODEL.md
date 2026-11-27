@@ -23,3 +23,5 @@ Schema 10 adds the optional life workspace, profile and inbox IDs, and profile r
 Schema 11 adds optional daily plans keyed by civil day and active life-profile scope. Plans hold up to three quest IDs and an optional reflection. Review totals derive from active reward grants and recorded study sessions. Bulk decisions commit atomically alongside the existing occurrence transitions.
 
 Schema 12 adds optional project records and task project, board, prerequisite and estimate fields. Dependencies reference stable quest UUIDs in the same project. Weekly or one-time prerequisites use their latest recorded state on days without an occurrence. Existing completions remain recorded when a prerequisite is reopened. Project time totals derive from linked study sessions, each counted once per project.
+
+Schema 13 adds optional local time block definitions with civil dates, start minutes, duration, recurrence, and task, project or profile links. Calendar views resolve blocks on demand and merge rows with task and milestone deadlines.

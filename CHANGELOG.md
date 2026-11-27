@@ -3,6 +3,7 @@
 ## Advanced productivity expansion
 
 - Added projects, custom boards, milestones, private display controls, and task prerequisites.
+- Added calendar views, recurring time blocks, task scheduling and project calendars.
 
 ## Core productivity expansion
 
