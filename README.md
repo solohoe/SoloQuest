@@ -2,7 +2,7 @@
 
 **Level up your real life.**
 
-SoloQuest is a native iPhone project for quests, RPG progression and study. Phase 1 includes a local profile, onboarding, five tabs, a basic 25-minute focus timer and early widget integrations. See PROJECT_STATUS.md for verification and remaining work.
+SoloQuest is a native iPhone project for quests, RPG progression and study. The personal beta source includes quests, character progression, study timers and analytics, an inventory and shop, iPhone widgets, and local backup and restore. See PROJECT_STATUS.md for verification and remaining work.
 
 ## First cloud build
 

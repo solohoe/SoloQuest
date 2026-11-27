@@ -8,7 +8,7 @@ Added a manual GitHub Actions workflow for an App Store-signed archive and optio
 
 ## Verification
 
-Phase 6 passed 24 unit tests and 2 UI tests in [simulator run 8](https://github.com/solohoe/SoloQuest/actions/runs/46059614278). The Phase 7 simulator run is pending. Backup tests cover saved-data round trips, invalid and future backups, legacy data, and deletion. iPhone verification, signing and distribution are still pending.
+Phase 6 passed 24 unit tests and 2 UI tests in [simulator run 8](https://github.com/solohoe/SoloQuest/actions/runs/46059614278). [Phase 7 simulator run 9](https://github.com/solohoe/SoloQuest/actions/runs/46061113863) compiled the app and widget extension, passed 27 unit and 2 UI tests, and uploaded the simulator build. Windows checks also passed for app icon metadata, privacy manifest syntax, and synthetic provisioning profile validation. Backup tests cover saved-data round trips, invalid and future backups, legacy data, and deletion. iPhone verification, signing and distribution are still pending.
 
 ## Scope and deployment
 
