@@ -7,6 +7,7 @@ struct StudyScreen: View {
     @State private var confirmation: StudyConfirmation?
     @State private var activeNotes = ""
     @State private var editingNotes = false
+    @State private var focusedTask: TaskFocusSelection?
 
     private var book: StudyBook { model.profile.study }
 
@@ -14,6 +15,9 @@ struct StudyScreen: View {
         List {
             if let timer = book.active {
                 timerSection(timer)
+                if let task = timer.plan.taskFocus {
+                    Button("Open Focus Mode: " + task.title, systemImage: "timer") { focusedTask = TaskFocusSelection(id: task.taskID) }
+                }
             } else {
                 configuration
             }
@@ -32,6 +36,9 @@ struct StudyScreen: View {
             }
         }
         .navigationTitle("Study")
+        .fullScreenCover(item: $focusedTask) { task in
+            TaskFocusScreen(model: model, taskID: task.id)
+        }
         .confirmationDialog(confirmation?.title ?? "", isPresented: Binding(
             get: { confirmation != nil }, set: { if !$0 { confirmation = nil } }
         ), titleVisibility: .visible, presenting: confirmation) { decision in
@@ -197,3 +204,5 @@ func studyClock(_ seconds: Int) -> String {
     }
     return String(format: "%d:%02d", seconds / 60, seconds % 60)
 }
+
+private struct TaskFocusSelection: Identifiable { let id: UUID }

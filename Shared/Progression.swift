@@ -135,7 +135,7 @@ struct Progression: Codable, Equatable {
         for session in study?.sessions ?? [] {
             let reward = session.reward
             let grant = RewardGrant(id: "study-" + session.id.uuidString,
-                                    title: session.manual ? "Manual study session" : "Focus session",
+                                    title: session.label,
                                     day: session.day, reward: reward,
                                     skillXP: RewardGrant.split(reward.xp, weights: session.weights))
             if let index = indices[grant.id] {

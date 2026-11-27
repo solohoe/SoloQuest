@@ -4,6 +4,7 @@
 
 - Added projects, custom boards, milestones, private display controls, and task prerequisites.
 - Added calendar views, recurring time blocks, task scheduling and project calendars.
+- Added task-linked timers, Focus Mode, and separate study and task-focus views.
 
 ## Core productivity expansion
 

@@ -190,6 +190,7 @@ struct EveningReview: View {
                 }
             }
             Section("Progress across all profiles") {
+                LabeledContent("Total focus time", value: studyClock(totals.focusSeconds))
                 LabeledContent("Study time", value: studyClock(totals.studySeconds))
                 LabeledContent("XP earned", value: totals.xp.formatted())
                 LabeledContent("Gold earned", value: totals.gold.formatted())

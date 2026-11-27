@@ -26,3 +26,5 @@ Milestone 5 tests scoped priorities, reflection persistence, atomic bulk decisio
 Project tests cover dependency enforcement, cycle rejection, board movement, backup round trips, private widget projection and deduplicated focus totals.
 
 Calendar tests cover local time across daylight saving, project filtering, linked blocks, deadline projection, backup and overlapping work capacity.
+
+Task focus tests cover timer persistence, overlap prevention, pausing across dates, project and task attribution, private Live Activity context, and atomic work completion with duration credit.

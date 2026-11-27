@@ -150,7 +150,7 @@ extension QuestBook {
 
 extension StudyBook {
     func trackedSeconds(for taskID: UUID, on day: QuestDay? = nil) -> Int {
-        sessions.filter { $0.quests.contains(taskID) && (day == nil || $0.day == day) }
+        sessions.filter { $0.linksTask(taskID) && (day == nil || $0.day == day) }
             .reduce(0) { $0 + $1.seconds }
     }
 }

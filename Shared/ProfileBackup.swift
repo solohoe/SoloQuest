@@ -212,6 +212,7 @@ struct ProfileBackup: Codable {
             try check(valid(session.day) && (1...1_000_000_000).contains(session.seconds))
             try check((0...100).contains(session.xpPerMinute) && (1...120).contains(session.goldInterval))
             try check(weightsAreValid(session.weights))
+            if let task = session.taskFocus { try check(valid(task.occurrence)) }
         }
     }
 

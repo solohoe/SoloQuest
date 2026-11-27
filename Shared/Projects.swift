@@ -172,7 +172,10 @@ extension Profile {
             done: tasks.filter { questBook.projectTaskComplete($0, on: day) }.count + project.milestones.filter(\.done).count,
             total: tasks.count + project.milestones.count,
             plannedMinutes: project.estimateMinutes > 0 ? project.estimateMinutes : tasks.reduce(0) { $0 + ($1.estimatedMinutes ?? 0) },
-            trackedSeconds: study.sessions.filter { !$0.quests.isDisjoint(with: ids) }.reduce(0) { $0 + $1.seconds }
+            trackedSeconds: study.sessions.filter { session in
+                if let context = session.taskFocus { return context.projectID == project.id }
+                return !session.quests.isDisjoint(with: ids)
+            }.reduce(0) { $0 + $1.seconds }
         )
     }
 }

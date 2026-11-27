@@ -25,3 +25,5 @@ Schema 11 adds optional daily plans keyed by civil day and active life-profile s
 Schema 12 adds optional project records and task project, board, prerequisite and estimate fields. Dependencies reference stable quest UUIDs in the same project. Weekly or one-time prerequisites use their latest recorded state on days without an occurrence. Existing completions remain recorded when a prerequisite is reopened. Project time totals derive from linked study sessions, each counted once per project.
 
 Schema 13 adds optional local time block definitions with civil dates, start minutes, duration, recurrence, and task, project or profile links. Calendar views resolve blocks on demand and merge rows with task and milestone deadlines.
+
+Schema 14 adds optional task-focus context to active timer plans and saved sessions. It captures the task, selected occurrence, project, profile and system-surface privacy at timer start. Session IDs and reward keys are unchanged. Task duration credit follows an occurrence when it is moved. A session keeps its actual elapsed time and completion date.

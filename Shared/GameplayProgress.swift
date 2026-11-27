@@ -36,9 +36,10 @@ extension Profile {
         let activeSkillLevels = progression.skills.filter { !$0.archived }.map {
             LevelCurve.level(for: progression.xp(for: $0.id), scale: progression.settings.curveScale)
         }
+        let studySessions = study.sessions.filter { $0.taskFocus == nil }
         return AchievementStats(completed: completed.count,
-                                minutes: study.sessions.reduce(0) { $0 + $1.seconds } / 60,
-                                sessions: study.sessions.count, streak: progression.bestStreak,
+                                minutes: studySessions.reduce(0) { $0 + $1.seconds } / 60,
+                                sessions: studySessions.count, streak: progression.bestStreak,
                                 highest: activeSkillLevels.max() ?? 0, lowest: activeSkillLevels.min() ?? 0,
                                 victories: game.bosses.filter { game.progress($0, quests: questBook, study: study).won }.count,
                                 yearly: !yearly.isEmpty && yearly.allSatisfy { quest in

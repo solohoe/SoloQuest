@@ -38,6 +38,7 @@ struct StudyPlan: Codable, Equatable {
     var shortBreak = 5
     var longBreak = 15
     var cycle = 4
+    var taskFocus: TaskFocusContext?
     var subjectID: UUID?
     var weights: [UUID: Int] = [:]
     var quests: Set<UUID> = []
@@ -83,6 +84,7 @@ struct StudySession: Codable, Equatable, Identifiable {
     var ended: Date
     var day: QuestDay
     var seconds: Int
+    var taskFocus: TaskFocusContext?
     var subjectID: UUID?
     var weights: [UUID: Int]
     var quests: Set<UUID>
@@ -208,7 +210,7 @@ struct StudyBook: Codable, Equatable {
     private func makeSession(id: UUID, plan: StudyPlan, mode: StudyMode?, seconds: Int,
                              ended: Date, calendar: Calendar) -> StudySession {
         StudySession(id: id, mode: mode, ended: ended, day: QuestDay(ended, calendar: calendar),
-                     seconds: seconds, subjectID: plan.subjectID, weights: plan.weights, quests: plan.quests, bossID: plan.bossID,
+                     seconds: seconds, taskFocus: plan.taskFocus, subjectID: plan.subjectID, weights: plan.weights, quests: plan.quests, bossID: plan.bossID,
                      notes: plan.notes, xpPerMinute: settings.xpPerMinute, goldInterval: settings.goldInterval)
     }
 }

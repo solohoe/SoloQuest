@@ -25,8 +25,24 @@ private struct SkillTime: Identifiable {
     var id: UUID { skill.id }
 }
 
+private enum FocusAnalyticsScope: String, CaseIterable, Identifiable {
+    case study = "Study"
+    case tasks = "Task focus"
+    case all = "All focus"
+    var id: Self { self }
+
+    func includes(_ session: StudySession) -> Bool {
+        switch self {
+        case .study: session.taskFocus == nil
+        case .tasks: session.taskFocus != nil
+        case .all: true
+        }
+    }
+}
+
 struct StudyAnalyticsScreen: View {
     @ObservedObject var model: ProfileModel
+    @State private var focusScope: FocusAnalyticsScope = .study
     @State private var scope: StudyRange = .week
     @State private var reference = Date.now
     @State private var subjectID: UUID?
@@ -35,7 +51,7 @@ struct StudyAnalyticsScreen: View {
 
     var body: some View {
         let book = model.profile.study
-        let sessions = filtered(book.sessions)
+        let sessions = filtered(book.sessions.filter { focusScope.includes($0) })
         let total = sessions.reduce(0) { $0 + $1.seconds }
         let bySkill = model.profile.progression.skills.map { skill in
             SkillTime(skill: skill, seconds: sessions.filter { ($0.weights[skill.id] ?? 0) > 0 }.reduce(0) { $0 + $1.seconds })
@@ -48,9 +64,9 @@ struct StudyAnalyticsScreen: View {
                 LabeledContent("Sessions", value: sessions.count.formatted())
                 LabeledContent("Average", value: studyClock(total / max(1, sessions.count)))
                 LabeledContent("Longest", value: studyClock(sessions.map(\.seconds).max() ?? 0))
-                LabeledContent("Current daily study streak", value: studyStreak(book.sessions).formatted())
-                LabeledContent("Study XP", value: sessions.reduce(0) { $0 + $1.reward.xp }.formatted())
-                LabeledContent("Study gold", value: sessions.reduce(0) { $0 + $1.reward.gold }.formatted())
+                LabeledContent("Current daily study streak", value: studyStreak(book.sessions.filter { $0.taskFocus == nil }).formatted())
+                LabeledContent("Session XP", value: sessions.reduce(0) { $0 + $1.reward.xp }.formatted())
+                LabeledContent("Session gold", value: sessions.reduce(0) { $0 + $1.reward.gold }.formatted())
             }
             Section("Focus by date") {
                 if sessions.isEmpty {
@@ -59,7 +75,7 @@ struct StudyAnalyticsScreen: View {
                     chart(sessions)
                 }
             }
-            if scope == .week || scope == .month {
+            if focusScope == .study && (scope == .week || scope == .month) {
                 Section("Study target") {
                     let target = targetMinutes(book)
                     if target > 0 {
@@ -93,6 +109,9 @@ struct StudyAnalyticsScreen: View {
 
     private func filters(_ book: StudyBook) -> some View {
         Section {
+            Picker("Session type", selection: $focusScope) {
+                ForEach(FocusAnalyticsScope.allCases) { Text($0.rawValue).tag($0) }
+            }
             Picker("Period", selection: $scope) {
                 ForEach(StudyRange.allCases) { Text($0.title).tag($0) }
             }

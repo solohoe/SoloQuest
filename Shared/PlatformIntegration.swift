@@ -26,8 +26,10 @@ struct FocusAttributes: ActivityAttributes {
             heading = timer.plan.mode == .pomodoro ? "Pomodoro · " + timer.phase.title : timer.plan.mode.title
             let subject = profile.study.subjects.first { $0.id == timer.plan.subjectID }?.name
             let skill = profile.progression.skills.first { (timer.plan.weights[$0.id] ?? 0) > 0 }?.name
-            let privateProject = timer.plan.quests.contains { profile.questBook.isPrivate($0) }
-            details = privateProject ? nil : [subject, skill].compactMap { $0 }.joined(separator: " · ")
+            let task = timer.plan.taskFocus
+            let privateProject = timer.plan.quests.contains { profile.questBook.isPrivate($0) } ||
+                task?.privateOnSystemSurfaces == true || task.map { profile.questBook.isPrivate($0.taskID) } == true
+            details = privateProject ? nil : [task?.title ?? subject, skill].compactMap { $0 }.joined(separator: " · ")
             deadline = timer.deadline
             paused = timer.isPaused
             waiting = timer.waiting

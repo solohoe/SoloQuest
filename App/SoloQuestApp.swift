@@ -192,20 +192,43 @@ final class ProfileModel: ObservableObject {
 
     @discardableResult
     func changeStudy(_ change: (inout StudyBook) throws -> Void) -> Bool {
+        updateFocusProfile { profile in
+            try change(&profile.study)
+            profile.focusEnd = nil
+            profile.reconcileGame()
+        }
+    }
+
+    func startTaskFocus(_ id: UUID, mode: StudyMode, minutes: Int, replacing current: UUID? = nil) -> Bool {
+        updateFocusProfile { profile in
+            let now = Date.now
+            let plan = try profile.taskFocusPlan(for: id, mode: mode, minutes: minutes, at: now)
+            if let current {
+                guard profile.study.active?.plan.taskFocus?.taskID == current else { throw StudyError.active }
+                profile.study.act(.stop, at: now)
+            }
+            try profile.study.start(plan, at: now)
+            profile.focusEnd = nil
+            profile.reconcileGame(now: now)
+        }
+    }
+
+    func finishFocusedTask(_ id: UUID, on day: QuestDay) -> Bool {
+        updateFocusProfile { try $0.completeFocusedTask(id, on: day) }
+    }
+
+    private func updateFocusProfile(_ change: (inout Profile) throws -> Void) -> Bool {
         let previous = profile
         do {
-            profile = try store.update { profile in
-                try change(&profile.study)
-                profile.focusEnd = nil
-                profile.reconcileGame()
-            }
+            profile = try store.update(change)
             syncStudyPlatform()
             QuestNotifications.announce(previous: previous, current: profile)
             WidgetRefresh.quests()
             refreshQuestReminders()
             return true
         } catch {
-            problem = (error as? StudyError)?.errorDescription ?? "SoloQuest could not save your study session."
+            let explanation = (error as? LocalizedError)?.errorDescription
+            problem = explanation ?? "SoloQuest could not save your focus session."
             return false
         }
     }

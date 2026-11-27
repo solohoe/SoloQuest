@@ -1,5 +1,11 @@
 # Project status
 
+## Advanced productivity, milestone 3
+
+Added task-linked countdown, stopwatch and Pomodoro timers, plus a dedicated Focus Mode with subtasks, session notes, task switching and continue-later controls. A timer can track any task, and timed tasks receive duration credit for the selected occurrence. Project and profile attribution are saved with sessions, and study analytics separates study from task focus. Focus and study share one active timer and reward ledger. Simulator verification is pending.
+
+Live Activities include task context unless the project is private. Physical Lock Screen and Dynamic Island verification remains pending. Smart prioritization and goal forecasting are subsequent work.
+
 ## Advanced productivity, milestone 2
 
 Added Day, Week, Month and Agenda calendar views, local time blocks, repeating blocks, task and project links, profile colors, deadlines, an unscheduled-task list and a project calendar. Drag a task onto a calendar date or use its scheduling button, then confirm the block. Morning Briefing accounts for overlapping blocks in the work window and Evening Review includes tomorrow’s time blocks. [Simulator run 18](https://github.com/solohoe/SoloQuest/actions/runs/46071138543) compiled the app and widgets, passed 51 unit and 2 UI tests, and uploaded the simulator artifact.

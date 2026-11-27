@@ -6,9 +6,11 @@ extension QuestBook {
         let previous = studyCredits ?? []
         let next = sessions.flatMap { session in
             session.quests.sorted { $0.uuidString < $1.uuidString }.compactMap { id -> StudyQuestCredit? in
+                let selectedDay = session.taskFocus?.taskID == id ? session.taskFocus?.occurrence : nil
+                let source = selectedDay ?? session.day
                 guard let quest = definitions[id], quest.measure == .duration,
-                      quest.start <= session.day || quest.move(on: session.day)?.to == session.day else { return nil }
-                return StudyQuestCredit(questID: id, occurrence: quest.period == .daily ? quest.creditDay(from: session.day) : nil,
+                      quest.start <= source || quest.move(on: source)?.to == source else { return nil }
+                return StudyQuestCredit(questID: id, occurrence: quest.period == .daily ? quest.creditDay(from: source) : nil,
                                         day: session.day, ended: session.ended, seconds: session.seconds)
             }
         }

@@ -121,6 +121,7 @@ struct ReviewTotals: Equatable {
     var gold = 0
     var skillLevels = 0
     var studySeconds = 0
+    var focusSeconds = 0
 }
 
 extension Profile {
@@ -142,7 +143,9 @@ extension Profile {
             let start = before[item.key, default: 0]
             return levels + LevelCurve.level(for: start + item.value, scale: scale) - LevelCurve.level(for: start, scale: scale)
         }
-        totals.studySeconds = study.sessions.filter { $0.day == day }.reduce(0) { $0 + $1.seconds }
+        let sessions = study.sessions.filter { $0.day == day }
+        totals.focusSeconds = sessions.reduce(0) { $0 + $1.seconds }
+        totals.studySeconds = sessions.filter { $0.taskFocus == nil }.reduce(0) { $0 + $1.seconds }
         return totals
     }
 }

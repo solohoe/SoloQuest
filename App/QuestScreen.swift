@@ -229,6 +229,7 @@ struct QuestDetail: View {
     @State private var amount = Decimal.zero
     @State private var showingAmount = false
     @State private var repeating = false
+    @State private var focusing = false
     @State private var moving: QuestMoveDraft?
 
     var body: some View {
@@ -255,6 +256,11 @@ struct QuestDetail: View {
                 if let due = quest.deadline?.date(), quest.period != .daily {
                     LabeledContent("Deadline") { Text(due, format: .dateTime.year().month().day()) }
                 }
+            }
+            Section("Focus") {
+                Button("Focus on task", systemImage: "timer") { focusing = true }
+                let actual = model.profile.study.trackedSeconds(for: quest.id)
+                if actual > 0 { LabeledContent("Tracked time", value: studyClock(actual)) }
             }
             if quest.measure.usesAmount {
                 Section("Progress") {
@@ -357,6 +363,7 @@ struct QuestDetail: View {
         .navigationTitle(quest.title)
         .navigationBarTitleDisplayMode(.inline)
         .toolbar { Button("Edit quest") { draft = quest } }
+        .fullScreenCover(isPresented: $focusing) { TaskFocusScreen(model: model, taskID: id) }
         .sheet(item: $moving) { TaskMoveEditor(model: model, draft: $0) }
         .sheet(isPresented: $repeating) { RepeatQuestEditor(model: model, quest: quest) }
         .sheet(isPresented: $showingAmount) {

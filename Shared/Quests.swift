@@ -345,8 +345,8 @@ struct QuestBook: Codable, Equatable {
     }
 
     mutating func toggle(_ subtaskID: UUID, for id: UUID, at now: Date = .now,
-                         calendar: Calendar = QuestDay.calendar) throws {
-        let day = QuestDay(now, calendar: calendar)
+                         calendar: Calendar = QuestDay.calendar, dayOverride: QuestDay? = nil) throws {
+        let day = dayOverride ?? QuestDay(now, calendar: calendar)
         let quest = try activeQuest(id, day: day, calendar: calendar)
         guard quest.subtasks.contains(where: { $0.id == subtaskID }) else { throw QuestError.missing }
         var item = record(for: quest, on: day) ?? newRecord(quest, day: day, now: now)

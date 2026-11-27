@@ -37,7 +37,7 @@ struct StudyHistoryScreen: View {
                 } label: {
                     VStack(alignment: .leading, spacing: 4) {
                         let subject = model.profile.study.subjects.first { $0.id == session.subjectID }?.name
-                        Text(subject ?? "Study")
+                        Text(session.taskFocus?.title ?? subject ?? "Study")
                         Text("\(session.mode?.title ?? "Manual") · \(studyClock(session.seconds))")
                             .foregroundStyle(.secondary)
                         Text(session.ended, format: .dateTime.month().day().year().hour().minute()).font(.caption)
@@ -79,7 +79,7 @@ private struct StudySessionEditor: View {
                 Button("Delete session", role: .destructive) { confirming = true }
             }
         }
-        .navigationTitle("Study session")
+        .navigationTitle(session.taskFocus == nil ? "Study session" : "Task focus session")
         .toolbar {
             Button("Save") {
                 if model.changeStudy({ try $0.correct(session.id, notes: notes, minutes: session.manual ? minutes : nil) }) {
