@@ -54,6 +54,8 @@ struct Gear: Identifiable {
               description: "A quiet sky for your resting place.", price: nil, unlock: .level(40)),
         .init(id: "camp", name: "Camp at Dawn", slot: .background, rarity: .common, color: "red",
               description: "A warm sunrise behind your camp.", price: 90, unlock: nil),
+        .init(id: "dungeon-charm", name: "Lantern Sigil", slot: .collectible, rarity: .rare, color: "gold",
+              description: "A keepsake from your first daily or weekly dungeon victory.", price: nil, unlock: nil),
         .init(id: "starstone", name: "Starstone", slot: .collectible, rarity: .rare, color: "blue",
               description: "A small keepsake earned with your first focus session.", price: nil, unlock: .achievement("focus")),
         .init(id: "carving", name: "River Carving", slot: .collectible, rarity: .uncommon, color: "brown",
@@ -211,6 +213,8 @@ struct Gameplay: Codable, Equatable {
     var unlocked: [String: AchievementUnlock] = [:]
     var recoveries = 0
     var lastHealth: Int?
+    var dungeonRuns: [DungeonRun]?
+    var dungeonSettings: DungeonSettings?
 
     var spent: Int { purchases.reduce(0) { $0 + $1.price } }
     var achievements: [AchievementRule] { AchievementRule.builtIn + customAchievements }

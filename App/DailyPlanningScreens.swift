@@ -107,6 +107,7 @@ struct MorningBriefing: View {
                 NavigationLink("Start focus") { StudyScreen(model: model) }
             }
             ProgressionSummary(model: model)
+            ActiveDungeonSummary(model: model)
             ActiveBossSummary(profile: profile)
         }
     }
@@ -200,6 +201,7 @@ struct EveningReview: View {
                     LabeledContent("Current character health", value: "\(profile.progression.health) / 100")
                 }
             }
+            ActiveDungeonSummary(model: model)
             ActiveBossSummary(profile: profile)
             tomorrowPreview(book, day: day)
             Section("Reflection") {

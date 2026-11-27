@@ -33,3 +33,5 @@ Schema 15 adds optional task priority and classification flags, recommendation p
 Schema 16 adds optional named search filters. Periodic reviews derive metrics from existing schedule revisions, records, study sessions, and the active reward ledger. Scoped reward totals include identifiable quest and session grants. All-profiles totals include shared bonuses.
 
 Schema 17 adds optional learning milestones to skills. Prerequisites reference milestone IDs in the same skill and form an acyclic graph. Confirmed milestones may activate a stable learning grant containing character XP, matching skill XP, and gold.
+
+Schema 18 adds optional dungeon settings and run snapshots keyed by cadence and civil period. Damage derives from unique scheduled task slots and recorded timer sessions. The run key is also the victory grant key.

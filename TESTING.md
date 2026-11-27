@@ -34,3 +34,5 @@ Priority and forecast tests cover time and energy ranking, prerequisite handling
 Review and search tests cover equal elapsed comparisons, excused days, linked focus attribution, CSV text safety, accent-insensitive queries, and backup of saved filters.
 
 Roadmap tests cover cycles, prerequisites, explicit confirmation, reward reversal and backup.
+
+Dungeon tests check locked rosters, reversible rewards, time caps, manual-log exclusion and backups.

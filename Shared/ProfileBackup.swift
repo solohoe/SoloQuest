@@ -236,6 +236,17 @@ struct ProfileBackup: Codable {
     }
 
     private static func validateGame(_ game: Gameplay, questIDs: Set<UUID>) throws {
+        let dungeons = game.dungeonRuns ?? []
+        try check(unique(dungeons.map(\.id)))
+        if let settings = game.dungeonSettings { try check(valid(settings)) }
+        for run in dungeons {
+            try check(run.id.hasPrefix("dungeon-") && valid(run.enteredOn) && valid(run.end) && run.end >= run.enteredOn)
+            let expected = run.cadence == .daily ? 3 : 5
+            try check(run.floorHealth.count == expected && run.floorHealth.allSatisfy { (10...100_000_000).contains($0) })
+            try check(valid(run.rules) && valid(run.reward))
+            try check(run.slots.allSatisfy { questIDs.contains($0.taskID) && valid($0.day) &&
+                $0.day >= run.enteredOn && $0.day <= run.end })
+        }
         try check(unique(game.purchases.map(\.id)))
         try check(unique(game.bosses.map(\.id)))
         try check(unique(game.achievements.map(\.id)))
@@ -261,6 +272,11 @@ struct ProfileBackup: Codable {
         guard let options else { return true }
         return valid(options.end) && options.excluded.allSatisfy { valid($0) } &&
             (1...7).contains(options.monthWeekday) && options.alternateWeekdays.allSatisfy { (1...7).contains($0) }
+    }
+
+    private static func valid(_ settings: DungeonSettings) -> Bool {
+        (0...500).contains(settings.questDamage) && (0...500).contains(settings.perfectDayDamage) &&
+            (0...20).contains(settings.focusDamagePerMinute) && (0...120).contains(settings.dailyFocusCap)
     }
 
     private static func valid(_ reward: Reward) -> Bool {

@@ -73,6 +73,7 @@ struct CharacterScreen: View {
                 NavigationLink("Inventory") { GearCollectionScreen(model: model, shopping: false) }
                 NavigationLink("Shop") { GearCollectionScreen(model: model, shopping: true) }
                 NavigationLink("Achievements") { AchievementScreen(model: model) }
+                NavigationLink("Dungeons") { DungeonScreen(model: model) }
                 NavigationLink("Boss battles") { BossScreen(model: model) }
                 NavigationLink("Backup and restore") { BackupScreen(model: model) }
                 NavigationLink("Notifications") { NotificationSettingsScreen(model: model) }

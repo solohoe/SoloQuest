@@ -3,6 +3,7 @@
 ## RPG engagement expansion
 
 - Added skill trees, learning resources, linked work and explicit milestone confirmation.
+- Added optional daily and weekly dungeons that progress through completed tasks and timed focus.
 
 ## Advanced productivity expansion
 

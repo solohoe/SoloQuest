@@ -55,6 +55,7 @@ extension Profile {
         }
         progression.reconcile(questBook, study: study, now: now)
         progression.reconcileLearningRewards()
+        reconcileDungeonRewards()
         for boss in game.bosses where game.progress(boss, quests: questBook, study: study).won {
             progression.putGameGrant(id: "boss-" + boss.id.uuidString, title: boss.name,
                                      reward: boss.prize, day: QuestDay(now))
