@@ -14,7 +14,7 @@ Phase 1 established the native iOS shell, offline persistence, basic platform in
 
 ## Build and tests
 
-Phase 1 passed the GitHub Actions simulator workflow. Phases 2 and 3 were pushed with tests. Their simulator results have not been verified here. Phase 4 adds tests for persisted countdown recovery, duplicate prevention, stopwatch pauses, Pomodoro breaks, chained duration progress and manual correction. Phase 4 simulator results are pending.
+Phase 1 passed the GitHub Actions simulator workflow. Runs 2 through 4 failed to compile because of malformed source in quest reordering. The repair, commit 2858229, compiled the combined Phases 1–4 code and passed all 16 unit tests and 2 UI tests in [simulator run 5](https://github.com/solohoe/SoloQuest/actions/runs/46053889006). The run packaged the simulator app and uploaded the build artifact.
 
 ## Storage and deployment
 
