@@ -2,7 +2,7 @@
 
 ## RPG engagement, milestone 1
 
-Added per-skill learning roadmaps with specializations, milestones, certifications, practical exercises, prerequisite relationships, related tasks and projects, web resources, and optional XP and gold. Confirmation is explicit. Linked task completion does not validate a real-world credential. Milestone grants are source-keyed and reversible, and prerequisite loops are rejected. Simulator verification is pending.
+Added per-skill learning roadmaps with specializations, milestones, certifications, practical exercises, prerequisite relationships, related tasks and projects, web resources, and optional XP and gold. Confirmation is explicit. Linked task completion does not validate a real-world credential. Milestone grants are source-keyed and reversible, and prerequisite loops are rejected. [Simulator run 23](https://github.com/solohoe/SoloQuest/actions/runs/46082340322) compiled the app and widgets, passed 62 unit and 2 UI tests, and uploaded the simulator artifact.
 
 Next up: daily and weekly dungeons driven by recorded work.
 
