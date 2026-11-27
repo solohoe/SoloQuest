@@ -80,10 +80,8 @@ final class ProfileModel: ObservableObject {
             refreshQuestReminders(requestPermission: requestReminderPermission)
             return true
         } catch {
-            problem = (error as? QuestError)?.errorDescription ?? (error as? PlanningError)?.errorDescription ??
-                (error as? LifePlanningError)?.errorDescription ??
-                (error as? DailyPlanningError)?.errorDescription ??
-                "SoloQuest could not save your quests."
+            let explanation = (error as? LocalizedError)?.errorDescription
+            problem = explanation ?? "SoloQuest could not save your quests."
             return false
         }
     }
