@@ -37,9 +37,9 @@ enum GearSets {
         ], pieces: [
             Piece(id: "sword", name: "Sword", slot: .weapon, style: "sword", price: 40),
             Piece(id: "helm", name: "Full Helm", slot: .helmet, style: "fullHelm", price: 35),
-            Piece(id: "platebody", name: "Platebody", slot: .chest, style: "platebody", price: 80),
-            Piece(id: "platelegs", name: "Platelegs", slot: .legs, style: "platelegs", price: 60),
-            Piece(id: "kiteshield", name: "Kiteshield", slot: .shield, style: "kiteShield", price: 50)
+            Piece(id: "platebody", name: "Breastplate", slot: .chest, style: "platebody", price: 80),
+            Piece(id: "platelegs", name: "Greaves", slot: .legs, style: "platelegs", price: 60),
+            Piece(id: "kiteshield", name: "Kite Shield", slot: .shield, style: "kiteShield", price: 50)
         ]),
         Line(family: "Ranged", tiers: [
             Tier(id: "leather", name: "Leather", color: "leather", level: 1, rarity: .common, priceScale: 1),
