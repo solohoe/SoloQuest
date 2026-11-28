@@ -138,6 +138,9 @@ extension Profile {
         case .some(.skill): return "Reach level 99 in a skill"
         case nil:
             if item.id == "dungeon-charm" { return "Win a dungeon" }
+            if let season = Season.owning(item.id) {
+                return season.title + (season.keepsake == item.id ? " challenge" : " catalog")
+            }
             if let rank = PrestigeRules.cosmetics.first(where: { $0.value == item.id })?.key {
                 return "Reach prestige rank \(PrestigeRules.name(rank))"
             }

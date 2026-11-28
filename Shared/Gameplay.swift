@@ -81,6 +81,38 @@ struct Gear: Identifiable {
               description: "A fourth prestige, rare among adventurers.", price: nil, unlock: nil),
         .init(id: "starlit-mantle", name: "Starlit Mantle", slot: .cape, rarity: .mythic, color: "night",
               description: "A mantle of night sky for a fifth prestige.", price: nil, unlock: nil),
+        .init(id: "blossom-crown", name: "Blossom Crown", slot: .helmet, rarity: .uncommon, color: "red",
+              description: "A ring of spring blossoms.", price: nil, unlock: nil),
+        .init(id: "petal-cape", name: "Petal Cape", slot: .cape, rarity: .rare, color: "purple",
+              description: "A light cape scattered with petals.", price: nil, unlock: nil),
+        .init(id: "spring-meadow", name: "Spring Meadow", slot: .background, rarity: .epic, color: "green",
+              description: "Fresh green hills after spring rain.", price: nil, unlock: nil),
+        .init(id: "seedling-charm", name: "Seedling Charm", slot: .collectible, rarity: .rare, color: "green",
+              description: "Earned by finishing a spring challenge.", price: nil, unlock: nil),
+        .init(id: "sun-hat", name: "Sun Hat", slot: .helmet, rarity: .uncommon, color: "gold",
+              description: "A wide hat for bright summer days.", price: nil, unlock: nil),
+        .init(id: "tide-cape", name: "Tide Cape", slot: .cape, rarity: .rare, color: "blue",
+              description: "A cape the color of summer tides.", price: nil, unlock: nil),
+        .init(id: "summer-shore", name: "Summer Shore", slot: .background, rarity: .epic, color: "gold",
+              description: "Warm sand under a long summer evening.", price: nil, unlock: nil),
+        .init(id: "sea-glass", name: "Sea Glass", slot: .collectible, rarity: .rare, color: "blue",
+              description: "Earned by finishing a summer challenge.", price: nil, unlock: nil),
+        .init(id: "harvest-crown", name: "Harvest Crown", slot: .helmet, rarity: .uncommon, color: "brown",
+              description: "Woven wheat from the autumn harvest.", price: nil, unlock: nil),
+        .init(id: "maple-cape", name: "Maple Cape", slot: .cape, rarity: .rare, color: "red",
+              description: "Deep red like autumn maples.", price: nil, unlock: nil),
+        .init(id: "autumn-grove", name: "Autumn Grove", slot: .background, rarity: .epic, color: "honey",
+              description: "Golden trees in the autumn light.", price: nil, unlock: nil),
+        .init(id: "golden-leaf", name: "Golden Leaf", slot: .collectible, rarity: .rare, color: "gold",
+              description: "Earned by finishing an autumn challenge.", price: nil, unlock: nil),
+        .init(id: "frost-hood", name: "Frost Hood", slot: .helmet, rarity: .uncommon, color: "paper",
+              description: "A soft hood for winter mornings.", price: nil, unlock: nil),
+        .init(id: "aurora-cape", name: "Aurora Cape", slot: .cape, rarity: .rare, color: "purple",
+              description: "Shimmers like a winter aurora.", price: nil, unlock: nil),
+        .init(id: "winter-night", name: "Winter Night", slot: .background, rarity: .epic, color: "night",
+              description: "A clear sky on the longest night.", price: nil, unlock: nil),
+        .init(id: "snow-globe", name: "Snow Globe", slot: .collectible, rarity: .rare, color: "paper",
+              description: "Earned by finishing a winter challenge.", price: nil, unlock: nil),
         .init(id: "starstone", name: "Starstone", slot: .collectible, rarity: .rare, color: "blue",
               description: "A small keepsake earned with your first focus session.", price: nil, unlock: .achievement("focus")),
         .init(id: "carving", name: "River Carving", slot: .collectible, rarity: .uncommon, color: "brown",
@@ -260,6 +292,7 @@ struct Gameplay: Codable, Equatable {
     var home: HomeState?
     var collectionLog: [String: Date]?
     var prestige: [PrestigeEntry]?
+    var seasonSettings: SeasonSettings?
 
     var spent: Int { purchases.reduce(0) { $0 + $1.price } + (realRewards?.spent ?? 0) }
     var achievements: [AchievementRule] { AchievementRule.builtIn + customAchievements }

@@ -50,3 +50,5 @@ Housing tests cover idempotent receipts, spent gold, placement bounds and overla
 Collection log tests cover best-known dates from regions, achievements and receipts, permanence after reversal, excluded pets and consumables, unique entry IDs, single-payment completion milestones, ignored retired keys and backups.
 
 Prestige tests cover the level requirement, idempotent prestige, cycle and lifetime levels, unchanged ledger XP, rank cosmetics, rank names, same-day undo, cycle-scaled dungeons, backups and rejection of decreasing prestige history.
+
+Seasonal catalog tests cover northern and southern windows across the year boundary, idempotent and in-season purchases, owned and disabled states, challenge completion dates, manual-log exclusion, grant reversal with retained keepsakes and backups.

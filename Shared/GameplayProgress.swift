@@ -72,6 +72,7 @@ extension Profile {
         reconcileDungeonRewards()
         reconcileWorldRewards()
         reconcilePetRewards(now: now)
+        reconcileSeasonalRewards()
         for boss in game.bosses where game.progress(boss, quests: questBook, study: study).won {
             progression.putGameGrant(id: "boss-" + boss.id.uuidString, title: boss.name,
                                      reward: boss.prize, day: QuestDay(now))

@@ -1,5 +1,11 @@
 # Project status
 
+## Long-term progression, milestone 4
+
+Added an optional seasonal catalog. Seasons follow the device date, with spring from March to May, summer from June to August, autumn from September to November and winter from December to February, shifted six months for the Southern Hemisphere setting. Each season sells three cosmetics for gold while it is active and offers a challenge of 40 completed tasks and 300 timed focus minutes within the season, which awards a keepsake, 400 XP and 150 gold. Challenge grants derive from history and are keyed by hemisphere, season and starting year, so reopening work deactivates them. Items return every year and stay owned. Turning the catalog off hides the Seasons screen and the Home banner without removing anything earned. Seasons are under Character. Schema 26 adds only the season settings. Simulator verification is pending.
+
+This completes the long-term progression phase. Ecosystem and release is next in ROADMAP.md.
+
 ## Long-term progression, milestone 3
 
 Added optional prestige. At character level 30 in the current cycle, you can begin a new cycle at level 1 and gain a permanent rank: Bronze, Silver, Gold, Platinum, then Starlit. The first five ranks award a laurel or the Starlit Mantle. Character level is now split. The cycle level comes from lifetime XP minus the XP banked at the latest prestige, and drives the displayed level, XP bar, rank title, widgets and dungeon scaling. The lifetime level comes from all XP and keeps gating gear, decorations, home tiers, character classes and real-life rewards, so prestige never removes access. Prestige appends a history entry and never changes the reward ledger, gold, items, skills, achievements, records or the collection log. Today's latest prestige can be undone. Fresh Start and the hidden Starlit achievement track rank. Prestige is under Character. Schema 25 adds only the prestige history. [Simulator run 31](https://github.com/solohoe/SoloQuest/actions/runs/46093168650) compiled the app and widgets, passed 83 unit and 2 UI tests, and uploaded the simulator artifact.

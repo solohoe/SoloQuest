@@ -83,6 +83,7 @@ struct CharacterScreen: View {
                 NavigationLink("Companions") { CompanionScreen(model: model) }
                 NavigationLink("Your home") { HomeScreen(model: model) }
                 NavigationLink("Prestige") { PrestigeScreen(model: model) }
+                NavigationLink("Seasons") { SeasonalScreen(model: model) }
                 NavigationLink("Adventure world") { AdventureWorldScreen(model: model) }
                 NavigationLink("Dungeons") { DungeonScreen(model: model) }
                 NavigationLink("Boss battles") { BossScreen(model: model) }

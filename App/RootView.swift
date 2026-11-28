@@ -87,6 +87,7 @@ struct RootView: View {
             NewRecordSummary(model: model)
             WorldSummary(model: model)
             CompanionSummary(model: model)
+            SeasonSummary(model: model)
             Section("Small wins") {
                 LabeledContent("Recorded", value: model.profile.smallWins.formatted())
                 Button("Record a small win", systemImage: "plus.circle") { model.recordWin() }

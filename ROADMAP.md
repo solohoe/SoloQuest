@@ -40,6 +40,14 @@ The existing app already supplies daily recurrence, monthly and yearly goals, sk
 - [x] Housing (milestone 1)
 - [x] Collection log (milestone 2)
 - [x] Prestige (milestone 3)
-- [ ] Optional seasonal catalog (milestone 4)
+- [x] Optional seasonal catalog (milestone 4)
+
+## Ecosystem and release progress
+
+- [ ] Calendar and Reminders with explicit sync ownership (milestone 1)
+- [ ] Shortcuts and App Intents expansion (milestone 2)
+- [ ] Optional HealthKit (milestone 3)
+- [ ] Accessibility and performance pass (milestone 4)
+- [ ] Privacy review and approved physical-device testing (milestone 5, needs user approval)
 
 Calendar recurrence and long-term quest categories are independent. Existing monthly and yearly quests remain deadline goals. Schedule-driven tasks use the occurrence-based Daily area even if they recur monthly or yearly.

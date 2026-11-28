@@ -14,6 +14,7 @@
 - Added a decoratable home with four upgrade tiers, earned and purchasable decorations and a comfort score.
 - Added a permanent collection log with first-found dates, category progress and completion rewards.
 - Added optional prestige cycles with permanent ranks and cosmetics, keeping lifetime unlocks and history.
+- Added an optional seasonal catalog with yearly cosmetics, season challenges and Southern Hemisphere support.
 
 ## Advanced productivity expansion
 
