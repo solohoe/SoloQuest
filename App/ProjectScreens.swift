@@ -112,7 +112,7 @@ struct ProjectDetail: View {
             }
             NavigationLink("Project calendar and timeline") { CalendarScreen(model: model, projectID: project.id) }
             Section("Tasks") {
-                if tasks.isEmpty { Text("Add a task here or assign an existing quest to this project.").foregroundStyle(.secondary) }
+                if tasks.isEmpty { Text("Add a task here or assign an existing task to this project.").foregroundStyle(.secondary) }
                 ForEach(tasks) { task in
                     NavigationLink {
                         QuestDetail(model: model, id: task.id)

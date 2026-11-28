@@ -47,7 +47,7 @@ enum QuestWidgetVariant {
         switch self {
         case .character: "SoloQuest Character"
         case .progress: "SoloQuest Daily Progress"
-        case .next: "SoloQuest Next Quest"
+        case .next: "SoloQuest Next Task"
         case .checklist: "SoloQuest Checklist"
         }
     }
@@ -55,9 +55,9 @@ enum QuestWidgetVariant {
     var description: String {
         switch self {
         case .character: "See your character, level, health and daily progress."
-        case .progress: "See how many of today’s quests you’ve completed."
-        case .next: "See the next daily quest and complete it when ready."
-        case .checklist: "Check off today’s quests from your Home Screen."
+        case .progress: "See how many of today’s tasks you’ve completed."
+        case .next: "See the next daily task and complete it when ready."
+        case .checklist: "Check off today’s tasks from your Home Screen."
         }
     }
 
@@ -87,7 +87,7 @@ struct DailyQuestWidget<Definition: QuestWidgetDefinition>: Widget {
         StaticConfiguration(kind: variant.kind, provider: QuestProvider()) { entry in
             DailyQuestWidgetView(entry: entry, variant: variant)
                 .containerBackground(.fill.tertiary, for: .widget)
-                .widgetURL(URL(string: variant == .character ? "soloquest://character" : "soloquest://quests"))
+                .widgetURL(URL(string: variant == .character ? "soloquest://character" : "soloquest://tasks"))
         }
         .configurationDisplayName(variant.title)
         .description(variant.description)
@@ -122,7 +122,7 @@ private struct DailyQuestWidgetView: View {
                 Text(data.name).font(.caption.weight(.semibold)).lineLimit(1).privacySensitive()
                 Text("Level \(data.level)").font(.caption2)
                 if let health = data.health { Text("\(health) HP").font(.caption2) }
-                Text("\(data.completed)/\(data.quests.count) quests").font(.caption2)
+                Text("\(data.completed)/\(data.quests.count) tasks").font(.caption2)
             }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
@@ -134,7 +134,7 @@ private struct DailyQuestWidgetView: View {
         let fraction = total > 0 ? Double(data.completed) / Double(total) : 0
         if family == .accessoryCircular {
             Gauge(value: fraction, in: 0...1) {
-                Text("Quests")
+                Text("Tasks")
             } currentValueLabel: {
                 Text(total == 0 ? "–" : "\(Int(fraction * 100))").font(.caption2)
             }
@@ -142,7 +142,7 @@ private struct DailyQuestWidgetView: View {
             .accessibilityValue("\(data.completed) of \(total) complete")
         } else {
             VStack(alignment: .leading, spacing: 3) {
-                Text("Daily quests").font(.caption.weight(.semibold))
+                Text("Daily tasks").font(.caption.weight(.semibold))
                 Text("\(data.completed) of \(total) complete").font(.caption2)
                 if total > 0 {
                     ProgressView(value: fraction)
@@ -169,7 +169,7 @@ private struct DailyQuestWidgetView: View {
                 if quest.actionable { completion(quest, day: data.day) }
             }
         } else {
-            Label(data.quests.isEmpty ? "No quests today" : "All quests complete", systemImage: "checkmark.circle")
+            Label(data.quests.isEmpty ? "No tasks today" : "All tasks complete", systemImage: "checkmark.circle")
                 .font(.caption)
         }
     }
@@ -177,8 +177,8 @@ private struct DailyQuestWidgetView: View {
     private func checklist(_ data: WidgetQuestData) -> some View {
         let limit = family == .systemLarge ? 8 : 3
         return VStack(alignment: .leading, spacing: 5) {
-            Text("Daily quests · \(data.completed)/\(data.quests.count)").font(.caption.weight(.semibold))
-            if data.quests.isEmpty { Text("No quests today").font(.caption2) }
+            Text("Daily tasks · \(data.completed)/\(data.quests.count)").font(.caption.weight(.semibold))
+            if data.quests.isEmpty { Text("No tasks today").font(.caption2) }
             ForEach(data.quests.prefix(limit)) { quest in
                 HStack {
                     Text(quest.title).font(.caption).lineLimit(1).privacySensitive()

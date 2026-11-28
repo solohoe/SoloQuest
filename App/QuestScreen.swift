@@ -3,68 +3,105 @@ import SwiftUI
 struct QuestScreen: View {
     @ObservedObject var model: ProfileModel
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+    @AppStorage("tasks.completed") private var showCompleted = false
     @State private var period: QuestPeriod = .daily
     @State private var showAll = false
-    @State private var repeatQuest: Quest?
     @State private var capturing = false
     @State private var moving: QuestMoveDraft?
     @State private var draft: Quest?
+    @State private var quickTitle = ""
+    @State private var editMode: EditMode = .inactive
+    @FocusState private var adding: Bool
 
     var body: some View {
         TimelineView(.everyMinute) { context in
             list(now: context.date)
         }
-        .navigationTitle("Quests")
+        .navigationTitle("Tasks")
+        .environment(\.editMode, $editMode)
         .toolbar {
-            ToolbarItem(placement: .topBarLeading) { EditButton() }
-            ToolbarItem(placement: .topBarTrailing) {
-                Button("New quest", systemImage: "plus") {
-                    var quest = Quest()
-                    quest.period = period
-                    if let profile = model.profile.questBook.activeLifeProfile {
-                        quest.lifeProfileID = profile.id
-                        quest.recurrence = profile.defaultRecurrence
-                        quest.weekdays = profile.workdays
-                    }
-                    if period != .daily {
-                        let component: Calendar.Component = period == .monthly ? .month : .year
-                        if let end = QuestDay.calendar.dateInterval(of: component, for: .now)?.end,
-                           let last = QuestDay.calendar.date(byAdding: .day, value: -1, to: end) {
-                            quest.deadline = QuestDay(last)
-                        }
-                    }
-                    draft = quest
+            ToolbarItem(placement: .topBarLeading) { LifeProfileMenu(model: model).labelStyle(.iconOnly) }
+            ToolbarItemGroup(placement: .topBarTrailing) {
+                if editMode.isEditing {
+                    Button("Done") { editMode = .inactive }
+                } else {
+                    moreMenu
                 }
+                Button("New task", systemImage: "plus") { draft = newTask() }
             }
         }
         .sheet(isPresented: $capturing) { CaptureScreen(model: model) }
-        .sheet(item: $draft) { quest in
-            QuestEditor(model: model, quest: quest)
-        }
-        .sheet(item: $repeatQuest) { RepeatQuestEditor(model: model, quest: $0) }
+        .sheet(item: $draft) { QuestEditor(model: model, quest: $0) }
         .sheet(item: $moving) { TaskMoveEditor(model: model, draft: $0) }
     }
 
-    private func continueTomorrow(_ quest: Quest, now: Date) {
-        guard let tomorrow = QuestDay.calendar.date(byAdding: .day, value: 1, to: now) else { return }
-        _ = model.changeQuests {
-            try $0.moveTask(quest.id, from: QuestDay(now), to: QuestDay(tomorrow), reason: .continueWork)
+    private var moreMenu: some View {
+        Menu("More", systemImage: "ellipsis.circle") {
+            Section {
+                Button("Quick capture", systemImage: "tray.and.arrow.down") { capturing = true }
+                Button("Reorder tasks", systemImage: "arrow.up.arrow.down") { editMode = .active }
+                if period == .daily {
+                    Toggle("Show paused and unscheduled", systemImage: "eye", isOn: $showAll)
+                }
+            }
+            Section("Plan") {
+                NavigationLink { PrioritiesScreen(model: model) } label: { Label("What to work on", systemImage: "scope") }
+                NavigationLink { MorningBriefing(model: model) } label: { Label("Morning briefing", systemImage: "sunrise") }
+                NavigationLink { EveningReview(model: model) } label: { Label("Evening review", systemImage: "moon") }
+                NavigationLink { ScheduleCopyScreen(model: model) } label: { Label("Copy a day or week", systemImage: "doc.on.doc") }
+                NavigationLink { UpcomingQuestSchedule(model: model) } label: { Label("Upcoming schedule", systemImage: "calendar.day.timeline.left") }
+            }
+            Section("Organize") {
+                NavigationLink { WorkspaceSearchScreen(model: model) } label: { Label("Search", systemImage: "magnifyingglass") }
+                NavigationLink { LifeProfileScreen(model: model) } label: { Label("Life profiles", systemImage: "person.2") }
+                NavigationLink { PeriodicReviewScreen(model: model) } label: { Label("Period review", systemImage: "chart.bar") }
+                NavigationLink { QuestHistory(model: model) } label: { Label("Task history", systemImage: "clock.arrow.circlepath") }
+            }
         }
     }
 
-    private func repeatTomorrow(_ quest: Quest, now: Date) {
-        guard let tomorrow = QuestDay.calendar.date(byAdding: .day, value: 1, to: now) else { return }
-        _ = model.changeQuests { _ = try $0.repeatTask(quest.id, on: QuestDay(tomorrow), today: QuestDay(now)) }
-    }
-
-    private func canMove(_ quest: Quest, book: QuestBook, on day: QuestDay) -> Bool {
-        quest.period == .daily && quest.isScheduled(on: day) &&
-            (book.record(for: quest, on: day)?.status ?? .open) == .open
+    private func newTask() -> Quest {
+        var quest = Quest()
+        quest.period = period
+        quest.recurrence = period == .daily ? .once : quest.recurrence
+        if let profile = model.profile.questBook.activeLifeProfile {
+            quest.lifeProfileID = profile.id
+            if period == .daily {
+                quest.recurrence = profile.defaultRecurrence
+                quest.weekdays = profile.workdays
+            }
+        }
+        if period != .daily {
+            let component: Calendar.Component = period == .monthly ? .month : .year
+            if let end = QuestDay.calendar.dateInterval(of: component, for: .now)?.end,
+               let last = QuestDay.calendar.date(byAdding: .day, value: -1, to: end) {
+                quest.deadline = QuestDay(last)
+            }
+        }
+        return quest
     }
 
     private var periodPicker: some View {
-        Picker("Quest period", selection: $period) {
+        Picker("Task period", selection: $period) {
             ForEach(QuestPeriod.allCases) { Text($0.title).tag($0) }
+        }
+    }
+
+    private var shortcuts: some View {
+        let inbox = model.profile.questBook.lifeWorkspace.captures.filter {
+            !$0.note && model.profile.questBook.matchesLifeProfile($0.lifeProfileID)
+        }.count
+        return ScrollView(.horizontal, showsIndicators: false) {
+            HStack(spacing: 8) {
+                NavigationLink { InboxScreen(model: model) } label: {
+                    Label(inbox > 0 ? "Inbox \(inbox)" : "Inbox", systemImage: "tray")
+                }
+                NavigationLink { CalendarScreen(model: model) } label: { Label("Calendar", systemImage: "calendar") }
+                NavigationLink { ProjectScreen(model: model) } label: { Label("Projects", systemImage: "folder") }
+                NavigationLink { PlanningLibraryScreen(model: model) } label: { Label("Routines", systemImage: "repeat") }
+            }
+            .buttonStyle(.bordered)
+            .font(.subheadline)
         }
     }
 
@@ -73,91 +110,78 @@ struct QuestScreen: View {
         let book = model.profile.questBook
         let source = showAll ? book.quests.filter { $0.period == period } : book.visible(period, today: day)
         let quests = book.agenda(source, at: now, showHidden: showAll)
+        let isOpen: (Quest) -> Bool = { (book.record(for: $0, on: day)?.status ?? .open) == .open }
+        let open = quests.filter(isOpen)
+        let finished = quests.filter { !isOpen($0) }
         return List {
             Section {
-                LifeProfileMenu(model: model)
                 if dynamicTypeSize.isAccessibilitySize {
                     periodPicker.pickerStyle(.menu)
                 } else {
                     periodPicker.pickerStyle(.segmented)
                 }
-                if period == .daily {
-                    Toggle("Show paused and unscheduled quests", isOn: $showAll)
-                }
+                shortcuts
             }
             Section {
-                if quests.isEmpty {
-                    Text(period == .daily && !showAll ? "No quests scheduled today." : "No quests yet.")
-                        .foregroundStyle(.secondary)
-                }
-                ForEach(quests) { quest in
-                    NavigationLink {
-                        QuestDetail(model: model, id: quest.id)
-                    } label: {
-                        QuestRow(quest: quest, book: book, day: day)
-                    }
-                    .contextMenu {
-                        if canMove(quest, book: book, on: day) {
-                            Button("Continue tomorrow", systemImage: "arrow.forward") { continueTomorrow(quest, now: now) }
-                            Button("Continue on another date") {
-                                moving = QuestMoveDraft(quest: quest, source: day, reason: .continueWork)
-                            }
-                            Button("Reschedule", systemImage: "calendar") {
-                                moving = QuestMoveDraft(quest: quest, source: day, reason: .reschedule)
-                            }
-                        }
-                        if quest.period == .daily {
-                            Button("Repeat tomorrow", systemImage: "repeat") { repeatTomorrow(quest, now: now) }
-                            Button("Repeat on another date", systemImage: "calendar") { repeatQuest = quest }
-                            Button("Save as template", systemImage: "bookmark") {
-                                _ = model.changeQuests { _ = try $0.saveTemplate(for: quest.id) }
-                            }
-                        }
-                    }
-                    .swipeActions(edge: .trailing, allowsFullSwipe: false) {
-                        if canMove(quest, book: book, on: day) {
-                            Button("Continue", systemImage: "arrow.forward") { continueTomorrow(quest, now: now) }
-                                .tint(.indigo)
-                        }
-                        if quest.period == .daily {
-                            Button("Repeat tomorrow", systemImage: "repeat") { repeatTomorrow(quest, now: now) }
-                                .tint(.blue)
-                        }
-                    }
-                    .swipeActions(edge: .leading) {
-                        if quest.isScheduled(on: day) {
-                            let status = book.record(for: quest, on: day)?.status ?? .open
-                            if status != .open || book.ready(quest, on: day) {
-                                Button(status == .open ? "Complete" : "Reopen") {
-                                    _ = model.changeQuests {
-                                        try $0.setStatus(status == .open ? .complete : .open, for: quest.id)
-                                    }
-                                }
-                                .tint(.accentColor)
-                            }
-                        }
-                    }
+                ForEach(open) { quest in
+                    TaskCheckRow(model: model, quest: quest, day: day)
+                        .taskSwipeActions(model: model, quest: quest, day: day, moving: $moving)
                 }
                 .onMove { offsets, destination in
-                    var order = quests.map(\.id)
+                    var order = open.map(\.id)
                     order.move(fromOffsets: offsets, toOffset: destination)
                     _ = model.changeQuests { $0.reorder(order) }
                 }
+                quickAdd(day: day)
             } header: {
-                Text(period == .daily && !showAll ? "Today" : "\(period.title) quests")
+                Text(period == .daily && !showAll ? "Today" : "\(period.title) tasks")
+            } footer: {
+                if quests.isEmpty {
+                    Text(period == .daily && !showAll ? "No tasks scheduled today." : "No tasks yet.")
+                }
             }
-            Button("Quick capture", systemImage: "tray.and.arrow.down") { capturing = true }
-            NavigationLink("Inbox") { InboxScreen(model: model) }
-            NavigationLink("What to work on") { PrioritiesScreen(model: model) }
-            NavigationLink("Search") { WorkspaceSearchScreen(model: model) }
-            NavigationLink("Projects") { ProjectScreen(model: model) }
-            NavigationLink("Life profiles") { LifeProfileScreen(model: model) }
-            NavigationLink("Routines and templates") { PlanningLibraryScreen(model: model) }
-            NavigationLink("Copy a day or week") { ScheduleCopyScreen(model: model) }
-            NavigationLink("Unfinished task settings") { UnfinishedTaskSettings(model: model) }
-            NavigationLink("Calendar") { CalendarScreen(model: model) }
-            NavigationLink("Upcoming schedule") { UpcomingQuestSchedule(model: model) }
-            NavigationLink("Quest history") { QuestHistory(model: model) }
+            if !finished.isEmpty {
+                Section {
+                    Button {
+                        withAnimation { showCompleted.toggle() }
+                    } label: {
+                        Label(showCompleted ? "Hide completed" : "Show completed (\(finished.count))",
+                              systemImage: showCompleted ? "chevron.up" : "chevron.down")
+                            .font(.subheadline)
+                    }
+                    if showCompleted {
+                        ForEach(finished) { quest in TaskCheckRow(model: model, quest: quest, day: day) }
+                    }
+                }
+            }
+        }
+    }
+
+    private func quickAdd(day: QuestDay) -> some View {
+        HStack(spacing: 12) {
+            Image(systemName: "plus.circle.fill").font(.title2).foregroundStyle(Color.accentColor)
+                .accessibilityHidden(true)
+            TextField(period == .daily ? "Add a task" : "Add a \(period.title.lowercased()) task", text: $quickTitle)
+                .focused($adding)
+                .submitLabel(.done)
+                .onSubmit { addQuickTask(day: day) }
+        }
+    }
+
+    /// Daily quick adds understand words like “tomorrow”. Monthly and yearly ones are due at the end of the period.
+    private func addQuickTask(day: QuestDay) {
+        let text = quickTitle.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !text.isEmpty else { return }
+        var task: Quest
+        if period == .daily {
+            task = CaptureSuggestion.parse(text).task(period: .daily, profile: model.profile.questBook.activeLifeProfile?.id)
+        } else {
+            task = newTask()
+            task.title = text
+        }
+        if model.changeQuests({ try $0.save(task, today: day) }) {
+            quickTitle = ""
+            adding = true
         }
     }
 }
@@ -192,35 +216,6 @@ private struct QuestRow: View {
             return "\(remaining) days remaining"
         }
         return nil
-    }
-}
-
-struct TodayQuestSummary: View {
-    @ObservedObject var model: ProfileModel
-    let now: Date
-
-    var body: some View {
-        let book = model.profile.questBook
-        let day = QuestDay(now)
-        let scheduled = book.agenda(book.visible(.daily, today: day), at: now)
-        let counted = scheduled.filter { book.record(for: $0, on: day)?.status != .excused }
-        let completed = counted.filter { book.record(for: $0, on: day)?.status == .complete }.count
-
-        Section("Daily quests") {
-            if !counted.isEmpty {
-                ProgressView(value: Double(completed), total: Double(counted.count)) {
-                    Text("\(completed) of \(counted.count) complete")
-                }
-            }
-            ForEach(scheduled.prefix(4)) { quest in
-                NavigationLink {
-                    QuestDetail(model: model, id: quest.id)
-                } label: {
-                    QuestRow(quest: quest, book: book, day: day)
-                }
-            }
-            NavigationLink("View quests") { QuestScreen(model: model) }
-        }
     }
 }
 
@@ -317,14 +312,14 @@ struct QuestDetail: View {
             }
             Section {
                 if status == .open {
-                    Button("Complete quest", systemImage: "checkmark.circle") { update(.complete) }
+                    Button("Complete task", systemImage: "checkmark.circle") { update(.complete) }
                         .disabled(!editable || !book.ready(quest, on: day))
                     if quest.period == .daily {
                         Button("Skip today") { update(.skipped) }.disabled(!editable)
                         Button("Excuse today") { update(.excused) }.disabled(!editable)
                     }
                 } else {
-                    Button("Reopen quest") { update(.open) }.disabled(!active)
+                    Button("Reopen task") { update(.open) }.disabled(!active)
                 }
                 if quest.period == .daily {
                     if editable {
@@ -367,7 +362,7 @@ struct QuestDetail: View {
         }
         .navigationTitle(quest.title)
         .navigationBarTitleDisplayMode(.inline)
-        .toolbar { Button("Edit quest") { draft = quest } }
+        .toolbar { Button("Edit task") { draft = quest } }
         .fullScreenCover(isPresented: $focusing) { TaskFocusScreen(model: model, taskID: id) }
         .sheet(item: $moving) { TaskMoveEditor(model: model, draft: $0) }
         .sheet(isPresented: $repeating) { RepeatQuestEditor(model: model, quest: quest) }
@@ -416,7 +411,7 @@ private struct QuestHistory: View {
                 }
             }
             if book.events.isEmpty && moves.isEmpty {
-                Text("Quest completions and status changes will appear here.").foregroundStyle(.secondary)
+                Text("Task completions and status changes will appear here.").foregroundStyle(.secondary)
             }
             ForEach(Array(book.events.reversed())) { event in
                 VStack(alignment: .leading, spacing: 4) {
@@ -431,7 +426,7 @@ private struct QuestHistory: View {
                 }
             }
         }
-        .navigationTitle("Quest history")
+        .navigationTitle("Task history")
     }
 }
 

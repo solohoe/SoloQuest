@@ -1,5 +1,12 @@
 # Changelog
 
+## Productivity-first redesign
+
+- Renamed quests to tasks in user-facing text and reordered tabs to Home, Tasks, Study, Skills and Character.
+- Replaced Home with a Today screen built around the checklist, quick add, study starts and deadlines.
+- Added one-tap completion, shared swipe actions and quick add to Tasks, with tools moved into a More menu.
+- Moved app settings into a Settings sheet, grouped Character features and added optional reward notes.
+
 ## RPG engagement expansion
 
 - Added skill trees, learning resources, linked work and explicit milestone confirmation.

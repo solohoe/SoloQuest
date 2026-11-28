@@ -1,34 +1,47 @@
 import SwiftUI
 
-private enum AppTab: String { case home, quests, skills, study, character }
+enum AppTab: String { case home, tasks, study, skills, character }
 
 struct RootView: View {
     @ObservedObject var model: ProfileModel
     @Environment(\.scenePhase) private var scenePhase
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @AppStorage("rewards.toasts") private var rewardToasts = true
     @State private var editingProfile = false
-    @State private var capturing = false
+    @State private var showingSettings = false
     @State private var selectedTab: AppTab = .home
 
     var body: some View {
         TabView(selection: $selectedTab) {
-            NavigationStack { home }.tabItem { Label("Home", systemImage: "house") }.tag(AppTab.home)
             NavigationStack {
-                QuestScreen(model: model)
-            }.tabItem { Label("Quests", systemImage: "checklist") }.tag(AppTab.quests)
-            NavigationStack {
-                SkillBookScreen(model: model)
-            }.tabItem { Label("Skills", systemImage: "book.closed") }.tag(AppTab.skills)
-            NavigationStack { StudyScreen(model: model) }.tabItem { Label("Study", systemImage: "timer") }.tag(AppTab.study)
-            NavigationStack { CharacterScreen(model: model, editProfile: { editingProfile = true }) }.tabItem { Label("Character", systemImage: "person.crop.circle") }.tag(AppTab.character)
+                TodayScreen(model: model, openTab: { selectedTab = $0 }, openSettings: { showingSettings = true })
+            }.tabItem { Label("Home", systemImage: "house") }.tag(AppTab.home)
+            NavigationStack { QuestScreen(model: model) }
+                .tabItem { Label("Tasks", systemImage: "checklist") }.tag(AppTab.tasks)
+            NavigationStack { StudyScreen(model: model) }
+                .tabItem { Label("Study", systemImage: "timer") }.tag(AppTab.study)
+            NavigationStack { SkillBookScreen(model: model) }
+                .tabItem { Label("Skills", systemImage: "book.closed") }.tag(AppTab.skills)
+            NavigationStack { CharacterScreen(model: model) }
+                .tabItem { Label("Character", systemImage: "person.crop.circle") }.tag(AppTab.character)
         }
+        .overlay(alignment: .bottom) { toast }
+        .animation(reduceMotion ? nil : .snappy, value: model.rewardToast)
         .onOpenURL { url in
-            guard url.scheme == "soloquest", let host = url.host, let tab = AppTab(rawValue: host) else { return }
+            guard url.scheme == "soloquest", let host = url.host else { return }
+            guard let tab = host == "quests" ? .tasks : AppTab(rawValue: host) else { return }
             selectedTab = tab
             model.reload()
         }
         .onReceive(NotificationCenter.default.publisher(for: .soloQuestStudyIntent)) { _ in model.reload() }
         .sheet(isPresented: $editingProfile) {
             ProfileEditor(profile: model.profile, save: model.saveProfile)
+        }
+        .sheet(isPresented: $showingSettings) {
+            SettingsScreen(model: model, editProfile: {
+                showingSettings = false
+                editingProfile = true
+            })
         }
         .task(id: scenePhase) {
             guard scenePhase == .active else { return }
@@ -58,56 +71,36 @@ struct RootView: View {
         }
     }
 
-    private var home: some View {
-        List {
-            Section {
-                VStack(alignment: .leading, spacing: 8) {
-                    Text(.now, format: .dateTime.weekday(.wide).month(.wide).day())
-                        .foregroundStyle(.secondary)
-                    Text("Welcome, \(model.profile.displayName)").font(.largeTitle.bold())
-                    Text("Level up your real life.").font(.subheadline)
-                    LiveCharacterPortrait(profile: model.profile)
+    /// A small note above the tab bar that never blocks the screen and clears itself.
+    @ViewBuilder
+    private var toast: some View {
+        if rewardToasts, let reward = model.rewardToast {
+            Text(rewardText(reward))
+                .font(.subheadline.weight(.semibold))
+                .padding(.horizontal, 14).padding(.vertical, 8)
+                .background(.thinMaterial, in: .capsule)
+                .padding(.bottom, 60)
+                .transition(reduceMotion ? .opacity : .move(edge: .bottom).combined(with: .opacity))
+                .allowsHitTesting(false)
+                .accessibilityAddTraits(.isStaticText)
+                .task(id: reward.id) {
+                    try? await Task.sleep(for: .seconds(1.8))
+                    if model.rewardToast?.id == reward.id {
+                        withAnimation { model.rewardToast = nil }
+                    }
                 }
-                .padding(.vertical, 12)
-            }
-            Section("Planning") {
-                LifeProfileMenu(model: model)
-                Button("Quick capture", systemImage: "tray.and.arrow.down") { capturing = true }
-                NavigationLink("Inbox") { InboxScreen(model: model) }
-                NavigationLink("Search") { WorkspaceSearchScreen(model: model) }
-                NavigationLink("Period review") { PeriodicReviewScreen(model: model) }
-                NavigationLink("What to work on") { PrioritiesScreen(model: model) }
-                NavigationLink("Morning briefing") { MorningBriefing(model: model) }
-                NavigationLink("Evening review") { EveningReview(model: model) }
-                NavigationLink("Calendar") { CalendarScreen(model: model) }
-            }
-            TimelineView(.everyMinute) { context in
-                TodayQuestSummary(model: model, now: context.date)
-            }
-            ProgressionSummary(model: model)
-            ActiveBossSummary(profile: model.profile)
-            RealRewardSummary(model: model)
-            NewRecordSummary(model: model)
-            WorldSummary(model: model)
-            CompanionSummary(model: model)
-            SeasonSummary(model: model)
-            Section("Small wins") {
-                LabeledContent("Recorded", value: model.profile.smallWins.formatted())
-                Button("Record a small win", systemImage: "plus.circle") { model.recordWin() }
-                Button("Refresh from widgets", systemImage: "arrow.clockwise") { model.reload() }
-            }
-            Section("Focus") {
-                NavigationLink("Open focus timer") { StudyScreen(model: model) }
-            }
         }
-        .navigationTitle("SoloQuest")
-        .sheet(isPresented: $capturing) { CaptureScreen(model: model) }
     }
 
-
+    private func rewardText(_ reward: RewardToast) -> String {
+        var parts: [String] = []
+        if reward.xp > 0 { parts.append("+\(reward.xp.formatted()) XP") }
+        if reward.gold > 0 { parts.append("+\(reward.gold.formatted()) gold") }
+        return parts.joined(separator: " · ")
+    }
 }
 
-private struct ProfileEditor: View {
+struct ProfileEditor: View {
     @Environment(\.dismiss) private var dismiss
     let profile: Profile
     let save: (String, Bool) -> Void

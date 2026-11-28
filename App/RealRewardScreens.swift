@@ -120,7 +120,7 @@ private func requirementSummary(_ reward: RealReward, goal: String?) -> String {
     case .completedTasks: "Complete \(reward.target) tasks" + (reward.repeatable ? " for each claim." : ".")
     case .focusMinutes: "Record \(reward.target) timed focus minutes" + (reward.repeatable ? " for each claim." : ".")
     case .dungeonVictories: "Win \(reward.target) dungeons" + (reward.repeatable ? " for each claim." : ".")
-    case .goal: "Complete " + (goal ?? "the selected quest") + (reward.repeatable ? " for each claim." : ".")
+    case .goal: "Complete " + (goal ?? "the selected task") + (reward.repeatable ? " for each claim." : ".")
     }
 }
 
@@ -290,8 +290,8 @@ private struct RealRewardEditor: View {
                     case .none:
                         EmptyView()
                     case .goal:
-                        Picker("Quest", selection: $reward.goalID) {
-                            Text("Select a quest").tag(UUID?.none)
+                        Picker("Task", selection: $reward.goalID) {
+                            Text("Select a task").tag(UUID?.none)
                             ForEach(book.quests.filter { !$0.paused || $0.id == reward.goalID }) { quest in
                                 Text(quest.title).tag(Optional(quest.id))
                             }

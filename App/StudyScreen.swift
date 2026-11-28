@@ -74,7 +74,7 @@ struct StudyScreen: View {
                 Stepper("Long break: \(plan.longBreak) min", value: $plan.longBreak, in: 1...180)
                 Stepper("Long break after \(plan.cycle) sessions", value: $plan.cycle, in: 1...12)
             }
-            NavigationLink("Subject, skills and linked quests") {
+            NavigationLink("Subject, skills and linked tasks") {
                 Form { StudyPlanFields(model: model, plan: $plan) }
                     .navigationTitle("Session setup")
             }
@@ -174,7 +174,7 @@ struct StudyPlanFields: View {
         }
         Section("Linked duration goals") {
             let quests = model.profile.questBook.quests.filter { $0.measure == .duration && !$0.paused }
-            if quests.isEmpty { Text("Create a duration quest to count this time toward a goal.").foregroundStyle(.secondary) }
+            if quests.isEmpty { Text("Create a duration task to count this time toward a goal.").foregroundStyle(.secondary) }
             ForEach(quests) { quest in
                 Toggle("\(quest.title) · \(quest.period.title)", isOn: Binding(
                     get: { plan.quests.contains(quest.id) },

@@ -83,7 +83,7 @@ private struct DungeonRulesScreen: View {
     var body: some View {
         NavigationStack {
             Form {
-                Stepper("\(rules.questDamage) damage per quest", value: $rules.questDamage, in: 0...500, step: 10)
+                Stepper("\(rules.questDamage) damage per task", value: $rules.questDamage, in: 0...500, step: 10)
                 Stepper("\(rules.focusDamagePerMinute) damage per focus minute", value: $rules.focusDamagePerMinute, in: 0...20)
                 Stepper("\(rules.dailyFocusCap) eligible focus minutes per day", value: $rules.dailyFocusCap, in: 0...120, step: 5)
                 Stepper("\(rules.perfectDayDamage) bonus damage for a perfect day", value: $rules.perfectDayDamage,

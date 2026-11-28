@@ -67,7 +67,7 @@ private struct BossDetail: View {
                 }
                 Section("Preparation") {
                     ForEach(profile.questBook.quests.filter { boss.linkedQuests.contains($0.id) }) { Text($0.title) }
-                    LabeledContent("Damage per linked quest", value: boss.questDamage.formatted())
+                    LabeledContent("Damage per linked task", value: boss.questDamage.formatted())
                     LabeledContent("Damage per linked study minute", value: boss.studyDamage.formatted())
                     Text("Choose this boss in Study session setup to deal study damage.").font(.footnote)
                 }
@@ -112,7 +112,7 @@ private struct BossEditor: View {
                     Stepper("Maximum health: \(boss.maximum)", value: $boss.maximum, in: 10...10_000, step: 10)
                 }
                 Section("Preparation") {
-                    Stepper("Damage per quest: \(boss.questDamage)", value: $boss.questDamage, in: 0...100)
+                    Stepper("Damage per task: \(boss.questDamage)", value: $boss.questDamage, in: 0...100)
                     Stepper("Damage per focused minute: \(boss.studyDamage)", value: $boss.studyDamage, in: 0...100)
                     ForEach(quests.filter { $0.id != boss.goal && $0.period != .yearly }) { quest in
                         Toggle(quest.title, isOn: Binding(

@@ -55,7 +55,7 @@ struct BackupScreen: View {
                 if reading { ProgressView("Validating backup") }
                 if let notice { Text(notice).foregroundStyle(.secondary) }
             } footer: {
-                Text("Backup files contain your personal quest and study data. Save them somewhere you trust. Running timers are left out.")
+                Text("Backup files contain your personal task and study data. Save them somewhere you trust. Running timers are left out.")
             }
             Section {
                 Button(role: .destructive) {
@@ -90,7 +90,7 @@ struct BackupScreen: View {
         } message: { selected in
             let quests = selected.profile.questBook.quests.count
             let sessions = selected.profile.study.sessions.count
-            Text("\(selected.profile.displayName) · \(quests) quests · \(sessions) study sessions. Export your current data first if you want to keep it.")
+            Text("\(selected.profile.displayName) · \(quests) tasks · \(sessions) study sessions. Export your current data first if you want to keep it.")
         }
         .alert("Permanently delete SoloQuest data?", isPresented: $confirmingDelete) {
             Button("Delete all data", role: .destructive) {
@@ -98,7 +98,7 @@ struct BackupScreen: View {
             }
             Button("Cancel", role: .cancel) {}
         } message: {
-            Text("This deletes quests, study history, character progress, and settings from this device.")
+            Text("This deletes tasks, study history, character progress, and settings from this device.")
         }
     }
 

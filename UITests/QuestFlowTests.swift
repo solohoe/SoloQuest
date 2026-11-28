@@ -1,7 +1,7 @@
 import XCTest
 
 final class QuestFlowTests: XCTestCase {
-    func testCreateAndCompleteDailyQuest() {
+    func testCreateAndCompleteDailyTask() {
         let app = XCUIApplication()
         app.launchArguments.append("--ui-testing")
         app.launch()
@@ -9,8 +9,10 @@ final class QuestFlowTests: XCTestCase {
         let skip = app.buttons["Skip"]
         XCTAssertTrue(skip.waitForExistence(timeout: 10))
         skip.tap()
-        app.tabBars.buttons["Quests"].tap()
-        app.buttons["New quest"].tap()
+        app.tabBars.buttons["Tasks"].tap()
+        let newTask = app.navigationBars["Tasks"].buttons["New task"]
+        XCTAssertTrue(newTask.waitForExistence(timeout: 5))
+        newTask.tap()
 
         let title = app.textFields["Title"]
         XCTAssertTrue(title.waitForExistence(timeout: 5))
@@ -25,7 +27,7 @@ final class QuestFlowTests: XCTestCase {
         let row = app.staticTexts["Read one page"]
         XCTAssertTrue(row.waitForExistence(timeout: 5))
         row.tap()
-        app.buttons["Complete quest"].tap()
-        XCTAssertTrue(app.buttons["Reopen quest"].waitForExistence(timeout: 5))
+        app.buttons["Complete task"].tap()
+        XCTAssertTrue(app.buttons["Reopen task"].waitForExistence(timeout: 5))
     }
 }

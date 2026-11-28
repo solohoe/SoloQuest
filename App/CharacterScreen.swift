@@ -60,7 +60,6 @@ struct LiveCharacterPortrait: View {
 
 struct CharacterScreen: View {
     @ObservedObject var model: ProfileModel
-    let editProfile: () -> Void
 
     var body: some View {
         List {
@@ -70,27 +69,33 @@ struct CharacterScreen: View {
                 LabeledContent(model.profile.displayName, value: model.profile.rankTitle)
             }
             ProgressionSummary(model: model)
+            RealRewardSummary(model: model)
+            NewRecordSummary(model: model)
+            ActiveDungeonSummary(model: model)
+            ActiveBossSummary(profile: model.profile)
+            WorldSummary(model: model)
+            CompanionSummary(model: model)
+            SeasonSummary(model: model)
             Section("Character") {
-                Button("Edit profile", action: editProfile)
                 NavigationLink("Appearance") { AppearanceScreen(model: model) }
                 NavigationLink("Equipment") { EquipmentScreen(model: model) }
                 NavigationLink("Inventory") { GearCollectionScreen(model: model, shopping: false) }
                 NavigationLink("Shop") { GearCollectionScreen(model: model, shopping: true) }
-                NavigationLink("Real-life rewards") { RealRewardScreen(model: model) }
+                NavigationLink("Companions") { CompanionScreen(model: model) }
+                NavigationLink("Your home") { HomeScreen(model: model) }
+            }
+            Section("Adventure") {
+                NavigationLink("Dungeons") { DungeonScreen(model: model) }
+                NavigationLink("Boss battles") { BossScreen(model: model) }
+                NavigationLink("Adventure world") { AdventureWorldScreen(model: model) }
+                NavigationLink("Seasons") { SeasonalScreen(model: model) }
+            }
+            Section("Progress") {
                 NavigationLink("Achievements") { AchievementScreen(model: model) }
                 NavigationLink("Personal records") { PersonalRecordsScreen(model: model) }
                 CollectionSummary(model: model)
-                NavigationLink("Companions") { CompanionScreen(model: model) }
-                NavigationLink("Your home") { HomeScreen(model: model) }
+                NavigationLink("Real-life rewards") { RealRewardScreen(model: model) }
                 NavigationLink("Prestige") { PrestigeScreen(model: model) }
-                NavigationLink("Seasons") { SeasonalScreen(model: model) }
-                NavigationLink("Adventure world") { AdventureWorldScreen(model: model) }
-                NavigationLink("Dungeons") { DungeonScreen(model: model) }
-                NavigationLink("Boss battles") { BossScreen(model: model) }
-                NavigationLink("Backup and restore") { BackupScreen(model: model) }
-                NavigationLink("Notifications") { NotificationSettingsScreen(model: model) }
-                NavigationLink("Calendar and Reminders") { ExternalSyncScreen(model: model) }
-                NavigationLink("Progression settings") { ProgressionSettingsScreen(model: model) }
             }
         }
         .navigationTitle("Character")

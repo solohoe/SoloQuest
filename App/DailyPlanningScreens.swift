@@ -78,7 +78,7 @@ struct MorningBriefing: View {
                 }
             }
             Section("Workload") {
-                LabeledContent("Potential quest rewards", value: "\(potential.xp) XP · \(potential.gold) gold")
+                LabeledContent("Potential task rewards", value: "\(potential.xp) XP · \(potential.gold) gold")
                 let timed = durationRemaining(for: open, book: book, day: day)
                 if timed > 0 { LabeledContent("Remaining duration targets", value: "\(timed.formatted()) min") }
                 if let remaining = workTime(book: book, now: now) {

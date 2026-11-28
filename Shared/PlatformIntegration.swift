@@ -76,10 +76,10 @@ struct RecordSmallWin: AppIntent {
 }
 
 struct CompleteWidgetQuest: AppIntent {
-    static let title: LocalizedStringResource = "Complete Daily Quest"
+    static let title: LocalizedStringResource = "Complete Daily Task"
     static let isDiscoverable = false
 
-    @Parameter(title: "Quest ID") var questID: String
+    @Parameter(title: "Task ID") var questID: String
     @Parameter(title: "Scheduled day") var day: String
 
     init() {}

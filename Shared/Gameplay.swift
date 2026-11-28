@@ -197,7 +197,7 @@ enum AchievementMetric: String, Codable, CaseIterable, Identifiable {
     var id: Self { self }
     var title: String {
         switch self {
-        case .quests: "Completed quests"
+        case .quests: "Completed tasks"
         case .focusMinutes: "Focused minutes"
         case .sessions: "Study sessions"
         case .streak: "Best streak"

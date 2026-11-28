@@ -95,15 +95,15 @@ enum QuestNotifications {
                       book.record(for: quest, on: today)?.status != .complete else { continue }
                 if preferences.deadlines, let reminder = quest.reminder,
                    let date = timestamp(on: day, reminder: reminder, calendar: calendar) {
-                    append(date, message: "Quest deadline today")
+                    append(date, message: "Task deadline today")
                 }
                 if preferences.upcoming, let before = calendar.date(byAdding: .day, value: -1, to: day),
                    let date = timestamp(on: before, reminder: reviewTime, calendar: calendar) {
-                    append(date, message: "Quest deadline tomorrow")
+                    append(date, message: "Task deadline tomorrow")
                 }
                 if preferences.overdue, let after = calendar.date(byAdding: .day, value: 1, to: day),
                    let date = timestamp(on: after, reminder: reviewTime, calendar: calendar) {
-                    append(date, message: "Quest deadline passed yesterday")
+                    append(date, message: "Task deadline passed yesterday")
                 }
                 continue
             }
@@ -119,7 +119,7 @@ enum QuestNotifications {
                 guard quest.isScheduled(on: day, calendar: calendar),
                       (book.record(for: quest, on: day)?.status ?? .open) == .open,
                       let time = timestamp(on: date, reminder: reminder, calendar: calendar) else { continue }
-                append(time, message: "Daily quest reminder")
+                append(time, message: "Daily task reminder")
                 if result.count - startCount == budget { break }
             }
         }

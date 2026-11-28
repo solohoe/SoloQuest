@@ -23,7 +23,7 @@ struct QuestEditor: View {
                 if let validation {
                     Section { Label(validation, systemImage: "exclamationmark.circle").foregroundStyle(.red) }
                 }
-                Section("Quest") {
+                Section("Task") {
                     TextField("Title", text: $quest.title)
                     TextField("Description", text: $quest.details, axis: .vertical)
                     TextField("Category", text: $quest.category)
@@ -126,7 +126,7 @@ struct QuestEditor: View {
                     TextField("Notes", text: $quest.notes, axis: .vertical)
                 }
             }
-            .navigationTitle(existing == nil ? "New quest" : "Edit quest")
+            .navigationTitle(existing == nil ? "New task" : "Edit task")
             .navigationBarTitleDisplayMode(.inline)
             .onChange(of: quest.projectID) { _, id in
                 quest.projectColumnID = nil

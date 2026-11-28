@@ -127,8 +127,8 @@ struct SkillBookScreen: View {
             XPProgress(xp: progression.xp(for: id), scale: progression.settings.curveScale)
             if skill?.archived == true { Text("Archived").foregroundStyle(.secondary) }
             NavigationLink("Learning roadmap") { SkillRoadmapScreen(model: model, skillID: id) }
-            Section("Related quests") {
-                if related.isEmpty { Text("Assign this skill in a quest’s Rewards section.").foregroundStyle(.secondary) }
+            Section("Related tasks") {
+                if related.isEmpty { Text("Assign this skill in a task’s Rewards section.").foregroundStyle(.secondary) }
                 ForEach(related) { Text($0.title) }
             }
             Section("XP history") {
@@ -211,7 +211,7 @@ struct ProgressionSettingsScreen: View {
 
     var body: some View {
         Form {
-            Section("Quest rewards") {
+            Section("Task rewards") {
                 reward("Daily", reward: $settings.daily)
                 reward("Monthly", reward: $settings.monthly)
                 reward("Yearly", reward: $settings.yearly)

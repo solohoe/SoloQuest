@@ -130,7 +130,7 @@ struct CompanionScreen: View {
         if let price = item.price { return "\(price) gold in the shop" }
         switch item.unlock {
         case .some(.level(let level)): return "Reach level \(level)"
-        case .some(.achievement): return "Complete your first quest"
+        case .some(.achievement): return "Complete your first task"
         default: return "Keep adventuring"
         }
     }

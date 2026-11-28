@@ -34,6 +34,7 @@ final class ProfileModel: ObservableObject {
     @Published private(set) var profile = Profile()
     @Published var problem: String?
     @Published var activityMessage: String?
+    @Published var rewardToast: RewardToast?
 
     private let store: ProfileStore
     private var reminderTask: Task<Void, Never>?
@@ -78,10 +79,11 @@ final class ProfileModel: ObservableObject {
             QuestNotifications.announce(previous: previous, current: profile)
             WidgetRefresh.quests()
             refreshQuestReminders(requestPermission: requestReminderPermission)
+            noteRewards(since: previous)
             return true
         } catch {
             let explanation = (error as? LocalizedError)?.errorDescription
-            problem = explanation ?? "SoloQuest could not save your quests."
+            problem = explanation ?? "SoloQuest could not save your tasks."
             return false
         }
     }
@@ -228,12 +230,21 @@ final class ProfileModel: ObservableObject {
             QuestNotifications.announce(previous: previous, current: profile)
             WidgetRefresh.quests()
             refreshQuestReminders()
+            noteRewards(since: previous)
             return true
         } catch {
             let explanation = (error as? LocalizedError)?.errorDescription
             problem = explanation ?? "SoloQuest could not save your focus session."
             return false
         }
+    }
+
+    /// Shows a brief, dismissible note when an action earned XP or gold. Losses never show a toast.
+    private func noteRewards(since previous: Profile) {
+        let xp = profile.progression.xp - previous.progression.xp
+        let gold = profile.progression.gold - previous.progression.gold
+        guard xp > 0 || gold > 0 else { return }
+        rewardToast = RewardToast(xp: max(0, xp), gold: max(0, gold))
     }
 
     func reconcileFocus() {
@@ -287,4 +298,10 @@ final class ProfileModel: ObservableObject {
             return false
         }
     }
+}
+
+struct RewardToast: Equatable, Identifiable {
+    let id = UUID()
+    let xp: Int
+    let gold: Int
 }

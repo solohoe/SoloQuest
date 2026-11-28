@@ -9,10 +9,10 @@ final class NavigationTests: XCTestCase {
         let skip = app.buttons["Skip"]
         XCTAssertTrue(skip.waitForExistence(timeout: 10))
         skip.tap()
-        XCTAssertTrue(app.staticTexts["Welcome, Adventurer"].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.textFields["Add a task"].waitForExistence(timeout: 5))
 
         let tabs = app.tabBars.firstMatch
-        for title in ["Quests", "Skills", "Study", "Character", "Home"] {
+        for title in ["Tasks", "Study", "Skills", "Character", "Home"] {
             let tab = tabs.buttons[title]
             XCTAssertTrue(tab.exists, "Missing \(title) tab")
             tab.tap()

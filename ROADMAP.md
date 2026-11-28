@@ -1,3 +1,12 @@
+# Current priority: productivity-first redesign
+
+First iPhone testing showed the app felt like a game that required productivity. The redesign below takes priority over new RPG expansion. See PRODUCT_VISION.md.
+
+- [x] Priority 1: Rename quests to tasks in all user-facing text, reorder navigation to Home, Tasks, Study, Skills, Character, redesign Home, move settings out of Character and quiet the rewards
+- [ ] Priority 2: Faster task creation and editing with collapsed advanced options, easier recurrence and continuation, a simpler Study screen, a calmer Focus Mode and quieter notifications
+- [ ] Priority 3: Original Old School RuneScape-inspired low-poly character with equipment, customization, a rotatable preview and animations, after a rendering evaluation
+- [ ] Priority 4: Full regression pass, data compatibility checks, widget and timer checks, and an updated iPhone build with approval
+
 # Personal-use roadmap
 
 | Phase | Acceptance criteria |

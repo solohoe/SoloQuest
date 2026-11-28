@@ -12,7 +12,7 @@ enum RealRewardRequirement: String, Codable, CaseIterable, Identifiable {
         case .completedTasks: "Completed tasks"
         case .focusMinutes: "Timed focus minutes"
         case .dungeonVictories: "Dungeon victories"
-        case .goal: "Complete a quest"
+        case .goal: "Complete a task"
         }
     }
 
@@ -109,7 +109,7 @@ enum RealRewardError: LocalizedError {
         case .title: "Enter a reward name up to 80 characters."
         case .cost: "Choose a price between 0 and 100,000 gold."
         case .target: "Choose a requirement target between 1 and 1,000,000."
-        case .goal: "Select the quest that earns this reward."
+        case .goal: "Select the task that earns this reward."
         case .unavailable: "This reward isn’t ready to claim yet."
         case .funds: "You don’t have enough available gold."
         case .missing: "This reward no longer exists."

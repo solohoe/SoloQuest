@@ -82,7 +82,7 @@ struct TaskFocusScreen: View {
                 let skills = profile.progression.skills.filter { (task.skillWeights?[$0.id] ?? 0) > 0 }
                 if !skills.isEmpty { Text(skills.map(\.name).joined(separator: ", ")).foregroundStyle(.secondary) }
                 let reward = profile.progression.settings.reward(for: task)
-                LabeledContent("Quest reward", value: "\(reward.xp) XP")
+                LabeledContent("Task reward", value: "\(reward.xp) XP")
             }
             Section("Timer") {
                 if let timer {

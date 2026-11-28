@@ -132,7 +132,7 @@ extension Profile {
         if let price = item.price { return "Shop · \(price) gold" }
         switch item.unlock {
         case .some(.level(let level)): return "Reach character level \(level)"
-        case .some(.quests(let count)): return "Complete \(count) quests"
+        case .some(.quests(let count)): return "Complete \(count) tasks"
         case .some(.boss): return "Win a boss battle"
         case .some(.achievement(let id)): return "Earn " + (AchievementRule.builtIn.first { $0.id == id }?.name ?? "an achievement")
         case .some(.skill): return "Reach level 99 in a skill"

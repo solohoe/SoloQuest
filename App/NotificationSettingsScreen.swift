@@ -8,8 +8,8 @@ struct NotificationSettingsScreen: View {
         Form {
             Toggle("Allow SoloQuest reminders", isOn: $draft.enabled)
             Group {
-                Section("Quests") {
-                    Toggle("Daily quest reminders", isOn: $draft.dailyQuests)
+                Section("Tasks") {
+                    Toggle("Daily task reminders", isOn: $draft.dailyQuests)
                     Toggle("Deadline day reminders", isOn: $draft.deadlines)
                     Toggle("One day before deadlines", isOn: $draft.upcoming)
                     Toggle("One day after missed deadlines", isOn: $draft.overdue)

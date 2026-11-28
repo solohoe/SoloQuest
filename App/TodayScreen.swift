@@ -1,0 +1,355 @@
+import SwiftUI
+
+/// Home: today's checklist first, then study, deadlines and a compact character line.
+struct TodayScreen: View {
+    @ObservedObject var model: ProfileModel
+    let openTab: (AppTab) -> Void
+    let openSettings: () -> Void
+    @AppStorage("home.study") private var showStudy = true
+    @AppStorage("home.deadlines") private var showDeadlines = true
+    @AppStorage("home.character") private var showCharacter = true
+    @AppStorage("home.planning") private var showPlanning = true
+    @AppStorage("home.completed") private var showCompleted = false
+    @State private var quickTitle = ""
+    @State private var draft: Quest?
+    @State private var moving: QuestMoveDraft?
+    @FocusState private var adding: Bool
+
+    var body: some View {
+        TimelineView(.everyMinute) { context in
+            let now = context.date
+            let day = QuestDay(now)
+            let profile = model.profile
+            let book = profile.questBook
+            let tasks = book.agenda(book.visible(.daily, today: day), at: now)
+            let open = tasks.filter { (book.record(for: $0, on: day)?.status ?? .open) == .open }
+                .sorted { $0.flagged && !$1.flagged }
+            let finished = tasks.filter { (book.record(for: $0, on: day)?.status ?? .open) != .open }
+            List {
+                progress(done: finished.filter { book.record(for: $0, on: day)?.status == .complete }.count,
+                         counted: tasks.filter { book.record(for: $0, on: day)?.status != .excused }.count,
+                         profile: profile, day: day, now: now)
+                Section {
+                    ForEach(open) { quest in
+                        TaskCheckRow(model: model, quest: quest, day: day)
+                            .taskSwipeActions(model: model, quest: quest, day: day, moving: $moving)
+                    }
+                    quickAdd(day: day)
+                    if !finished.isEmpty {
+                        Button {
+                            withAnimation { showCompleted.toggle() }
+                        } label: {
+                            Label(showCompleted ? "Hide completed" : "Show completed (\(finished.count))",
+                                  systemImage: showCompleted ? "chevron.up" : "chevron.down")
+                                .font(.subheadline)
+                        }
+                        if showCompleted {
+                            ForEach(finished) { quest in TaskCheckRow(model: model, quest: quest, day: day) }
+                        }
+                    }
+                } header: {
+                    HStack {
+                        Text("Today’s tasks")
+                        Spacer()
+                        Button("All tasks") { openTab(.tasks) }.font(.footnote).textCase(nil)
+                    }
+                } footer: {
+                    if tasks.isEmpty { Text("Nothing scheduled today. Add a task above or plan your day.") }
+                }
+                if showStudy { StudyQuickStart(model: model, openStudy: { openTab(.study) }) }
+                if showDeadlines { deadlines(book: book, day: day) }
+                if showPlanning {
+                    Section {
+                        NavigationLink { MorningBriefing(model: model) } label: { Label("Morning briefing", systemImage: "sunrise") }
+                        NavigationLink { EveningReview(model: model) } label: { Label("Evening review", systemImage: "moon") }
+                    }
+                }
+                if showCharacter { characterSummary(profile) }
+            }
+            .listSectionSpacing(.compact)
+        }
+        .navigationTitle(Date.now.formatted(.dateTime.weekday(.wide).month().day()))
+        .navigationBarTitleDisplayMode(.large)
+        .toolbar {
+            ToolbarItem(placement: .topBarLeading) { LifeProfileMenu(model: model).labelStyle(.iconOnly) }
+            ToolbarItemGroup(placement: .topBarTrailing) {
+                Button("Settings", systemImage: "gearshape", action: openSettings)
+                Button("New task", systemImage: "plus") { draft = newTask() }
+            }
+        }
+        .sheet(item: $draft) { QuestEditor(model: model, quest: $0) }
+        .sheet(item: $moving) { TaskMoveEditor(model: model, draft: $0) }
+    }
+
+    private func progress(done: Int, counted: Int, profile: Profile, day: QuestDay, now: Date) -> some View {
+        let xpToday = profile.progression.ledger.filter { $0.active && $0.day == day }.reduce(0) { $0 + $1.reward.xp }
+        return Section {
+            VStack(alignment: .leading, spacing: 8) {
+                HStack(alignment: .firstTextBaseline) {
+                    Text(counted == 0 ? "No tasks yet" : "\(done) of \(counted) done")
+                        .font(.title3.weight(.semibold))
+                    Spacer()
+                    if counted > done { Text("\(counted - done) left").foregroundStyle(.secondary) }
+                }
+                ProgressView(value: Double(done), total: Double(max(1, counted)))
+                    .tint(done == counted && counted > 0 ? .green : .accentColor)
+                if xpToday > 0 {
+                    Label("+\(xpToday.formatted()) XP today", systemImage: "sparkles")
+                        .font(.caption).foregroundStyle(.secondary)
+                }
+            }
+            .padding(.vertical, 4)
+            .accessibilityElement(children: .combine)
+        }
+    }
+
+    private func quickAdd(day: QuestDay) -> some View {
+        HStack(spacing: 12) {
+            Image(systemName: "plus.circle.fill").font(.title2).foregroundStyle(Color.accentColor)
+                .accessibilityHidden(true)
+            TextField("Add a task", text: $quickTitle)
+                .focused($adding)
+                .submitLabel(.done)
+                .onSubmit { addQuickTask(day: day) }
+        }
+    }
+
+    /// Quick add uses the same parser as capture, so “tomorrow” or a weekday name schedule the task.
+    private func addQuickTask(day: QuestDay) {
+        let text = quickTitle.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !text.isEmpty else { return }
+        let suggestion = CaptureSuggestion.parse(text)
+        let task = suggestion.task(period: .daily, profile: model.profile.questBook.activeLifeProfile?.id)
+        if model.changeQuests({ try $0.save(task, today: day) }) {
+            quickTitle = ""
+            adding = true
+        }
+    }
+
+    private func newTask() -> Quest {
+        var quest = Quest()
+        quest.recurrence = .once
+        if let profile = model.profile.questBook.activeLifeProfile {
+            quest.lifeProfileID = profile.id
+            quest.recurrence = profile.defaultRecurrence
+            quest.weekdays = profile.workdays
+        }
+        return quest
+    }
+
+    @ViewBuilder
+    private func deadlines(book: QuestBook, day: QuestDay) -> some View {
+        let items = upcomingDeadlines(book: book, day: day)
+        if !items.isEmpty {
+            Section("Upcoming deadlines") {
+                ForEach(items.prefix(5)) { item in
+                    let row = HStack {
+                        Image(systemName: item.icon).foregroundStyle(item.overdue ? Color.red : Color.secondary)
+                            .frame(width: 22).accessibilityHidden(true)
+                        VStack(alignment: .leading, spacing: 2) {
+                            Text(item.title)
+                            Text(item.kind).font(.caption).foregroundStyle(.secondary)
+                        }
+                        Spacer()
+                        Text(item.dueText).font(.subheadline)
+                            .foregroundStyle(item.overdue ? Color.red : Color.secondary)
+                    }
+                    if let id = item.questID {
+                        NavigationLink { QuestDetail(model: model, id: id) } label: { row }
+                    } else {
+                        row
+                    }
+                }
+            }
+        }
+    }
+
+    private func characterSummary(_ profile: Profile) -> some View {
+        let scale = profile.progression.settings.curveScale
+        let level = profile.characterLevel
+        let start = LevelCurve.threshold(level, scale: scale)
+        let next = LevelCurve.threshold(level + 1, scale: scale)
+        return Section {
+            Button { openTab(.character) } label: {
+                HStack(spacing: 12) {
+                    PixelPortrait(appearance: profile.game.appearance, gear: profile.equippedGear, pose: .idle,
+                                  petStage: profile.activePetStage)
+                        .frame(width: 56, height: 40)
+                        .clipShape(.rect(cornerRadius: 8))
+                    VStack(alignment: .leading, spacing: 4) {
+                        HStack {
+                            Text("Level \(level)").font(.subheadline.weight(.semibold))
+                            Spacer()
+                            Text("\(profile.availableGold.formatted()) gold").font(.caption).foregroundStyle(.secondary)
+                            if profile.survivalEnabled {
+                                Text("\(profile.progression.health) HP").font(.caption).foregroundStyle(.secondary)
+                            }
+                        }
+                        ProgressView(value: Double(min(max(0, profile.cycleXP - start), max(1, next - start))),
+                                     total: Double(max(1, next - start)))
+                            .tint(.orange)
+                    }
+                }
+                .contentShape(.rect)
+            }
+            .buttonStyle(.plain)
+            .accessibilityLabel("Character, level \(level)")
+            .accessibilityHint("Opens the Character tab")
+        }
+    }
+}
+
+struct DeadlineItem: Identifiable {
+    let id: UUID
+    let title: String
+    let kind: String
+    let icon: String
+    let due: QuestDay
+    let days: Int
+    var questID: UUID?
+
+    var overdue: Bool { days < 0 }
+    var dueText: String {
+        switch days {
+        case ..<(-1): "\(-days) days late"
+        case -1: "1 day late"
+        case 0: "Today"
+        case 1: "Tomorrow"
+        default: due.date()?.formatted(.dateTime.month(.abbreviated).day()) ?? "In \(days) days"
+        }
+    }
+}
+
+/// Unfinished monthly and yearly tasks, project deadlines and milestones within two weeks, plus anything overdue.
+func upcomingDeadlines(book: QuestBook, day: QuestDay, within window: Int = 14) -> [DeadlineItem] {
+    var items: [DeadlineItem] = []
+    for quest in book.quests where quest.period != .daily && !quest.paused && book.matchesLifeProfile(quest.lifeProfileID) {
+        guard let deadline = quest.deadline, let days = day.distance(to: deadline), days <= window,
+              book.record(for: quest, on: day)?.status != .complete else { continue }
+        items.append(DeadlineItem(id: quest.id, title: quest.title, kind: quest.period.title + " goal",
+                                  icon: quest.period == .yearly ? "flag.checkered" : "flag", due: deadline,
+                                  days: days, questID: quest.id))
+    }
+    for project in book.allProjects where project.status != .archived && book.matchesLifeProfile(project.lifeProfileID) {
+        if let deadline = project.deadline, let days = day.distance(to: deadline), (0...window).contains(days) {
+            items.append(DeadlineItem(id: project.id, title: project.name, kind: "Project", icon: "folder",
+                                      due: deadline, days: days))
+        }
+        for milestone in project.milestones where !milestone.done {
+            if let due = milestone.due, let days = day.distance(to: due), (0...window).contains(days) {
+                items.append(DeadlineItem(id: milestone.id, title: milestone.title, kind: project.name,
+                                          icon: "diamond", due: due, days: days))
+            }
+        }
+    }
+    return items.sorted { $0.days == $1.days ? $0.title < $1.title : $0.days < $1.days }
+}
+
+/// One-tap study starts, recent subjects, a running timer and today's total.
+struct StudyQuickStart: View {
+    @ObservedObject var model: ProfileModel
+    let openStudy: () -> Void
+
+    var body: some View {
+        let study = model.profile.study
+        let today = QuestDay()
+        let seconds = study.sessions.filter { $0.day == today }.reduce(0) { $0 + $1.seconds }
+        Section {
+            if let timer = study.active {
+                running(timer)
+            } else {
+                HStack(spacing: 8) {
+                    start("25 min", plan: makePlan(mode: .countdown, minutes: 25))
+                    start("50 min", plan: makePlan(mode: .countdown, minutes: 50))
+                    start("Stopwatch", plan: makePlan(mode: .stopwatch, minutes: 25))
+                }
+                .buttonStyle(.bordered)
+                let recent = recentSubjects(study)
+                if !recent.isEmpty {
+                    ScrollView(.horizontal, showsIndicators: false) {
+                        HStack(spacing: 8) {
+                            ForEach(recent) { subject in
+                                Button {
+                                    var plan = makePlan(mode: .countdown, minutes: 25)
+                                    plan.subjectID = subject.id
+                                    plan.weights = study.sessions.last { $0.subjectID == subject.id }?.weights ?? [:]
+                                    model.changeStudy { try $0.start(plan, at: .now) }
+                                } label: {
+                                    Label(subject.name, systemImage: "book").font(.subheadline)
+                                }
+                                .buttonStyle(.bordered)
+                                .tint(.secondary)
+                            }
+                        }
+                    }
+                }
+            }
+        } header: {
+            HStack {
+                Text("Study and focus")
+                Spacer()
+                Text("Today \(studyClock(seconds))").textCase(nil)
+            }
+        } footer: {
+            Button("Open Study", action: openStudy).font(.footnote)
+        }
+    }
+
+    private func start(_ title: String, plan: StudyPlan) -> some View {
+        Button {
+            model.changeStudy { try $0.start(plan, at: .now) }
+        } label: {
+            Text(title).frame(maxWidth: .infinity)
+        }
+    }
+
+    /// New sessions reuse the skill split from the latest timed session, so rewards follow your usual setup.
+    private func makePlan(mode: StudyMode, minutes: Int) -> StudyPlan {
+        var plan = StudyPlan()
+        plan.mode = mode
+        plan.minutes = minutes
+        if let last = model.profile.study.sessions.last(where: { !$0.manual && $0.taskFocus == nil }) {
+            plan.weights = last.weights
+            plan.subjectID = last.subjectID
+        }
+        return plan
+    }
+
+    private func recentSubjects(_ study: StudyBook) -> [StudySubject] {
+        var seen = Set<UUID>()
+        var result: [StudySubject] = []
+        for session in study.sessions.sorted(by: { $0.ended > $1.ended }) {
+            guard let id = session.subjectID, seen.insert(id).inserted,
+                  let subject = study.subjects.first(where: { $0.id == id }) else { continue }
+            result.append(subject)
+            if result.count == 3 { break }
+        }
+        return result
+    }
+
+    private func running(_ timer: StudyTimer) -> some View {
+        let subject = timer.plan.subjectID.flatMap { id in model.profile.study.subjects.first { $0.id == id }?.name }
+        let label = timer.plan.taskFocus?.title ?? subject ?? timer.plan.mode.title
+        return TimelineView(.periodic(from: .now, by: 1)) { context in
+            let elapsed = timer.elapsed(at: context.date)
+            let remaining = timer.plan.limit(for: timer.phase).map { max(0, $0 - elapsed) }
+            HStack {
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(studyClock(Int(remaining.map { $0.rounded(.up) } ?? elapsed)))
+                        .font(.title.monospacedDigit().weight(.semibold))
+                    Text("\(timer.phase.title) · \(label)").font(.caption).foregroundStyle(.secondary)
+                }
+                Spacer()
+                if timer.waiting {
+                    Button("Start", systemImage: "play.fill") { model.changeStudy { $0.act(.advance, at: .now) } }
+                } else if timer.isPaused {
+                    Button("Resume", systemImage: "play.fill") { model.changeStudy { $0.act(.resume, at: .now) } }
+                } else {
+                    Button("Pause", systemImage: "pause.fill") { model.changeStudy { $0.act(.pause, at: .now) } }
+                }
+            }
+            .buttonStyle(.borderedProminent)
+            .labelStyle(.iconOnly)
+        }
+    }
+}

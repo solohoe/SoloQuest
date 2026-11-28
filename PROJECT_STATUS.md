@@ -1,5 +1,13 @@
 # Project status
 
+## Productivity-first redesign, priority 1
+
+After first iPhone testing, SoloQuest became productivity first and RPG second. PRODUCT_VISION.md and ROADMAP.md describe the direction. User-facing text now says tasks instead of quests across screens, widgets, notifications, the App Intent and errors, while internal identifiers, widget kinds and stored data are unchanged. Tabs are Home, Tasks, Study, Skills and Character. Links to the old quests tab still open Tasks.
+
+Home is a new Today screen with the date as its title, a profile menu, settings and a new task button. Below are the done and remaining counts with a progress bar and XP earned today, then today's checklist with one-tap completion circles, priority flags, swipe actions for continuing tomorrow, rescheduling and repeating, a quick add field that understands words like “tomorrow”, and collapsible completed tasks. Next come one-tap 25-minute, 50-minute and stopwatch starts with recent subjects, a running timer with pause and resume, today's study total, upcoming and overdue deadlines for goals, projects and milestones, morning and evening planning links, and a one-line character summary that opens Character. Every section except the checklist can be hidden in Settings.
+
+Tasks uses the same checklist rows with an inline quick add, collapsible completed tasks, shortcut buttons for Inbox, Calendar, Projects and Routines, and a More menu for planning and organizing tools. New tasks default to one time unless a life profile sets another default. App settings moved from Character into a Settings sheet on Home. Character now groups its own summaries and features into Character, Adventure and Progress sections. A brief note above the tab bar shows XP and gold after a task or study change, and Settings can turn it off. Simulator verification is pending.
+
 ## Free iPhone install
 
 Added a manual **Free iPhone Build** workflow that builds an unsigned iPhone IPA with the widget extension for sideloading with a free Apple ID, and Windows steps in DEPLOYMENT.md. Changed the app and widget identifiers to com.solohoe.soloquest and the App Group to group.com.solohoe.soloquest, because free and paid signing both require identifiers no other team owns. No device has stored data under the previous provisional group, and the backup format marker is unchanged. [Free iPhone Build run 1](https://github.com/solohoe/SoloQuest/actions/runs/46095499177) compiled the app and widget extension for iPhone hardware and uploaded a 3.5 MB IPA. [Simulator run 34](https://github.com/solohoe/SoloQuest/actions/runs/46095492050) passed with the new identifiers. Installing on the iPhone is the next step.

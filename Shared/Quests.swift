@@ -178,20 +178,20 @@ enum QuestError: LocalizedError {
 
     var errorDescription: String? {
         switch self {
-        case .title: "Enter a quest title."
+        case .title: "Enter a task title."
         case .target: "Enter a target greater than zero."
         case .deadline: "Choose a deadline on or after the start date."
         case .schedule: "Choose at least one weekday or enter a valid repeat interval."
         case .subtasks: "Add at least one subtask."
-        case .parent: "Choose a longer-term quest with a numeric target."
-        case .missing: "This quest is no longer available."
-        case .inactive: "This quest is paused or unavailable today."
+        case .parent: "Choose a longer-term task with a numeric target."
+        case .missing: "This task is no longer available."
+        case .inactive: "This task is paused or unavailable today."
         case .incomplete: "Reach the target or check all subtasks first."
         case .amount: "Enter a valid nonnegative progress amount."
         case .moveDate: "Choose a different date. Continued work must move forward."
         case .moveConflict: "That date already has saved progress for this task. Choose another date."
         case .repeatDate: "Choose a future date for the fresh occurrence."
-        case .finished: "Reopen the quest before editing its progress."
+        case .finished: "Reopen the task before editing its progress."
         }
     }
 }

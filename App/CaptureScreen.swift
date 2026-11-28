@@ -83,7 +83,7 @@ struct CaptureDetail: View {
                 if let minutes = suggestion.minutes { LabeledContent("Duration", value: "\(minutes) min") }
             }
             Section("Convert to") {
-                Button("Task or daily quest") { edit(suggestion, as: .daily) }
+                Button("Daily task") { edit(suggestion, as: .daily) }
                 Button("Monthly goal") { edit(suggestion, as: .monthly) }
                 Button("Yearly goal") { edit(suggestion, as: .yearly) }
                 Button("Project") {
