@@ -25,7 +25,7 @@ struct RootView: View {
             NavigationStack { CharacterScreen(model: model) }
                 .tabItem { Label("Character", systemImage: "person.crop.circle") }.tag(AppTab.character)
         }
-        .overlay(alignment: .bottom) { toast }
+        .overlay(alignment: .top) { toast }
         .animation(reduceMotion ? nil : .snappy, value: model.rewardToast)
         .onOpenURL { url in
             guard url.scheme == "soloquest", let host = url.host else { return }
@@ -71,7 +71,7 @@ struct RootView: View {
         }
     }
 
-    /// A small note above the tab bar that never blocks the screen and clears itself.
+    /// A small pill at the top of the screen that never blocks controls and clears itself.
     @ViewBuilder
     private var toast: some View {
         if rewardToasts, let reward = model.rewardToast {
@@ -81,8 +81,8 @@ struct RootView: View {
                 .background(.regularMaterial, in: .capsule)
                 .overlay(Capsule().strokeBorder(Color.secondary.opacity(0.2)))
                 .shadow(color: .black.opacity(0.12), radius: 8, y: 2)
-                .padding(.bottom, 100)
-                .transition(reduceMotion ? .opacity : .move(edge: .bottom).combined(with: .opacity))
+                .padding(.top, 4)
+                .transition(reduceMotion ? .opacity : .move(edge: .top).combined(with: .opacity))
                 .allowsHitTesting(false)
                 .accessibilityAddTraits(.isStaticText)
                 .task(id: reward.id) {
