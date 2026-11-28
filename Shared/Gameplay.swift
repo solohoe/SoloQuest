@@ -56,6 +56,18 @@ struct Gear: Identifiable {
               description: "A warm sunrise behind your camp.", price: 90, unlock: nil),
         .init(id: "dungeon-charm", name: "Lantern Sigil", slot: .collectible, rarity: .rare, color: "gold",
               description: "A keepsake from your first daily or weekly dungeon victory.", price: nil, unlock: nil),
+        .init(id: "river-lantern", name: "River Lantern", slot: .collectible, rarity: .uncommon, color: "blue",
+              description: "A floating lantern from the River Market.", price: nil, unlock: nil),
+        .init(id: "whisper-acorn", name: "Whisper Acorn", slot: .collectible, rarity: .uncommon, color: "green",
+              description: "An acorn that hums softly, found in the Whispering Forest.", price: nil, unlock: nil),
+        .init(id: "amber-shard", name: "Amber Shard", slot: .collectible, rarity: .rare, color: "gold",
+              description: "A warm shard of stone from the Amber Cliffs.", price: nil, unlock: nil),
+        .init(id: "mist-feather", name: "Mist Feather", slot: .collectible, rarity: .rare, color: "purple",
+              description: "A silver feather carried over Mistpeak Pass.", price: nil, unlock: nil),
+        .init(id: "vault-skyline", name: "Vault Skyline", slot: .background, rarity: .epic, color: "night",
+              description: "The lantern-lit sky above the Lantern Vault.", price: nil, unlock: nil),
+        .init(id: "starfall-sky", name: "Starfall Sky", slot: .background, rarity: .legendary, color: "purple",
+              description: "The view from Starfall Summit.", price: nil, unlock: nil),
         .init(id: "starstone", name: "Starstone", slot: .collectible, rarity: .rare, color: "blue",
               description: "A small keepsake earned with your first focus session.", price: nil, unlock: .achievement("focus")),
         .init(id: "carving", name: "River Carving", slot: .collectible, rarity: .uncommon, color: "brown",
@@ -136,7 +148,7 @@ struct BossProgress {
 }
 
 enum AchievementMetric: String, Codable, CaseIterable, Identifiable {
-    case quests, focusMinutes, sessions, streak, skillLevel, allSkills, boss, yearly, revival, realRewards
+    case quests, focusMinutes, sessions, streak, skillLevel, allSkills, boss, yearly, revival, realRewards, regions
     var id: Self { self }
     var title: String {
         switch self {
@@ -150,6 +162,7 @@ enum AchievementMetric: String, Codable, CaseIterable, Identifiable {
         case .yearly: "All yearly goals complete"
         case .revival: "Recoveries from zero HP"
         case .realRewards: "Real-life rewards claimed"
+        case .regions: "World regions reached"
         }
     }
 }
@@ -181,7 +194,9 @@ struct AchievementRule: Codable, Equatable, Identifiable {
         .init(id: "boss", name: "First Boss Defeated", icon: "shield", metric: .boss, target: 1),
         .init(id: "yearly", name: "New Year Champion", icon: "flag.checkered", metric: .yearly, target: 1),
         .init(id: "revival", name: "Comeback", icon: "heart", metric: .revival, target: 1),
-        .init(id: "treat", name: "Earned It", icon: "gift", metric: .realRewards, target: 1)
+        .init(id: "treat", name: "Earned It", icon: "gift", metric: .realRewards, target: 1),
+        .init(id: "wayfarer", name: "Wayfarer", icon: "map", metric: .regions, target: 3),
+        .init(id: "worldwalker", name: "World Walker", icon: "globe", metric: .regions, target: 6, hidden: true)
     ]
 }
 
@@ -219,6 +234,7 @@ struct Gameplay: Codable, Equatable {
     var dungeonSettings: DungeonSettings?
     var realRewards: RealRewardShelf?
     var recordsSeen: [String: Int]?
+    var world: WorldJourney?
 
     var spent: Int { purchases.reduce(0) { $0 + $1.price } + (realRewards?.spent ?? 0) }
     var achievements: [AchievementRule] { AchievementRule.builtIn + customAchievements }

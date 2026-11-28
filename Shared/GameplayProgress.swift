@@ -11,6 +11,7 @@ struct AchievementStats {
     var yearly = 0
     var recoveries = 0
     var claims = 0
+    var regions = 0
 
     func value(_ metric: AchievementMetric) -> Int {
         switch metric {
@@ -24,6 +25,7 @@ struct AchievementStats {
         case .yearly: yearly
         case .revival: recoveries
         case .realRewards: claims
+        case .regions: regions
         }
     }
 }
@@ -48,7 +50,8 @@ extension Profile {
                                     completed.contains { $0.questID == quest.id }
                                 } ? 1 : 0,
                                 recoveries: game.recoveries,
-                                claims: realRewards.redemptions.filter(\.active).count)
+                                claims: realRewards.redemptions.filter(\.active).count,
+                                regions: game.world == nil ? 0 : max(0, worldProgress().reachedCount - 1))
     }
 
     mutating func reconcileGame(now: Date = .now) {
@@ -59,6 +62,7 @@ extension Profile {
         progression.reconcile(questBook, study: study, now: now)
         progression.reconcileLearningRewards()
         reconcileDungeonRewards()
+        reconcileWorldRewards()
         for boss in game.bosses where game.progress(boss, quests: questBook, study: study).won {
             progression.putGameGrant(id: "boss-" + boss.id.uuidString, title: boss.name,
                                      reward: boss.prize, day: QuestDay(now))

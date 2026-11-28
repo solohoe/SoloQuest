@@ -1,5 +1,9 @@
 # Project status
 
+## RPG engagement, milestone 5
+
+Added an adventure world with seven regions from Willow Meadow to Starfall Summit. After you begin a journey, each completed task adds 10 steps, timed focus adds 1 step per minute up to 60 a day, and each perfect day adds 20. Manual logs and progress from before the journey don't count. Later regions also require a dungeon victory, a skill level or a best streak, and the road waits at a gate until it is met. Arrival grants are keyed by region, so reopening work deactivates them and replay reactivates the same grant. Keepsakes and two region backgrounds stay in the inventory once found. The map, next-destination progress, travel log and region details are under Character, and Home shows the next destination. Wayfarer and the hidden World Walker achievement track regions reached. Schema 21 adds only the journey start. Simulator verification is pending.
+
 ## RPG engagement, milestone 4
 
 Added personal records for most tasks in a day, most focus in a day and in a week, longest focus session, most XP in a day, best streak and fastest weekly dungeon. Records derive entirely from completed records, timed sessions, the active reward ledger and dungeon runs, so reopening a task or correcting a session updates them. Manual time logs are excluded. Each record keeps its improvement timeline, previous best and the date it was set. Home highlights unseen records, Evening Review lists records set that day, and the Records screen marks new bests before acknowledging them. Schema 20 adds only the acknowledged values. [Simulator run 26](https://github.com/solohoe/SoloQuest/actions/runs/46088237515) compiled the app and widgets, passed 72 unit and 2 UI tests, and uploaded the simulator artifact.

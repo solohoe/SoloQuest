@@ -75,6 +75,7 @@ struct CharacterScreen: View {
                 NavigationLink("Real-life rewards") { RealRewardScreen(model: model) }
                 NavigationLink("Achievements") { AchievementScreen(model: model) }
                 NavigationLink("Personal records") { PersonalRecordsScreen(model: model) }
+                NavigationLink("Adventure world") { AdventureWorldScreen(model: model) }
                 NavigationLink("Dungeons") { DungeonScreen(model: model) }
                 NavigationLink("Boss battles") { BossScreen(model: model) }
                 NavigationLink("Backup and restore") { BackupScreen(model: model) }

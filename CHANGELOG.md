@@ -6,6 +6,7 @@
 - Added optional daily and weekly dungeons that progress through completed tasks and timed focus.
 - Added real-life rewards with gold prices, earned requirements, cooldowns, claim receipts and undo.
 - Added personal records with improvement history, new-record highlights and Evening Review summaries.
+- Added the adventure world with work-driven travel, gated regions, arrival rewards and keepsakes.
 
 ## Advanced productivity expansion
 

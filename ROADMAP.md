@@ -32,7 +32,7 @@ The existing app already supplies daily recurrence, monthly and yearly goals, sk
 - [x] Task and focus driven daily and weekly dungeons (milestone 2)
 - [x] Real-life rewards with claim receipts (milestone 3)
 - [x] Personal records (milestone 4)
-- [ ] Adventure world regions (milestone 5)
+- [x] Adventure world regions (milestone 5)
 - [ ] Evolving pets (milestone 6)
 
 Calendar recurrence and long-term quest categories are independent. Existing monthly and yearly quests remain deadline goals. Schedule-driven tasks use the occurrence-based Daily area even if they recur monthly or yearly.
