@@ -6,7 +6,7 @@ Siri and the Shortcuts app gain Start Study Session with minutes and mode, Start
 
 A Control Center and Lock Screen control starts a 25-minute session or pauses, resumes or advances the current one. A Today widget for the Home Screen shows done and total, today's study time, the nearest goal or project deadline within two weeks and the next open tasks with checkmarks. Private projects stay hidden from Siri suggestions and widgets.
 
-Home adds an Up next card with the priority engine's best daily task, the reasons it was chosen, a Start focus button that starts the timer and opens Focus Mode, and a link to other options. It hides while a session runs and can be turned off in Settings. Simulator verification is pending. Siri phrases, the control and widgets need checking on the iPhone.
+Home adds an Up next card with the priority engine's best daily task, the reasons it was chosen, a Start focus button that starts the timer and opens Focus Mode, and a link to other options. It hides while a session runs and can be turned off in Settings. [Simulator run 51](https://github.com/solohoe/SoloQuest/actions/runs/46169867925) passed 107 unit and 5 UI tests, wrote App Intents metadata for the app and widget extension, and its screenshots show Up next, the task time switch and the new setting. [Free iPhone Build run 9](https://github.com/solohoe/SoloQuest/actions/runs/46170373780) produced both IPAs. Siri phrases, the control and widgets need checking on the iPhone.
 
 ## Automatic backups, task times, smarter quick add and habit streaks
 
