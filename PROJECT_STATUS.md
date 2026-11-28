@@ -2,7 +2,7 @@
 
 ## Long-term progression, milestone 1
 
-Added housing. Your home starts as a 3 × 3 Trail Tent and upgrades to a Riverside Cabin, Meadow Cottage and Lantern Lodge with character level requirements and gold. Fourteen decorations range from shop pieces to items earned through achievements, world regions and level. You place them on the room grid, with two-tile pieces needing both tiles, and can move or store them. Comfort is a cosmetic total of the home tier and placed pieces, and the Cozy Home achievement unlocks at 30. Decoration and upgrade purchases use the existing shop receipts, so gold accounting and owed gold match the shop. Earned pieces stay owned. Nothing expires or requires upkeep. The home is under Character. Schema 23 adds only the home tier and placements. Simulator verification is pending.
+Added housing. Your home starts as a 3 × 3 Trail Tent and upgrades to a Riverside Cabin, Meadow Cottage and Lantern Lodge with character level requirements and gold. Fourteen decorations range from shop pieces to items earned through achievements, world regions and level. You place them on the room grid, with two-tile pieces needing both tiles, and can move or store them. Comfort is a cosmetic total of the home tier and placed pieces, and the Cozy Home achievement unlocks at 30. Decoration and upgrade purchases use the existing shop receipts, so gold accounting and owed gold match the shop. Earned pieces stay owned. Nothing expires or requires upkeep. The home is under Character. Schema 23 adds only the home tier and placements. [Simulator run 29](https://github.com/solohoe/SoloQuest/actions/runs/46091007394) compiled the app and widgets, passed 79 unit and 2 UI tests, and uploaded the simulator artifact.
 
 ## RPG engagement, milestone 6
 
