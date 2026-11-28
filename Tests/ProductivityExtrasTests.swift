@@ -84,6 +84,7 @@ final class ProductivityExtrasTests: XCTestCase {
         }
         try book.setStatus(.excused, for: habit.id, at: day(-2), calendar: calendar)
         let today = QuestDay(now, calendar: calendar)
+        habit = try XCTUnwrap(book.quests.first { $0.id == habit.id }, "Use the saved task, which holds its schedule")
 
         XCTAssertEqual(book.currentStreak(for: habit, through: today, calendar: calendar), 2, "Missing day -4 ends the run")
         try book.setStatus(.complete, for: habit.id, at: day(-4), calendar: calendar)
