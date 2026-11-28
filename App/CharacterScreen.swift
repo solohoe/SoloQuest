@@ -77,6 +77,7 @@ struct CharacterScreen: View {
                 NavigationLink("Achievements") { AchievementScreen(model: model) }
                 NavigationLink("Personal records") { PersonalRecordsScreen(model: model) }
                 NavigationLink("Companions") { CompanionScreen(model: model) }
+                NavigationLink("Your home") { HomeScreen(model: model) }
                 NavigationLink("Adventure world") { AdventureWorldScreen(model: model) }
                 NavigationLink("Dungeons") { DungeonScreen(model: model) }
                 NavigationLink("Boss battles") { BossScreen(model: model) }

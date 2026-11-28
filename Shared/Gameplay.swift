@@ -151,7 +151,7 @@ struct BossProgress {
 }
 
 enum AchievementMetric: String, Codable, CaseIterable, Identifiable {
-    case quests, focusMinutes, sessions, streak, skillLevel, allSkills, boss, yearly, revival, realRewards, regions, petStage
+    case quests, focusMinutes, sessions, streak, skillLevel, allSkills, boss, yearly, revival, realRewards, regions, petStage, comfort
     var id: Self { self }
     var title: String {
         switch self {
@@ -167,6 +167,7 @@ enum AchievementMetric: String, Codable, CaseIterable, Identifiable {
         case .realRewards: "Real-life rewards claimed"
         case .regions: "World regions reached"
         case .petStage: "Highest pet stage"
+        case .comfort: "Home comfort"
         }
     }
 }
@@ -202,7 +203,8 @@ struct AchievementRule: Codable, Equatable, Identifiable {
         .init(id: "wayfarer", name: "Wayfarer", icon: "map", metric: .regions, target: 3),
         .init(id: "worldwalker", name: "World Walker", icon: "globe", metric: .regions, target: 6, hidden: true),
         .init(id: "evolution", name: "First Evolution", icon: "pawprint", metric: .petStage, target: 2),
-        .init(id: "bestfriends", name: "Best Friends", icon: "pawprint.fill", metric: .petStage, target: 4)
+        .init(id: "bestfriends", name: "Best Friends", icon: "pawprint.fill", metric: .petStage, target: 4),
+        .init(id: "cozy", name: "Cozy Home", icon: "house", metric: .comfort, target: 30)
     ]
 }
 
@@ -242,6 +244,7 @@ struct Gameplay: Codable, Equatable {
     var recordsSeen: [String: Int]?
     var world: WorldJourney?
     var companionLog: [CompanionChange]?
+    var home: HomeState?
 
     var spent: Int { purchases.reduce(0) { $0 + $1.price } + (realRewards?.spent ?? 0) }
     var achievements: [AchievementRule] { AchievementRule.builtIn + customAchievements }

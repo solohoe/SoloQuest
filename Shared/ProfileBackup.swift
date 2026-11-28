@@ -236,6 +236,23 @@ struct ProfileBackup: Codable {
     }
 
     private static func validateGame(_ game: Gameplay, questIDs: Set<UUID>, profileIDs: Set<UUID>) throws {
+        if let home = game.home {
+            try check(HomeTier.all.contains { $0.id == home.tier } && unique(home.placements.map(\.id)))
+            let layout = home.layout
+            var cells = Set<Int>()
+            for placement in home.placements {
+                let width = HomeDecor.find(placement.decorID)?.width ?? 1
+                try check(!placement.decorID.isEmpty && placement.decorID.count <= 64)
+                try check((0..<layout.rows).contains(placement.row) && placement.column >= 0 &&
+                          placement.column + width <= layout.columns)
+                for column in placement.column..<placement.column + width {
+                    try check(cells.insert(placement.row * 100 + column).inserted)
+                }
+            }
+            for (id, placed) in Dictionary(grouping: home.placements, by: \.decorID) {
+                try check(placed.count <= game.inventory["decor-" + id, default: 0])
+            }
+        }
         let companions = game.companionLog ?? []
         try check(companions.count <= 100_000 && companions.allSatisfy { ($0.petID?.count ?? 1) <= 64 && $0.petID != "" })
         let seen = game.recordsSeen ?? [:]

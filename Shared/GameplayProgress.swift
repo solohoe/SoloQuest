@@ -13,6 +13,7 @@ struct AchievementStats {
     var claims = 0
     var regions = 0
     var petStage = 0
+    var comfort = 0
 
     func value(_ metric: AchievementMetric) -> Int {
         switch metric {
@@ -28,6 +29,7 @@ struct AchievementStats {
         case .realRewards: claims
         case .regions: regions
         case .petStage: petStage
+        case .comfort: comfort
         }
     }
 }
@@ -54,7 +56,8 @@ extension Profile {
                                 recoveries: game.recoveries,
                                 claims: realRewards.redemptions.filter(\.active).count,
                                 regions: game.world == nil ? 0 : max(0, worldProgress().reachedCount - 1),
-                                petStage: petProgress().map(\.stage).max() ?? 0)
+                                petStage: petProgress().map(\.stage).max() ?? 0,
+                                comfort: home.comfort)
     }
 
     mutating func reconcileGame(now: Date = .now) {
@@ -100,6 +103,7 @@ extension Profile {
             }
             if earned { game.inventory[item.id] = 1 }
         }
+        reconcileHomeUnlocks()
     }
 
     mutating func useGear(_ item: Gear, now: Date = .now) throws {

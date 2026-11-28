@@ -1,5 +1,9 @@
 # Project status
 
+## Long-term progression, milestone 1
+
+Added housing. Your home starts as a 3 × 3 Trail Tent and upgrades to a Riverside Cabin, Meadow Cottage and Lantern Lodge with character level requirements and gold. Fourteen decorations range from shop pieces to items earned through achievements, world regions and level. You place them on the room grid, with two-tile pieces needing both tiles, and can move or store them. Comfort is a cosmetic total of the home tier and placed pieces, and the Cozy Home achievement unlocks at 30. Decoration and upgrade purchases use the existing shop receipts, so gold accounting and owed gold match the shop. Earned pieces stay owned. Nothing expires or requires upkeep. The home is under Character. Schema 23 adds only the home tier and placements. Simulator verification is pending.
+
 ## RPG engagement, milestone 6
 
 Added evolving pets. The Seedling Sprout joins the Pocket Fox and Lantern Moth and is earned with the first completed quest. Each species has four stages with original pixel art. Only the active companion gains bond: 10 per completed task and 1 per timed focus minute, up to 60 a day. Manual logs don't count. Bond derives from history and a companion log written when a pet is chosen or sent to rest, so reopening a task removes its bond and the evolution grant for stages 2 to 4 follows. A pet that was equipped before this version starts its log on the next reconciliation. The pet grows on the character portrait, Companions under Character shows bond progress and each stage, and Home shows bond until the next evolution. First Evolution and Best Friends track the highest stage. Schema 22 adds only the companion log. [Simulator run 28](https://github.com/solohoe/SoloQuest/actions/runs/46090260611) compiled the app and widgets, passed 77 unit and 2 UI tests, and uploaded the simulator artifact.

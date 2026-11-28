@@ -9,6 +9,10 @@
 - Added the adventure world with work-driven travel, gated regions, arrival rewards and keepsakes.
 - Added evolving pets with companion bond, four stages per species, evolution rewards and a starter pet.
 
+## Long-term progression
+
+- Added a decoratable home with four upgrade tiers, earned and purchasable decorations and a comfort score.
+
 ## Advanced productivity expansion
 
 - Added projects, custom boards, milestones, private display controls, and task prerequisites.

@@ -44,3 +44,5 @@ Personal record tests cover improvement timelines, reversal back to an earlier b
 Adventure world tests cover the journey start boundary, idempotent start, arrival dates, region-keyed grants after reversal, retained keepsakes, manual-log exclusion, dungeon gates opening and blocking arrival, and backups.
 
 Pet tests cover the starter unlock, companion-only bond, stage thresholds and names, evolution grant reversal, resting a pet, legacy companion backfill, the daily focus cap, manual-log exclusion, locked pets and backups.
+
+Housing tests cover idempotent receipts, spent gold, placement bounds and overlap for two-tile pieces, owned-copy limits, comfort, storing pieces, locked and level-gated decorations, tier upgrades, earned decorations staying owned, backups and rejection of over-placed backups.
