@@ -104,6 +104,7 @@ extension Profile {
             if earned { game.inventory[item.id] = 1 }
         }
         reconcileHomeUnlocks()
+        reconcileCollectionLog(now: now)
     }
 
     mutating func useGear(_ item: Gear, now: Date = .now) throws {

@@ -245,6 +245,7 @@ struct Gameplay: Codable, Equatable {
     var world: WorldJourney?
     var companionLog: [CompanionChange]?
     var home: HomeState?
+    var collectionLog: [String: Date]?
 
     var spent: Int { purchases.reduce(0) { $0 + $1.price } + (realRewards?.spent ?? 0) }
     var achievements: [AchievementRule] { AchievementRule.builtIn + customAchievements }

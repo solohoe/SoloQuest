@@ -46,3 +46,5 @@ Adventure world tests cover the journey start boundary, idempotent start, arriva
 Pet tests cover the starter unlock, companion-only bond, stage thresholds and names, evolution grant reversal, resting a pet, legacy companion backfill, the daily focus cap, manual-log exclusion, locked pets and backups.
 
 Housing tests cover idempotent receipts, spent gold, placement bounds and overlap for two-tile pieces, owned-copy limits, comfort, storing pieces, locked and level-gated decorations, tier upgrades, earned decorations staying owned, backups and rejection of over-placed backups.
+
+Collection log tests cover best-known dates from regions, achievements and receipts, permanence after reversal, excluded pets and consumables, unique entry IDs, single-payment completion milestones, ignored retired keys and backups.

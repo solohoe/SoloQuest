@@ -253,6 +253,8 @@ struct ProfileBackup: Codable {
                 try check(placed.count <= game.inventory["decor-" + id, default: 0])
             }
         }
+        let collection = game.collectionLog ?? [:]
+        try check(collection.count <= 10_000 && collection.keys.allSatisfy { !$0.isEmpty && $0.count <= 128 })
         let companions = game.companionLog ?? []
         try check(companions.count <= 100_000 && companions.allSatisfy { ($0.petID?.count ?? 1) <= 64 && $0.petID != "" })
         let seen = game.recordsSeen ?? [:]

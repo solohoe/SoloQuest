@@ -12,6 +12,7 @@
 ## Long-term progression
 
 - Added a decoratable home with four upgrade tiers, earned and purchasable decorations and a comfort score.
+- Added a permanent collection log with first-found dates, category progress and completion rewards.
 
 ## Advanced productivity expansion
 

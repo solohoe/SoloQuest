@@ -38,7 +38,7 @@ The existing app already supplies daily recurrence, monthly and yearly goals, sk
 ## Long-term progression progress
 
 - [x] Housing (milestone 1)
-- [ ] Collection log (milestone 2)
+- [x] Collection log (milestone 2)
 - [ ] Prestige (milestone 3)
 - [ ] Optional seasonal catalog (milestone 4)
 

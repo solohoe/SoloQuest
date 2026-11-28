@@ -76,6 +76,7 @@ struct CharacterScreen: View {
                 NavigationLink("Real-life rewards") { RealRewardScreen(model: model) }
                 NavigationLink("Achievements") { AchievementScreen(model: model) }
                 NavigationLink("Personal records") { PersonalRecordsScreen(model: model) }
+                CollectionSummary(model: model)
                 NavigationLink("Companions") { CompanionScreen(model: model) }
                 NavigationLink("Your home") { HomeScreen(model: model) }
                 NavigationLink("Adventure world") { AdventureWorldScreen(model: model) }
