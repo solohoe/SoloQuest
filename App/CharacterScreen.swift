@@ -6,9 +6,12 @@ extension Profile {
         return game.equipped.compactMapValues { byID[$0] }
     }
 
-    var characterLevel: Int { LevelCurve.level(for: progression.xp, scale: progression.settings.curveScale) }
-
     var rankTitle: String {
+        let prefix = prestigeRank > 0 ? PrestigeRules.name(prestigeRank) + " " : ""
+        return prefix + cycleRankTitle
+    }
+
+    private var cycleRankTitle: String {
         switch characterLevel {
         case 99: "Master"
         case 75...: "Legend"
@@ -79,6 +82,7 @@ struct CharacterScreen: View {
                 CollectionSummary(model: model)
                 NavigationLink("Companions") { CompanionScreen(model: model) }
                 NavigationLink("Your home") { HomeScreen(model: model) }
+                NavigationLink("Prestige") { PrestigeScreen(model: model) }
                 NavigationLink("Adventure world") { AdventureWorldScreen(model: model) }
                 NavigationLink("Dungeons") { DungeonScreen(model: model) }
                 NavigationLink("Boss battles") { BossScreen(model: model) }
@@ -112,8 +116,8 @@ private struct AppearanceScreen: View {
                 Picker("Class", selection: $draft.role) {
                     ForEach(CharacterClass.allCases) { Text($0.rawValue.capitalized).tag($0) }
                 }
-                .disabled(model.profile.characterLevel < 10)
-                if model.profile.characterLevel < 10 {
+                .disabled(model.profile.lifetimeLevel < 10)
+                if model.profile.lifetimeLevel < 10 {
                     Text("Classes unlock at level 10.").foregroundStyle(.secondary)
                 }
             }
@@ -123,7 +127,7 @@ private struct AppearanceScreen: View {
         .toolbar {
             Button("Save") {
                 model.changeGame { profile in
-                    if draft.role != profile.game.appearance.role && profile.characterLevel < 10 { throw GameError.classLevel }
+                    if draft.role != profile.game.appearance.role && profile.lifetimeLevel < 10 { throw GameError.classLevel }
                     profile.game.appearance = draft
                 }
             }

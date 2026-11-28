@@ -48,3 +48,5 @@ Pet tests cover the starter unlock, companion-only bond, stage thresholds and na
 Housing tests cover idempotent receipts, spent gold, placement bounds and overlap for two-tile pieces, owned-copy limits, comfort, storing pieces, locked and level-gated decorations, tier upgrades, earned decorations staying owned, backups and rejection of over-placed backups.
 
 Collection log tests cover best-known dates from regions, achievements and receipts, permanence after reversal, excluded pets and consumables, unique entry IDs, single-payment completion milestones, ignored retired keys and backups.
+
+Prestige tests cover the level requirement, idempotent prestige, cycle and lifetime levels, unchanged ledger XP, rank cosmetics, rank names, same-day undo, cycle-scaled dungeons, backups and rejection of decreasing prestige history.

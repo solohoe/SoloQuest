@@ -26,7 +26,7 @@ struct WidgetQuestData {
         day = QuestDay(date, calendar: calendar)
         name = profile.displayName
         appearance = profile.game.appearance
-        level = LevelCurve.level(for: profile.progression.xp, scale: profile.progression.settings.curveScale)
+        level = profile.characterLevel
         health = profile.survivalEnabled ? profile.progression.health : nil
         let today = day
         let book = profile.questBook

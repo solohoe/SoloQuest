@@ -73,7 +73,7 @@ extension Profile {
                 .map { DungeonSlot(taskID: $0.id, day: day) }
         }
         let count = cadence == .daily ? 3 : 5
-        let level = LevelCurve.level(for: progression.xp, scale: progression.settings.curveScale)
+        let level = characterLevel
         let estimated = slots.count * rules.questDamage
         let focusBudget = rules.focusDamagePerMinute * min(30, rules.dailyFocusCap) * (remaining + 1)
         let raw = max(count * 10, max(estimated, focusBudget) * (55 + level / 4) / 100)

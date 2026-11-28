@@ -31,7 +31,7 @@ struct HomeScreen: View {
                     LabeledContent(next.name, value: "\(next.columns) × \(next.rows) tiles")
                     LabeledContent("Requirement", value: "Level \(next.level) · \(next.price.formatted()) gold")
                     Button("Upgrade home", systemImage: "hammer") { upgrading = true }
-                        .disabled(profile.characterLevel < next.level || profile.availableGold < next.price)
+                        .disabled(profile.lifetimeLevel < next.level || profile.availableGold < next.price)
                 }
             }
             Section("Decorations") {

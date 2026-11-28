@@ -71,6 +71,16 @@ struct Gear: Identifiable {
               description: "The lantern-lit sky above the Lantern Vault.", price: nil, unlock: nil),
         .init(id: "starfall-sky", name: "Starfall Sky", slot: .background, rarity: .legendary, color: "purple",
               description: "The view from Starfall Summit.", price: nil, unlock: nil),
+        .init(id: "laurel-bronze", name: "Bronze Laurel", slot: .accessory, rarity: .uncommon, color: "brown",
+              description: "Worn by adventurers who chose to begin again.", price: nil, unlock: nil),
+        .init(id: "laurel-silver", name: "Silver Laurel", slot: .accessory, rarity: .rare, color: "paper",
+              description: "A second prestige, polished bright.", price: nil, unlock: nil),
+        .init(id: "laurel-gold", name: "Gold Laurel", slot: .accessory, rarity: .epic, color: "gold",
+              description: "A third prestige, earned through long practice.", price: nil, unlock: nil),
+        .init(id: "laurel-platinum", name: "Platinum Laurel", slot: .accessory, rarity: .legendary, color: "purple",
+              description: "A fourth prestige, rare among adventurers.", price: nil, unlock: nil),
+        .init(id: "starlit-mantle", name: "Starlit Mantle", slot: .cape, rarity: .mythic, color: "night",
+              description: "A mantle of night sky for a fifth prestige.", price: nil, unlock: nil),
         .init(id: "starstone", name: "Starstone", slot: .collectible, rarity: .rare, color: "blue",
               description: "A small keepsake earned with your first focus session.", price: nil, unlock: .achievement("focus")),
         .init(id: "carving", name: "River Carving", slot: .collectible, rarity: .uncommon, color: "brown",
@@ -151,7 +161,7 @@ struct BossProgress {
 }
 
 enum AchievementMetric: String, Codable, CaseIterable, Identifiable {
-    case quests, focusMinutes, sessions, streak, skillLevel, allSkills, boss, yearly, revival, realRewards, regions, petStage, comfort
+    case quests, focusMinutes, sessions, streak, skillLevel, allSkills, boss, yearly, revival, realRewards, regions, petStage, comfort, prestige
     var id: Self { self }
     var title: String {
         switch self {
@@ -168,6 +178,7 @@ enum AchievementMetric: String, Codable, CaseIterable, Identifiable {
         case .regions: "World regions reached"
         case .petStage: "Highest pet stage"
         case .comfort: "Home comfort"
+        case .prestige: "Prestige rank"
         }
     }
 }
@@ -204,7 +215,9 @@ struct AchievementRule: Codable, Equatable, Identifiable {
         .init(id: "worldwalker", name: "World Walker", icon: "globe", metric: .regions, target: 6, hidden: true),
         .init(id: "evolution", name: "First Evolution", icon: "pawprint", metric: .petStage, target: 2),
         .init(id: "bestfriends", name: "Best Friends", icon: "pawprint.fill", metric: .petStage, target: 4),
-        .init(id: "cozy", name: "Cozy Home", icon: "house", metric: .comfort, target: 30)
+        .init(id: "cozy", name: "Cozy Home", icon: "house", metric: .comfort, target: 30),
+        .init(id: "freshstart", name: "Fresh Start", icon: "arrow.counterclockwise", metric: .prestige, target: 1),
+        .init(id: "starlit", name: "Starlit", icon: "moon.stars", metric: .prestige, target: 5, hidden: true)
     ]
 }
 
@@ -246,6 +259,7 @@ struct Gameplay: Codable, Equatable {
     var companionLog: [CompanionChange]?
     var home: HomeState?
     var collectionLog: [String: Date]?
+    var prestige: [PrestigeEntry]?
 
     var spent: Int { purchases.reduce(0) { $0 + $1.price } + (realRewards?.spent ?? 0) }
     var achievements: [AchievementRule] { AchievementRule.builtIn + customAchievements }

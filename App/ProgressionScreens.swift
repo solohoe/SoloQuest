@@ -6,10 +6,14 @@ struct ProgressionSummary: View {
     var body: some View {
         let progression = model.profile.progression
         let scale = progression.settings.curveScale
-        let level = LevelCurve.level(for: progression.xp, scale: scale)
+        let level = model.profile.characterLevel
         Section("Progression") {
             LabeledContent("Character level", value: level.formatted())
-            XPProgress(xp: progression.xp, scale: scale)
+            XPProgress(xp: model.profile.cycleXP, scale: scale)
+            if model.profile.prestigeRank > 0 {
+                LabeledContent("Prestige", value: PrestigeRules.name(model.profile.prestigeRank))
+                LabeledContent("Lifetime level", value: model.profile.lifetimeLevel.formatted())
+            }
             LabeledContent("Gold", value: model.profile.availableGold.formatted())
             LabeledContent("Current streak", value: progression.currentStreak.formatted())
             LabeledContent("Best streak", value: progression.bestStreak.formatted())

@@ -138,6 +138,9 @@ extension Profile {
         case .some(.skill): return "Reach level 99 in a skill"
         case nil:
             if item.id == "dungeon-charm" { return "Win a dungeon" }
+            if let rank = PrestigeRules.cosmetics.first(where: { $0.value == item.id })?.key {
+                return "Reach prestige rank \(PrestigeRules.name(rank))"
+            }
             if let region = WorldRegion.catalog.first(where: { $0.keepsake == item.id }) { return "Reach " + region.name }
             return "Found while adventuring"
         }

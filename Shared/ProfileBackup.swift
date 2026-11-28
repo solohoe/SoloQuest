@@ -253,6 +253,9 @@ struct ProfileBackup: Codable {
                 try check(placed.count <= game.inventory["decor-" + id, default: 0])
             }
         }
+        let prestige = game.prestige ?? []
+        try check(unique(prestige.map(\.id)) && prestige.allSatisfy { $0.xp >= 0 && (1...99).contains($0.level) })
+        try check(zip(prestige, prestige.dropFirst()).allSatisfy { $0.xp <= $1.xp && $0.date <= $1.date })
         let collection = game.collectionLog ?? [:]
         try check(collection.count <= 10_000 && collection.keys.allSatisfy { !$0.isEmpty && $0.count <= 128 })
         let companions = game.companionLog ?? []
