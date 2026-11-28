@@ -17,7 +17,7 @@ targets:
       Release: Config/AppRelease.xcconfig
     settings:
       base:
-        PRODUCT_BUNDLE_IDENTIFIER: com.soloquest.personal
+        PRODUCT_BUNDLE_IDENTIFIER: com.solohoe.soloquest
         INFOPLIST_FILE: Config/App.plist
         ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
       configs:
@@ -34,7 +34,7 @@ targets:
       Release: Config/WidgetRelease.xcconfig
     settings:
       base:
-        PRODUCT_BUNDLE_IDENTIFIER: com.soloquest.personal.widgets
+        PRODUCT_BUNDLE_IDENTIFIER: com.solohoe.soloquest.widgets
         APPLICATION_EXTENSION_API_ONLY: YES
         INFOPLIST_FILE: Config/Widgets.plist
       configs:
@@ -46,7 +46,7 @@ targets:
     sources: [Tests]
     settings:
       base:
-        PRODUCT_BUNDLE_IDENTIFIER: com.soloquest.personal.tests
+        PRODUCT_BUNDLE_IDENTIFIER: com.solohoe.soloquest.tests
         GENERATE_INFOPLIST_FILE: YES
     dependencies:
       - target: SoloQuest
@@ -56,7 +56,7 @@ targets:
     sources: [UITests]
     settings:
       base:
-        PRODUCT_BUNDLE_IDENTIFIER: com.soloquest.personal.uitests
+        PRODUCT_BUNDLE_IDENTIFIER: com.solohoe.soloquest.uitests
         GENERATE_INFOPLIST_FILE: YES
     dependencies:
       - target: SoloQuest

@@ -19,6 +19,7 @@
 ## Ecosystem and release
 
 - Added optional Calendar export of time blocks, read-only Calendar events and Reminders import with explicit ownership.
+- Added a free unsigned iPhone build for sideloading and moved to unique app and App Group identifiers.
 
 ## Advanced productivity expansion
 

@@ -64,7 +64,7 @@ enum StoreError: Error {
 }
 
 struct ProfileStore: Sendable {
-    static let groupID = "group.com.soloquest.personal"
+    static let groupID = "group.com.solohoe.soloquest"
 
     let folder: URL
 

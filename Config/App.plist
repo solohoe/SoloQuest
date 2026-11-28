@@ -12,7 +12,7 @@
     <key>CFBundleVersion</key><string>$(CURRENT_PROJECT_VERSION)</string>
     <key>CFBundleURLTypes</key>
     <array><dict>
-        <key>CFBundleURLName</key><string>com.soloquest.personal.navigation</string>
+        <key>CFBundleURLName</key><string>com.solohoe.soloquest.navigation</string>
         <key>CFBundleURLSchemes</key><array><string>soloquest</string></array>
     </dict></array>
     <key>NSCalendarsFullAccessUsageDescription</key><string>SoloQuest adds your time blocks to the calendar you choose and shows your events next to your plan.</string>

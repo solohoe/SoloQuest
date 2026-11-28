@@ -1,0 +1,46 @@
+name: Free iPhone Build
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: soloquest-sideload
+  cancel-in-progress: true
+
+jobs:
+  device-build:
+    runs-on: macos-15
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Generate project
+        run: |
+          xcodebuild -version
+          brew list --versions xcodegen || brew install xcodegen
+          xcodegen generate
+      - name: Build for iPhone without signing
+        run: |
+          set -o pipefail
+          xcodebuild build -project SoloQuest.xcodeproj -scheme SoloQuest -configuration Release \
+            -sdk iphoneos -destination 'generic/platform=iOS' -derivedDataPath DerivedData \
+            CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" CODE_SIGN_ENTITLEMENTS="" \
+            CURRENT_PROJECT_VERSION="$GITHUB_RUN_NUMBER" | tee xcodebuild.log
+      - name: Package unsigned IPA
+        run: |
+          set -euo pipefail
+          app="DerivedData/Build/Products/Release-iphoneos/SoloQuest.app"
+          test -d "$app/PlugIns/SoloQuestWidgets.appex"
+          mkdir -p ipa/Payload
+          cp -R "$app" ipa/Payload/
+          (cd ipa && zip -qry ../SoloQuest-unsigned.ipa Payload)
+          ls -lh SoloQuest-unsigned.ipa
+      - uses: actions/upload-artifact@v4
+        with:
+          name: SoloQuest-free-iphone-build
+          path: SoloQuest-unsigned.ipa
+          if-no-files-found: error
+          retention-days: 14
