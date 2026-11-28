@@ -2,7 +2,7 @@
 
 ## Long-term progression, milestone 2
 
-Added a collection log covering gear, keepsakes, every pet stage, decorations, world regions and built-in achievements, with counts per category, recently found items, hints for missing entries and hidden achievements kept secret. Each entry records when it was first found, using the achievement unlock date, region arrival day, pet stage day or purchase receipt when available. The log is permanent, so a later reversal of the underlying progress keeps its history. Collection rewards at 25, 50, 75 and 100 percent are keyed by threshold and pay once. Skill capes are excluded so the total doesn't change when skills are added. The log is under Character. Schema 24 adds only the first-found dates. Simulator verification is pending.
+Added a collection log covering gear, keepsakes, every pet stage, decorations, world regions and built-in achievements, with counts per category, recently found items, hints for missing entries and hidden achievements kept secret. Each entry records when it was first found, using the achievement unlock date, region arrival day, pet stage day or purchase receipt when available. The log is permanent, so a later reversal of the underlying progress keeps its history. Collection rewards at 25, 50, 75 and 100 percent are keyed by threshold and pay once. Skill capes are excluded so the total doesn't change when skills are added. The log is under Character. Schema 24 adds only the first-found dates. [Simulator run 30](https://github.com/solohoe/SoloQuest/actions/runs/46092428934) compiled the app and widgets, passed 81 unit and 2 UI tests, and uploaded the simulator artifact.
 
 ## Long-term progression, milestone 1
 
