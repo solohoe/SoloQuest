@@ -28,8 +28,11 @@ struct LiveCharacterPortrait: View {
     @State private var reaction: PortraitPose?
 
     var body: some View {
-        PixelPortrait(appearance: profile.game.appearance, gear: profile.equippedGear, pose: currentPose,
-                      petStage: profile.activePetStage)
+        CharacterStage(appearance: profile.game.appearance, gear: profile.equippedGear,
+                       motion: CharacterMotion(currentPose), petID: profile.activeCompanionID,
+                       petStage: profile.activePetStage)
+            .frame(height: 320)
+            .clipShape(.rect(cornerRadius: 12))
             .onChange(of: profile.progression.health) { previous, current in
                 if profile.survivalEnabled {
                     if previous == 0 && current > 0 { reaction = .reviving }
@@ -105,21 +108,29 @@ struct CharacterScreen: View {
 private struct AppearanceScreen: View {
     @ObservedObject var model: ProfileModel
     @State private var draft = Appearance()
-    @State private var pose: PortraitPose = .idle
+    @State private var motion: CharacterMotion = .idle
+    @State private var preview = true
 
     var body: some View {
         Form {
             Section {
-                PixelPortrait(appearance: draft, gear: model.profile.equippedGear, pose: pose)
-                Picker("Preview animation", selection: $pose) {
-                    ForEach(PortraitPose.allCases) { Text($0.rawValue.capitalized).tag($0) }
+                CharacterStage(appearance: draft, gear: preview ? model.profile.equippedGear : [:], motion: motion)
+                    .frame(height: 300)
+                    .listRowInsets(EdgeInsets())
+                Picker("Animation", selection: $motion) {
+                    ForEach(CharacterMotion.allCases) { Text($0.title).tag($0) }
                 }
+                Toggle("Show equipment", isOn: $preview)
             }
             Section("Appearance") {
-                options("Skin tone", values: ["paper", "honey", "umber"], choice: $draft.skin)
-                options("Hair color", values: ["brown", "night", "red", "gold"], choice: $draft.hair)
-                options("Hair style", values: ["Short", "Long", "Tuft"], choice: $draft.hairstyle)
-                options("Clothing color", values: ["green", "blue", "purple", "red", "gold"], choice: $draft.clothes)
+                options("Skin tone", values: ["paper", "honey", "olive", "umber", "ebony"], choice: $draft.skin)
+                options("Hair color", values: ["brown", "night", "red", "gold", "grey", "white"], choice: $draft.hair)
+                options("Hair style", values: ["Short", "Long", "Tuft", "Ponytail", "Bald"], choice: $draft.hairstyle)
+                Picker("Facial hair", selection: Binding(get: { draft.beard ?? "None" },
+                                                         set: { draft.beard = $0 == "None" ? nil : $0 })) {
+                    ForEach(["None", "Moustache", "Goatee", "Full beard"], id: \.self) { Text($0).tag($0) }
+                }
+                options("Clothing color", values: ["green", "blue", "purple", "red", "gold", "brown"], choice: $draft.clothes)
                 Picker("Class", selection: $draft.role) {
                     ForEach(CharacterClass.allCases) { Text($0.rawValue.capitalized).tag($0) }
                 }
@@ -155,6 +166,7 @@ private struct EquipmentScreen: View {
     var body: some View {
         List {
             LiveCharacterPortrait(profile: model.profile)
+                .listRowInsets(EdgeInsets())
             ForEach(GearSlot.allCases.filter(\.equippable)) { slot in
                 if let gear = model.profile.equippedGear[slot] {
                     NavigationLink {
@@ -244,7 +256,9 @@ private struct GearDetailScreen: View {
         let previewGear = item.slot.equippable ? profile.equippedGear.merging([item.slot: item]) { _, new in new } : profile.equippedGear
         List {
             if item.slot.equippable {
-                PixelPortrait(appearance: profile.game.appearance, gear: previewGear, pose: .idle)
+                CharacterStage(appearance: profile.game.appearance, gear: previewGear)
+                    .frame(height: 280)
+                    .listRowInsets(EdgeInsets())
             }
             Section {
                 Label(item.rarity.rawValue.capitalized + " " + item.slot.title.lowercased(), systemImage: gearIcon(item.slot))

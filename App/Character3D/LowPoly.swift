@@ -28,13 +28,21 @@ enum LowPoly {
     /// An n-sided prism or frustum along y, useful for rounded shields, ground and wizard hats.
     static func prism(sides: Int, _ y0: Float, _ y1: Float, bottomRadius: Float, topRadius: Float,
                       at center: Point = .zero, rotation: Float = 0) -> [Triangle] {
-        let ring: (Float, Float) -> [Point] = { y, radius in
+        oval(sides: sides, y0, y1, bottom: [bottomRadius, bottomRadius], top: [topRadius, topRadius],
+             at: center, rotation: rotation)
+    }
+
+    /// A faceted, tapered oval along y with separate x and z radii. Limbs, torsos and heads use eight sides
+    /// with a flat face toward the front, which gives the angular but not boxy look of classic low-poly models.
+    static func oval(sides: Int = 8, _ y0: Float, _ y1: Float, bottom: SIMD2<Float>, top: SIMD2<Float>,
+                     at center: Point = .zero, rotation: Float = .pi / 8, topShift: SIMD2<Float> = .zero) -> [Triangle] {
+        let ring: (Float, SIMD2<Float>, SIMD2<Float>) -> [Point] = { y, radius, shift in
             (0..<sides).map { index in
                 let angle = rotation + Float(index) / Float(sides) * 2 * .pi
-                return Point(cos(angle) * radius, y, sin(angle) * radius) + center
+                return Point(cos(angle) * radius.x + shift.x, y, sin(angle) * radius.y + shift.y) + center
             }
         }
-        let corners = ring(y0, bottomRadius) + ring(y1, topRadius)
+        let corners = ring(y0, bottom, .zero) + ring(y1, top, topShift)
         var quads: [[Int]] = [Array(0..<sides), Array(sides..<(2 * sides))]
         for index in 0..<sides {
             let next = (index + 1) % sides

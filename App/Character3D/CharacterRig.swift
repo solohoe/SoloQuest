@@ -105,7 +105,7 @@ final class CharacterRig {
         head.position = [0, 0.56, 0]
         for (shoulder, elbow, hand, side) in [(shoulderL, elbowL, handL, Float(-1)), (shoulderR, elbowR, handR, Float(1))] {
             torso.addChild(shoulder)
-            shoulder.position = [0.235 * side, 0.47, 0]
+            shoulder.position = [0.25 * side, 0.46, 0]
             shoulder.addChild(elbow)
             elbow.position = [0, -0.30, 0]
             elbow.addChild(hand)
@@ -128,15 +128,15 @@ final class CharacterRig {
         let legColor = legItem?.color ?? "trousers"
 
         // Torso, neck and belt.
-        torso.addChild(LowPoly.part("neck", LowPoly.block(0.48, 0.58, size: [0.1, 0.1]), color: skin))
+        torso.addChild(LowPoly.part("neck", Self.roundBlock(0.48, 0.58, size: [0.1, 0.1]), color: skin))
         addChest(style: chestStyle, color: chestColor, tier: chestItem.map(EquipmentStyle.tier) ?? 0)
         let pelvisColor = legStyle == "robeBottom" ? legColor : (legStyle == "trousers" ? legColor : "belt")
-        torso.addChild(LowPoly.part("pelvis", LowPoly.box(-0.10, 0.08, bottom: [0.31, 0.19], top: [0.30, 0.18]),
+        torso.addChild(LowPoly.part("pelvis", Self.round(-0.10, 0.08, bottom: [0.31, 0.19], top: [0.30, 0.18]),
                                     color: Palette.color(pelvisColor), metal: Palette.isMetal(pelvisColor)))
-        torso.addChild(LowPoly.part("belt", LowPoly.block(0.05, 0.10, size: [0.315, 0.195]), color: Palette.color("belt")))
+        torso.addChild(LowPoly.part("belt", Self.roundBlock(0.05, 0.10, size: [0.315, 0.195]), color: Palette.color("belt")))
 
         // Head, face and hair.
-        head.addChild(LowPoly.part("head", LowPoly.box(0, 0.27, bottom: [0.16, 0.18], top: [0.21, 0.23],
+        head.addChild(LowPoly.part("head", Self.round(0, 0.27, bottom: [0.16, 0.18], top: [0.21, 0.23],
                                                        topShift: [0, -0.01]), color: skin))
         head.addChild(LowPoly.part("nose", LowPoly.box(0.09, 0.15, bottom: [0.04, 0.05], top: [0.025, 0.02],
                                                        at: [0, 0, 0.1], topShift: [0, -0.01]), color: skin))
@@ -165,17 +165,17 @@ final class CharacterRig {
         let sleeveColor = chestStyle == "tunic" ? shirt : chestColor
         let sleeveMetal = Palette.isMetal(sleeveColor)
         for (shoulder, elbow, hand) in [(shoulderL, elbowL, handL), (shoulderR, elbowR, handR)] {
-            shoulder.addChild(LowPoly.part("upperArm", LowPoly.box(-0.30, 0.02, bottom: [0.095, 0.105], top: [0.12, 0.13]),
+            shoulder.addChild(LowPoly.part("upperArm", Self.round(-0.30, 0.03, bottom: [0.105, 0.115], top: [0.135, 0.145]),
                                            color: Palette.color(sleeveColor), metal: sleeveMetal))
             let forearmColor = chestStyle == "platebody" || chestStyle == "robeTop" ? sleeveColor : nil
             let forearmTriangles = chestStyle == "robeTop"
-                ? LowPoly.box(-0.27, 0, bottom: [0.13, 0.14], top: [0.1, 0.11])
-                : LowPoly.box(-0.27, 0, bottom: [0.08, 0.09], top: [0.095, 0.105])
+                ? Self.round(-0.27, 0, bottom: [0.14, 0.15], top: [0.11, 0.12])
+                : Self.round(-0.27, 0, bottom: [0.085, 0.095], top: [0.105, 0.115])
             elbow.addChild(LowPoly.part("forearm", forearmTriangles,
                                         color: forearmColor.map(Palette.color) ?? skin, metal: forearmColor.map(Palette.isMetal) ?? false))
-            hand.addChild(LowPoly.part("hand", LowPoly.box(-0.10, 0, bottom: [0.065, 0.05], top: [0.08, 0.075]), color: skin))
+            hand.addChild(LowPoly.part("hand", Self.round(-0.10, 0, bottom: [0.065, 0.05], top: [0.08, 0.075]), color: skin))
             if chestStyle == "platebody" {
-                shoulder.addChild(LowPoly.part("pauldron", LowPoly.box(-0.08, 0.07, bottom: [0.15, 0.15], top: [0.12, 0.12]),
+                shoulder.addChild(LowPoly.part("pauldron", Self.round(-0.08, 0.07, bottom: [0.15, 0.15], top: [0.12, 0.12]),
                                                color: Palette.highlight(chestColor), metal: true))
             }
         }
@@ -188,7 +188,7 @@ final class CharacterRig {
             knee.addChild(LowPoly.part("foot", LowPoly.box(-0.46, -0.40, bottom: [0.11, 0.25], top: [0.11, 0.2],
                                                            at: [0, 0, 0.045]), color: Palette.color(boots?.color ?? "shoes")))
             if let boots {
-                knee.addChild(LowPoly.part("bootShaft", LowPoly.block(-0.42, -0.26, size: [0.125, 0.135]),
+                knee.addChild(LowPoly.part("bootShaft", Self.roundBlock(-0.42, -0.26, size: [0.125, 0.135]),
                                            color: Palette.color(boots.color)))
             }
         }
@@ -199,31 +199,41 @@ final class CharacterRig {
         if let weapon = gear[.weapon] { addWeapon(weapon) }
     }
 
+    /// Rounds a box-sized part into a faceted oval of about the same footprint.
+    private static func round(_ y0: Float, _ y1: Float, bottom: SIMD2<Float>, top: SIMD2<Float>,
+                              at center: LowPoly.Point = .zero, topShift: SIMD2<Float> = .zero) -> [T] {
+        LowPoly.oval(y0, y1, bottom: bottom * 0.54, top: top * 0.54, at: center, topShift: topShift)
+    }
+
+    private static func roundBlock(_ y0: Float, _ y1: Float, size: SIMD2<Float>, at center: LowPoly.Point = .zero) -> [T] {
+        Self.round(y0, y1, bottom: size, top: size, at: center)
+    }
+
     // MARK: Body clothing and armor
 
     private func addChest(style: String, color: String, tier: Int) {
         let base = Palette.color(color)
         switch style {
         case "platebody":
-            torso.addChild(LowPoly.part("chest", LowPoly.box(0.06, 0.51, bottom: [0.31, 0.2], top: [0.45, 0.24]),
+            torso.addChild(LowPoly.part("chest", Self.round(0.06, 0.51, bottom: [0.31, 0.2], top: [0.45, 0.24]),
                                         color: base, metal: true))
             torso.addChild(LowPoly.part("ridge", LowPoly.box(0.12, 0.46, bottom: [0.05, 0.02], top: [0.07, 0.02],
                                                              at: [0, 0, 0.115]), color: Palette.highlight(color), metal: true))
             if tier >= 3 {
-                torso.addChild(LowPoly.part("trim", LowPoly.block(0.47, 0.51, size: [0.46, 0.25]), color: Palette.color("trim"), metal: true))
+                torso.addChild(LowPoly.part("trim", Self.roundBlock(0.47, 0.51, size: [0.46, 0.25]), color: Palette.color("trim"), metal: true))
             }
         case "leatherBody":
-            torso.addChild(LowPoly.part("chest", LowPoly.box(0.06, 0.5, bottom: [0.3, 0.19], top: [0.43, 0.225]), color: base))
-            torso.addChild(LowPoly.part("collar", LowPoly.block(0.44, 0.5, size: [0.2, 0.2]), color: Palette.shade(color)))
+            torso.addChild(LowPoly.part("chest", Self.round(0.06, 0.5, bottom: [0.3, 0.19], top: [0.43, 0.225]), color: base))
+            torso.addChild(LowPoly.part("collar", Self.roundBlock(0.44, 0.5, size: [0.2, 0.2]), color: Palette.shade(color)))
             torso.addChild(LowPoly.part("strap", LowPoly.box(0.1, 0.48, bottom: [0.05, 0.21], top: [0.05, 0.235],
                                                              at: [0.05, 0, 0], topShift: [-0.12, 0]), color: Palette.color("belt")))
         case "robeTop":
-            torso.addChild(LowPoly.part("chest", LowPoly.box(-0.14, 0.5, bottom: [0.36, 0.22], top: [0.43, 0.23]), color: base))
-            torso.addChild(LowPoly.part("trim", LowPoly.block(-0.14, 0.5, size: [0.05, 0.235]),
+            torso.addChild(LowPoly.part("chest", Self.round(-0.14, 0.5, bottom: [0.36, 0.22], top: [0.43, 0.23]), color: base))
+            torso.addChild(LowPoly.part("trim", Self.roundBlock(-0.14, 0.5, size: [0.05, 0.235]),
                                         color: tier >= 3 ? Palette.color("trim") : Palette.highlight(color), metal: tier >= 3))
         default:
-            torso.addChild(LowPoly.part("chest", LowPoly.box(0.06, 0.5, bottom: [0.29, 0.18], top: [0.42, 0.22]), color: base))
-            torso.addChild(LowPoly.part("collar", LowPoly.box(0.46, 0.5, bottom: [0.16, 0.06], top: [0.18, 0.06],
+            torso.addChild(LowPoly.part("chest", Self.round(0.06, 0.5, bottom: [0.29, 0.18], top: [0.42, 0.22]), color: base))
+            torso.addChild(LowPoly.part("collar", Self.round(0.46, 0.5, bottom: [0.16, 0.06], top: [0.18, 0.06],
                                                               at: [0, 0, 0.09]), color: Palette.shade(color)))
         }
     }
@@ -234,27 +244,27 @@ final class CharacterRig {
         for (hip, knee) in [(hipL, kneeL), (hipR, kneeR)] {
             switch style {
             case "platelegs":
-                hip.addChild(LowPoly.part("thigh", LowPoly.box(-0.45, 0.02, bottom: [0.13, 0.14], top: [0.17, 0.18]), color: base, metal: true))
-                knee.addChild(LowPoly.part("shin", LowPoly.box(-0.40, 0.02, bottom: [0.12, 0.13], top: [0.135, 0.145]), color: base, metal: true))
+                hip.addChild(LowPoly.part("thigh", Self.round(-0.45, 0.02, bottom: [0.13, 0.14], top: [0.17, 0.18]), color: base, metal: true))
+                knee.addChild(LowPoly.part("shin", Self.round(-0.40, 0.02, bottom: [0.12, 0.13], top: [0.135, 0.145]), color: base, metal: true))
                 knee.addChild(LowPoly.part("kneeGuard", LowPoly.block(-0.04, 0.05, size: [0.1, 0.05]).map { tri in
                     (tri.0 + [0, 0, 0.07], tri.1 + [0, 0, 0.07], tri.2 + [0, 0, 0.07])
                 }, color: Palette.highlight(color), metal: true))
             case "chaps":
-                hip.addChild(LowPoly.part("thigh", LowPoly.box(-0.44, 0.02, bottom: [0.125, 0.135], top: [0.16, 0.17]), color: base))
-                knee.addChild(LowPoly.part("shin", LowPoly.box(-0.40, 0, bottom: [0.11, 0.12], top: [0.125, 0.135]),
+                hip.addChild(LowPoly.part("thigh", Self.round(-0.44, 0.02, bottom: [0.125, 0.135], top: [0.16, 0.17]), color: base))
+                knee.addChild(LowPoly.part("shin", Self.round(-0.40, 0, bottom: [0.11, 0.12], top: [0.125, 0.135]),
                                            color: Palette.shade(color)))
             case "robeBottom":
-                knee.addChild(LowPoly.part("shin", LowPoly.box(-0.40, 0, bottom: [0.1, 0.11], top: [0.115, 0.125]),
+                knee.addChild(LowPoly.part("shin", Self.round(-0.40, 0, bottom: [0.1, 0.11], top: [0.115, 0.125]),
                                            color: Palette.color("trousers")))
             default:
-                hip.addChild(LowPoly.part("thigh", LowPoly.box(-0.44, 0.02, bottom: [0.12, 0.13], top: [0.155, 0.165]), color: base, metal: metal))
-                knee.addChild(LowPoly.part("shin", LowPoly.box(-0.40, 0, bottom: [0.105, 0.115], top: [0.12, 0.13]), color: base, metal: metal))
+                hip.addChild(LowPoly.part("thigh", Self.round(-0.44, 0.02, bottom: [0.12, 0.13], top: [0.155, 0.165]), color: base, metal: metal))
+                knee.addChild(LowPoly.part("shin", Self.round(-0.40, 0, bottom: [0.105, 0.115], top: [0.12, 0.13]), color: base, metal: metal))
             }
         }
         if style == "robeBottom" {
-            hips.addChild(LowPoly.part("skirt", LowPoly.box(-0.86, 0.06, bottom: [0.44, 0.34], top: [0.32, 0.2]), color: base))
+            hips.addChild(LowPoly.part("skirt", Self.round(-0.86, 0.06, bottom: [0.44, 0.34], top: [0.32, 0.2]), color: base))
             if tier >= 3 {
-                hips.addChild(LowPoly.part("hem", LowPoly.block(-0.86, -0.8, size: [0.45, 0.35]), color: Palette.color("trim"), metal: true))
+                hips.addChild(LowPoly.part("hem", Self.roundBlock(-0.86, -0.8, size: [0.45, 0.35]), color: Palette.color("trim"), metal: true))
             }
         }
     }
@@ -267,17 +277,17 @@ final class CharacterRig {
         case "Bald":
             return
         case "Long":
-            head.addChild(LowPoly.part("hair", LowPoly.box(0.17, 0.31, bottom: [0.225, 0.245], top: [0.2, 0.22], at: [0, 0, -0.008]), color: hair))
-            head.addChild(LowPoly.part("hairBack", LowPoly.box(-0.2, 0.25, bottom: [0.25, 0.08], top: [0.225, 0.08], at: [0, 0, -0.1]), color: hair))
+            head.addChild(LowPoly.part("hair", Self.round(0.17, 0.31, bottom: [0.225, 0.245], top: [0.2, 0.22], at: [0, 0, -0.008]), color: hair))
+            head.addChild(LowPoly.part("hairBack", Self.round(-0.2, 0.25, bottom: [0.25, 0.08], top: [0.225, 0.08], at: [0, 0, -0.1]), color: hair))
         case "Tuft":
-            head.addChild(LowPoly.part("hair", LowPoly.box(0.2, 0.29, bottom: [0.22, 0.24], top: [0.18, 0.2], at: [0, 0, -0.008]), color: hair))
+            head.addChild(LowPoly.part("hair", Self.round(0.2, 0.29, bottom: [0.22, 0.24], top: [0.18, 0.2], at: [0, 0, -0.008]), color: hair))
             head.addChild(LowPoly.part("tuft", LowPoly.box(0.28, 0.38, bottom: [0.08, 0.1], top: [0.0, 0.0], at: [0, 0, 0.02], topShift: [0.02, 0.04]), color: hair))
         case "Ponytail":
-            head.addChild(LowPoly.part("hair", LowPoly.box(0.17, 0.3, bottom: [0.225, 0.245], top: [0.2, 0.22], at: [0, 0, -0.008]), color: hair))
-            head.addChild(LowPoly.part("tail", LowPoly.box(-0.12, 0.2, bottom: [0.04, 0.04], top: [0.07, 0.07], at: [0, 0, -0.14]), color: hair))
+            head.addChild(LowPoly.part("hair", Self.round(0.17, 0.3, bottom: [0.225, 0.245], top: [0.2, 0.22], at: [0, 0, -0.008]), color: hair))
+            head.addChild(LowPoly.part("tail", Self.round(-0.12, 0.2, bottom: [0.04, 0.04], top: [0.07, 0.07], at: [0, 0, -0.14]), color: hair))
         default:
-            head.addChild(LowPoly.part("hair", LowPoly.box(0.19, 0.3, bottom: [0.222, 0.242], top: [0.2, 0.22], at: [0, 0, -0.008]), color: hair))
-            head.addChild(LowPoly.part("hairBack", LowPoly.box(0.06, 0.2, bottom: [0.22, 0.06], top: [0.222, 0.07], at: [0, 0, -0.095]), color: hair))
+            head.addChild(LowPoly.part("hair", Self.round(0.19, 0.3, bottom: [0.222, 0.242], top: [0.2, 0.22], at: [0, 0, -0.008]), color: hair))
+            head.addChild(LowPoly.part("hairBack", Self.round(0.06, 0.2, bottom: [0.22, 0.06], top: [0.222, 0.07], at: [0, 0, -0.095]), color: hair))
         }
         head.addChild(LowPoly.part("brows", LowPoly.block(0.19, 0.205, size: [0.14, 0.012]).map { tri in
             (tri.0 + [0, 0, 0.112], tri.1 + [0, 0, 0.112], tri.2 + [0, 0, 0.112])
@@ -307,7 +317,7 @@ final class CharacterRig {
         let tier = EquipmentStyle.tier(item)
         switch EquipmentStyle.style(item) {
         case "fullHelm":
-            head.addChild(LowPoly.part("helm", LowPoly.box(-0.015, 0.31, bottom: [0.2, 0.22], top: [0.235, 0.255]), color: base, metal: true))
+            head.addChild(LowPoly.part("helm", Self.round(-0.015, 0.31, bottom: [0.2, 0.22], top: [0.235, 0.255]), color: base, metal: true))
             head.addChild(LowPoly.part("visor", LowPoly.block(0.145, 0.175, size: [0.17, 0.02], at: [0, 0, 0.125]), color: Palette.color("night")))
             head.addChild(LowPoly.part("crest", LowPoly.box(0.29, 0.34, bottom: [0.03, 0.22], top: [0.02, 0.18]), color: Palette.highlight(color), metal: true))
             if tier >= 3 {
@@ -315,9 +325,18 @@ final class CharacterRig {
                                            color: Palette.color(tier >= 5 ? "trim" : "plume")))
             }
         case "coif":
-            head.addChild(LowPoly.part("coif", LowPoly.box(-0.04, 0.3, bottom: [0.23, 0.25], top: [0.22, 0.24], at: [0, 0, -0.01]), color: base))
+            head.addChild(LowPoly.part("coif", Self.round(0.19, 0.31, bottom: [0.235, 0.255], top: [0.2, 0.22], at: [0, 0, -0.008]), color: base))
+            head.addChild(LowPoly.part("coifBack", LowPoly.box(-0.06, 0.22, bottom: [0.25, 0.1], top: [0.24, 0.1], at: [0, 0, -0.085]), color: base))
+            for side: Float in [-1, 1] {
+                head.addChild(LowPoly.part("coifSide", LowPoly.box(-0.06, 0.22, bottom: [0.035, 0.2], top: [0.035, 0.2], at: [0.112 * side, 0, 0]), color: base))
+            }
+            head.addChild(LowPoly.part("coifNeck", Self.round(-0.09, 0.0, bottom: [0.3, 0.28], top: [0.24, 0.24]), color: Palette.shade(color)))
         case "hood":
-            head.addChild(LowPoly.part("hood", LowPoly.box(-0.05, 0.33, bottom: [0.25, 0.26], top: [0.12, 0.16], at: [0, 0, -0.015], topShift: [0, -0.04]), color: base))
+            head.addChild(LowPoly.part("hood", Self.round(0.17, 0.35, bottom: [0.25, 0.26], top: [0.12, 0.16], at: [0, 0, -0.02], topShift: [0, -0.05]), color: base))
+            head.addChild(LowPoly.part("hoodBack", LowPoly.box(-0.08, 0.22, bottom: [0.27, 0.1], top: [0.25, 0.1], at: [0, 0, -0.09]), color: base))
+            for side: Float in [-1, 1] {
+                head.addChild(LowPoly.part("hoodSide", LowPoly.box(-0.08, 0.22, bottom: [0.04, 0.22], top: [0.04, 0.21], at: [0.12 * side, 0, 0]), color: base))
+            }
         case "wizardHat":
             head.addChild(LowPoly.part("brim", LowPoly.prism(sides: 8, 0.24, 0.265, bottomRadius: 0.21, topRadius: 0.2), color: base))
             head.addChild(LowPoly.part("cone", LowPoly.prism(sides: 6, 0.265, 0.6, bottomRadius: 0.12, topRadius: 0.0, at: [0, 0, -0.03]),
@@ -338,7 +357,7 @@ final class CharacterRig {
             head.addChild(LowPoly.part("crown", LowPoly.prism(sides: 8, 0.26, 0.36, bottomRadius: 0.13, topRadius: 0.11), color: base))
             head.addChild(LowPoly.part("band", LowPoly.prism(sides: 8, 0.26, 0.29, bottomRadius: 0.135, topRadius: 0.13), color: Palette.color("red")))
         default:
-            head.addChild(LowPoly.part("cap", LowPoly.box(0.2, 0.32, bottom: [0.235, 0.255], top: [0.19, 0.21], at: [0, 0, -0.005]), color: base, metal: metal))
+            head.addChild(LowPoly.part("cap", Self.round(0.2, 0.32, bottom: [0.235, 0.255], top: [0.19, 0.21], at: [0, 0, -0.005]), color: base, metal: metal))
             head.addChild(LowPoly.part("capPeak", LowPoly.box(0.2, 0.225, bottom: [0.2, 0.08], top: [0.2, 0.06], at: [0, 0, 0.14]), color: Palette.shade(color)))
         }
     }
@@ -358,7 +377,7 @@ final class CharacterRig {
         let color = item.color
         let vambrace = EquipmentStyle.style(item) == "vambraces"
         for (elbow, hand) in [(elbowL, handL), (elbowR, handR)] {
-            hand.addChild(LowPoly.part("glove", LowPoly.box(-0.105, 0.005, bottom: [0.075, 0.06], top: [0.09, 0.085]),
+            hand.addChild(LowPoly.part("glove", Self.round(-0.105, 0.005, bottom: [0.075, 0.06], top: [0.09, 0.085]),
                                        color: Palette.color(color)))
             elbow.addChild(LowPoly.part(vambrace ? "vambrace" : "cuff",
                                         LowPoly.box(-0.27, vambrace ? -0.06 : -0.2, bottom: [0.105, 0.115], top: [0.11, 0.12]),
@@ -474,7 +493,7 @@ final class CharacterRig {
                     pet.addChild(LowPoly.part("paw", LowPoly.block(0, 0.13, size: [0.04, 0.04], at: [0.05 * side, 0, z]), color: Palette.color("night")))
                 }
             }
-            pet.addChild(LowPoly.part("tail", LowPoly.box(0.18, 0.26, bottom: [0.07, 0.07], top: [0.03, 0.03], at: [0, 0, -0.18], topShift: [0, -0.2]),
+            pet.addChild(LowPoly.part("tail", Self.round(0.18, 0.26, bottom: [0.07, 0.07], top: [0.03, 0.03], at: [0, 0, -0.18], topShift: [0, -0.2]),
                                       color: stage >= 3 ? Palette.color("gold") : fur))
         default:
             let leaf = Palette.color("green")

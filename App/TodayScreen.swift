@@ -173,10 +173,12 @@ struct TodayScreen: View {
         return Section {
             Button { openTab(.character) } label: {
                 HStack(spacing: 12) {
-                    PixelPortrait(appearance: profile.game.appearance, gear: profile.equippedGear, pose: .idle,
-                                  petStage: profile.activePetStage)
-                        .frame(width: 56, height: 40)
-                        .clipShape(.rect(cornerRadius: 8))
+                    ZStack {
+                        Image(systemName: "shield.fill").font(.system(size: 34)).foregroundStyle(.orange.gradient)
+                        Text("\(level)").font(.caption.weight(.bold)).foregroundStyle(.white)
+                    }
+                    .frame(width: 44)
+                    .accessibilityHidden(true)
                     VStack(alignment: .leading, spacing: 4) {
                         HStack {
                             Text("Level \(level)").font(.subheadline.weight(.semibold))
