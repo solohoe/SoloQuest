@@ -2,7 +2,7 @@
 
 ## Free iPhone install
 
-Added a manual **Free iPhone Build** workflow that builds an unsigned iPhone IPA with the widget extension for sideloading with a free Apple ID, and Windows steps in DEPLOYMENT.md. Changed the app and widget identifiers to com.solohoe.soloquest and the App Group to group.com.solohoe.soloquest, because free and paid signing both require identifiers no other team owns. No device has stored data under the previous provisional group, and the backup format marker is unchanged. Device build verification is pending.
+Added a manual **Free iPhone Build** workflow that builds an unsigned iPhone IPA with the widget extension for sideloading with a free Apple ID, and Windows steps in DEPLOYMENT.md. Changed the app and widget identifiers to com.solohoe.soloquest and the App Group to group.com.solohoe.soloquest, because free and paid signing both require identifiers no other team owns. No device has stored data under the previous provisional group, and the backup format marker is unchanged. [Free iPhone Build run 1](https://github.com/solohoe/SoloQuest/actions/runs/46095499177) compiled the app and widget extension for iPhone hardware and uploaded a 3.5 MB IPA. [Simulator run 34](https://github.com/solohoe/SoloQuest/actions/runs/46095492050) passed with the new identifiers. Installing on the iPhone is the next step.
 
 ## Ecosystem and release, milestone 1
 
