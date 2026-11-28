@@ -159,8 +159,14 @@ extension Profile {
         guard !entries.isEmpty else { return }
         for (index, percent) in CollectionMilestones.percents.enumerated() {
             let needed = (entries.count * percent + 99) / 100
+            let id = CollectionMilestones.grantID(percent)
+            // A milestone stays earned when the catalog grows, so new items never take back a reward.
+            if let earned = progression.ledger.first(where: { $0.id == id }) {
+                progression.putGameGrant(id: id, title: earned.title, reward: earned.reward, day: earned.day)
+                continue
+            }
             guard dates.count >= needed, needed > 0 else { continue }
-            progression.putGameGrant(id: CollectionMilestones.grantID(percent), title: "Collection \(percent)%",
+            progression.putGameGrant(id: id, title: "Collection \(percent)%",
                                      reward: CollectionMilestones.rewards[index], day: QuestDay(dates[needed - 1]))
         }
     }

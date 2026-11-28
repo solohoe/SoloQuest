@@ -26,8 +26,14 @@ struct Gear: Identifiable {
     let price: Int?
     let unlock: GearUnlock?
     var healing = 0
+    /// Lifetime level needed before a shop item can be bought.
+    var minimumLevel: Int?
+    /// The 3D model style, such as sword, bow or platebody. Nil uses the slot's default look.
+    var style: String?
 
-    static let catalog: [Gear] = [
+    static let catalog: [Gear] = handcrafted + GearSets.generated
+
+    private static let handcrafted: [Gear] = [
         .init(id: "ironblade", name: "Iron Trailblade", slot: .weapon, rarity: .uncommon, color: "blue",
               description: "A cool steel blade for long journeys.", price: nil, unlock: .level(5)),
         .init(id: "reedcap", name: "Reed Cap", slot: .helmet, rarity: .common, color: "green",
@@ -158,6 +164,7 @@ struct Appearance: Codable, Equatable {
     var hairstyle = "Short"
     var clothes = "green"
     var role: CharacterClass = .adventurer
+    var beard: String?
 }
 
 struct Purchase: Codable, Equatable, Identifiable {

@@ -218,8 +218,10 @@ private struct GearCollectionScreen: View {
             Text(item.name).font(.headline)
             Text(item.rarity.rawValue.capitalized).font(.caption).foregroundStyle(.secondary)
             if shopping, let price = item.price {
-                Text(owned > 0 && !item.slot.consumable ? "Owned" : "\(price) gold")
+                let locked = (item.minimumLevel ?? 0) > profile.lifetimeLevel
+                Text(owned > 0 && !item.slot.consumable ? "Owned" : locked ? "Level \(item.minimumLevel ?? 0)" : "\(price) gold")
                     .font(.subheadline)
+                    .foregroundStyle(locked && owned == 0 ? Color.secondary : Color.primary)
             } else {
                 Text(owned > 0 ? "Owned: \(owned)" : "Locked").font(.subheadline)
             }
@@ -261,18 +263,19 @@ private struct GearDetailScreen: View {
                 Button("Use item") { model.changeGame { try $0.useGear(item) } }
             }
             if let price = item.price, owned == 0 || item.slot.consumable {
-                Button("Buy for \(price) gold") { confirming = true }
-                    .disabled(profile.availableGold < price)
+                if let level = item.minimumLevel, profile.lifetimeLevel < level {
+                    Label("Available at level \(level)", systemImage: "lock").foregroundStyle(.secondary)
+                } else {
+                    Button("Buy for \(price) gold") { confirming = true }
+                        .disabled(profile.availableGold < price)
+                }
             }
         }
         .navigationTitle(item.name)
         .confirmationDialog("Buy \(item.name)?", isPresented: $confirming, titleVisibility: .visible) {
             Button("Buy") {
                 let id = UUID()
-                model.changeGame { profile in
-                    let available = profile.availableGold
-                    try profile.game.buy(item, available: available, id: id)
-                }
+                model.changeGame { try $0.buyGear(item, id: id) }
             }
         }
     }

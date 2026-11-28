@@ -58,6 +58,21 @@ jobs:
             -destination "platform=iOS Simulator,id=$SIMULATOR_ID" \
             -derivedDataPath DerivedData -resultBundlePath SoloQuest.xcresult \
             -parallel-testing-enabled NO CODE_SIGNING_ALLOWED=NO | tee xcodebuild.log
+      - name: Export screenshots
+        if: always()
+        continue-on-error: true
+        run: |
+          mkdir -p screenshots
+          xcrun xcresulttool export attachments --path SoloQuest.xcresult --output-path screenshots
+          ls -la screenshots
+      - uses: actions/upload-artifact@v4
+        if: always()
+        continue-on-error: true
+        with:
+          name: SoloQuest-screenshots
+          path: screenshots
+          if-no-files-found: ignore
+          retention-days: 14
       - name: Package simulator app
         if: success()
         run: ditto -c -k --keepParent DerivedData/Build/Products/Debug-iphonesimulator/SoloQuest.app SoloQuest-Simulator.zip

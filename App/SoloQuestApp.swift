@@ -10,8 +10,12 @@ struct SoloQuestApp: App {
 
     var body: some Scene {
         WindowGroup {
-            RootView(model: model)
-                .tint(Color(red: 0.27, green: 0.53, blue: 0.36))
+            if ProcessInfo.processInfo.arguments.contains("--character-gallery") {
+                CharacterGallery()
+            } else {
+                RootView(model: model)
+                    .tint(Color(red: 0.27, green: 0.53, blue: 0.36))
+            }
         }
     }
 }
