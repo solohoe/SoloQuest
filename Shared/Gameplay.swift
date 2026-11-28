@@ -218,6 +218,7 @@ struct Gameplay: Codable, Equatable {
     var dungeonRuns: [DungeonRun]?
     var dungeonSettings: DungeonSettings?
     var realRewards: RealRewardShelf?
+    var recordsSeen: [String: Int]?
 
     var spent: Int { purchases.reduce(0) { $0 + $1.price } + (realRewards?.spent ?? 0) }
     var achievements: [AchievementRule] { AchievementRule.builtIn + customAchievements }

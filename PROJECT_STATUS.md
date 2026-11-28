@@ -1,5 +1,9 @@
 # Project status
 
+## RPG engagement, milestone 4
+
+Added personal records for most tasks in a day, most focus in a day and in a week, longest focus session, most XP in a day, best streak and fastest weekly dungeon. Records derive entirely from completed records, timed sessions, the active reward ledger and dungeon runs, so reopening a task or correcting a session updates them. Manual time logs are excluded. Each record keeps its improvement timeline, previous best and the date it was set. Home highlights unseen records, Evening Review lists records set that day, and the Records screen marks new bests before acknowledging them. Schema 20 adds only the acknowledged values. Simulator verification is pending.
+
 ## RPG engagement, milestone 3
 
 Added real-life rewards that you define and earn with gold, character level, current streak, completed tasks, timed focus minutes, dungeon victories or a selected quest. Counted requirements only include progress after the reward was created or last claimed, and they follow quest reversals. Rewards support one-time or repeatable claims, daily or weekly cooldowns, life-profile scope and archiving. Each claim is an immutable receipt with a snapshotted title and price. Undo returns the gold and keeps the receipt marked as undone. Claimed gold uses the same spent and owed accounting as shop purchases, so a later reward reversal shows as owed gold rather than deleting the claim. Home shows rewards that are ready, and the Earned It achievement unlocks with the first claim. Schema 19 is additive. [Simulator run 25](https://github.com/solohoe/SoloQuest/actions/runs/46086859341) compiled the app and widgets, passed 69 unit and 2 UI tests, and uploaded the simulator artifact.

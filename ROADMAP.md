@@ -31,7 +31,7 @@ The existing app already supplies daily recurrence, monthly and yearly goals, sk
 - [x] Skill trees and learning milestones (milestone 1)
 - [x] Task and focus driven daily and weekly dungeons (milestone 2)
 - [x] Real-life rewards with claim receipts (milestone 3)
-- [ ] Personal records (milestone 4)
+- [x] Personal records (milestone 4)
 - [ ] Adventure world regions (milestone 5)
 - [ ] Evolving pets (milestone 6)
 

@@ -5,6 +5,7 @@
 - Added skill trees, learning resources, linked work and explicit milestone confirmation.
 - Added optional daily and weekly dungeons that progress through completed tasks and timed focus.
 - Added real-life rewards with gold prices, earned requirements, cooldowns, claim receipts and undo.
+- Added personal records with improvement history, new-record highlights and Evening Review summaries.
 
 ## Advanced productivity expansion
 

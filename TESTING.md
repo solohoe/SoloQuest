@@ -38,3 +38,5 @@ Roadmap tests cover cycles, prerequisites, explicit confirmation, reward reversa
 Dungeon tests check locked rosters, reversible rewards, time caps, manual-log exclusion and backups.
 
 Real-life reward tests cover idempotent claims, weekly cooldowns, undo with receipt retention, insufficient gold, counted requirements after reversal and after each claim, one-time goal rewards, manual-log exclusion, owed gold after reward reversal, schema 18 loading and orphan receipt rejection in backups.
+
+Personal record tests cover improvement timelines, reversal back to an earlier best, acknowledgement, records set on a day, manual-log exclusion, weekly totals, duration formatting, lower-is-better dungeon records, ledger XP and backups.

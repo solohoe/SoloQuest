@@ -203,6 +203,7 @@ struct EveningReview: View {
             }
             ActiveDungeonSummary(model: model)
             ActiveBossSummary(profile: profile)
+            DayRecordSummary(model: model, day: day)
             tomorrowPreview(book, day: day)
             Section("Reflection") {
                 TextField("Optional reflection", text: $reflection, axis: .vertical)
