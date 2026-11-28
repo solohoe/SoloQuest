@@ -48,6 +48,9 @@ struct Gear: Identifiable {
               description: "A bright pin awarded after ten quests.", price: nil, unlock: .quests(10)),
         .init(id: "moth", name: "Lantern Moth", slot: .pet, rarity: .epic, color: "gold",
               description: "A small companion with luminous wings.", price: nil, unlock: .level(30)),
+        .init(id: "sprout", name: "Seedling Sprout", slot: .pet, rarity: .common, color: "green",
+              description: "A starter companion earned with your first completed quest.", price: nil,
+              unlock: .achievement("first")),
         .init(id: "fox", name: "Pocket Fox", slot: .pet, rarity: .uncommon, color: "red",
               description: "A fox that keeps close on the trail.", price: 125, unlock: nil),
         .init(id: "meadow", name: "Twilight Meadow", slot: .background, rarity: .epic, color: "purple",
@@ -148,7 +151,7 @@ struct BossProgress {
 }
 
 enum AchievementMetric: String, Codable, CaseIterable, Identifiable {
-    case quests, focusMinutes, sessions, streak, skillLevel, allSkills, boss, yearly, revival, realRewards, regions
+    case quests, focusMinutes, sessions, streak, skillLevel, allSkills, boss, yearly, revival, realRewards, regions, petStage
     var id: Self { self }
     var title: String {
         switch self {
@@ -163,6 +166,7 @@ enum AchievementMetric: String, Codable, CaseIterable, Identifiable {
         case .revival: "Recoveries from zero HP"
         case .realRewards: "Real-life rewards claimed"
         case .regions: "World regions reached"
+        case .petStage: "Highest pet stage"
         }
     }
 }
@@ -196,7 +200,9 @@ struct AchievementRule: Codable, Equatable, Identifiable {
         .init(id: "revival", name: "Comeback", icon: "heart", metric: .revival, target: 1),
         .init(id: "treat", name: "Earned It", icon: "gift", metric: .realRewards, target: 1),
         .init(id: "wayfarer", name: "Wayfarer", icon: "map", metric: .regions, target: 3),
-        .init(id: "worldwalker", name: "World Walker", icon: "globe", metric: .regions, target: 6, hidden: true)
+        .init(id: "worldwalker", name: "World Walker", icon: "globe", metric: .regions, target: 6, hidden: true),
+        .init(id: "evolution", name: "First Evolution", icon: "pawprint", metric: .petStage, target: 2),
+        .init(id: "bestfriends", name: "Best Friends", icon: "pawprint.fill", metric: .petStage, target: 4)
     ]
 }
 
@@ -235,6 +241,7 @@ struct Gameplay: Codable, Equatable {
     var realRewards: RealRewardShelf?
     var recordsSeen: [String: Int]?
     var world: WorldJourney?
+    var companionLog: [CompanionChange]?
 
     var spent: Int { purchases.reduce(0) { $0 + $1.price } + (realRewards?.spent ?? 0) }
     var achievements: [AchievementRule] { AchievementRule.builtIn + customAchievements }
@@ -248,9 +255,12 @@ struct Gameplay: Codable, Equatable {
         inventory[item.id, default: 0] += 1
     }
 
-    mutating func equip(_ item: Gear) throws {
+    mutating func equip(_ item: Gear, now: Date = .now) throws {
         guard item.slot.equippable, inventory[item.id, default: 0] > 0 else { throw GameError.locked }
         equipped[item.slot] = equipped[item.slot] == item.id ? nil : item.id
+        if item.slot == .pet {
+            companionLog = (companionLog ?? []) + [CompanionChange(petID: equipped[.pet], at: now)]
+        }
     }
 
     mutating func consume(_ item: Gear) throws -> Int {

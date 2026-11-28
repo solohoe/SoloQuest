@@ -1,5 +1,11 @@
 # Project status
 
+## RPG engagement, milestone 6
+
+Added evolving pets. The Seedling Sprout joins the Pocket Fox and Lantern Moth and is earned with the first completed quest. Each species has four stages with original pixel art. Only the active companion gains bond: 10 per completed task and 1 per timed focus minute, up to 60 a day. Manual logs don't count. Bond derives from history and a companion log written when a pet is chosen or sent to rest, so reopening a task removes its bond and the evolution grant for stages 2 to 4 follows. A pet that was equipped before this version starts its log on the next reconciliation. The pet grows on the character portrait, Companions under Character shows bond progress and each stage, and Home shows bond until the next evolution. First Evolution and Best Friends track the highest stage. Schema 22 adds only the companion log. Simulator verification is pending.
+
+This completes the RPG engagement phase. Long-term progression is next in ROADMAP.md.
+
 ## RPG engagement, milestone 5
 
 Added an adventure world with seven regions from Willow Meadow to Starfall Summit. After you begin a journey, each completed task adds 10 steps, timed focus adds 1 step per minute up to 60 a day, and each perfect day adds 20. Manual logs and progress from before the journey don't count. Later regions also require a dungeon victory, a skill level or a best streak, and the road waits at a gate until it is met. Arrival grants are keyed by region, so reopening work deactivates them and replay reactivates the same grant. Keepsakes and two region backgrounds stay in the inventory once found. The map, next-destination progress, travel log and region details are under Character, and Home shows the next destination. Wayfarer and the hidden World Walker achievement track regions reached. Schema 21 adds only the journey start. [Simulator run 27](https://github.com/solohoe/SoloQuest/actions/runs/46089274879) compiled the app and widgets, passed 75 unit and 2 UI tests, and uploaded the simulator artifact.

@@ -25,7 +25,8 @@ struct LiveCharacterPortrait: View {
     @State private var reaction: PortraitPose?
 
     var body: some View {
-        PixelPortrait(appearance: profile.game.appearance, gear: profile.equippedGear, pose: currentPose)
+        PixelPortrait(appearance: profile.game.appearance, gear: profile.equippedGear, pose: currentPose,
+                      petStage: profile.activePetStage)
             .onChange(of: profile.progression.health) { previous, current in
                 if profile.survivalEnabled {
                     if previous == 0 && current > 0 { reaction = .reviving }
@@ -75,6 +76,7 @@ struct CharacterScreen: View {
                 NavigationLink("Real-life rewards") { RealRewardScreen(model: model) }
                 NavigationLink("Achievements") { AchievementScreen(model: model) }
                 NavigationLink("Personal records") { PersonalRecordsScreen(model: model) }
+                NavigationLink("Companions") { CompanionScreen(model: model) }
                 NavigationLink("Adventure world") { AdventureWorldScreen(model: model) }
                 NavigationLink("Dungeons") { DungeonScreen(model: model) }
                 NavigationLink("Boss battles") { BossScreen(model: model) }

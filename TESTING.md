@@ -42,3 +42,5 @@ Real-life reward tests cover idempotent claims, weekly cooldowns, undo with rece
 Personal record tests cover improvement timelines, reversal back to an earlier best, acknowledgement, records set on a day, manual-log exclusion, weekly totals, duration formatting, lower-is-better dungeon records, ledger XP and backups.
 
 Adventure world tests cover the journey start boundary, idempotent start, arrival dates, region-keyed grants after reversal, retained keepsakes, manual-log exclusion, dungeon gates opening and blocking arrival, and backups.
+
+Pet tests cover the starter unlock, companion-only bond, stage thresholds and names, evolution grant reversal, resting a pet, legacy companion backfill, the daily focus cap, manual-log exclusion, locked pets and backups.

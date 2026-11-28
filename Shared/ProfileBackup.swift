@@ -236,6 +236,8 @@ struct ProfileBackup: Codable {
     }
 
     private static func validateGame(_ game: Gameplay, questIDs: Set<UUID>, profileIDs: Set<UUID>) throws {
+        let companions = game.companionLog ?? []
+        try check(companions.count <= 100_000 && companions.allSatisfy { ($0.petID?.count ?? 1) <= 64 && $0.petID != "" })
         let seen = game.recordsSeen ?? [:]
         try check(seen.count <= 100 && seen.allSatisfy { !$0.key.isEmpty && $0.key.count <= 64 && (0...10_000_000_000).contains($0.value) })
         let shelf = game.realRewards ?? RealRewardShelf()

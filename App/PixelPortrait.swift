@@ -5,7 +5,7 @@ enum PortraitPose: String, CaseIterable, Identifiable {
     var id: Self { self }
 }
 
-private func pigment(_ name: String) -> Color {
+func pigment(_ name: String) -> Color {
     switch name {
     case "paper": Color(red: 1, green: 0.83, blue: 0.66)
     case "honey": Color(red: 0.83, green: 0.57, blue: 0.37)
@@ -24,6 +24,7 @@ struct PixelPortrait: View {
     let appearance: Appearance
     let gear: [GearSlot: Gear]
     let pose: PortraitPose
+    var petStage = 1
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     var body: some View {
@@ -104,10 +105,13 @@ struct PixelPortrait: View {
                 }
                 if let accessory = gear[.accessory] { rect(22, 14 + bob, 1, 2, pigment(accessory.color)) }
                 if let pet = gear[.pet] {
-                    let height = pet.id == "moth" ? 18 - frame % 2 : 21
-                    rect(32, height, 4, 3, pigment(pet.color))
+                    let grow = max(0, min(3, petStage - 1))
+                    let height = (pet.id == "moth" ? 18 - frame % 2 : 21) - grow / 2
+                    rect(32 - grow, height, 4 + grow, 3 + grow / 2, pigment(pet.color))
                     rect(36, height - 1, 2, 3, pigment(pet.color))
                     rect(36, height, 1, 1, ink)
+                    if petStage >= 3 { rect(31 - grow, height - 1, 1, 2, pigment(pet.color).opacity(0.7)) }
+                    if petStage >= 4 && frame % 2 == 0 { rect(38, height - 3, 1, 1, pigment("gold")) }
                 }
                 if pose == .studying {
                     rect(17, 16 + bob, 6, 3, pigment("paper"))

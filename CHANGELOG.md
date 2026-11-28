@@ -7,6 +7,7 @@
 - Added real-life rewards with gold prices, earned requirements, cooldowns, claim receipts and undo.
 - Added personal records with improvement history, new-record highlights and Evening Review summaries.
 - Added the adventure world with work-driven travel, gated regions, arrival rewards and keepsakes.
+- Added evolving pets with companion bond, four stages per species, evolution rewards and a starter pet.
 
 ## Advanced productivity expansion
 
