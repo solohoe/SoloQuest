@@ -6,7 +6,7 @@ Automatic backups run when SoloQuest opens, every week by default or every day, 
 
 Daily tasks can have a time of day. Turning a time on sets a matching reminder, which follows later time changes unless it was set separately. Home lists timed tasks first in time order, and rows show the time. Quick add on Home and Tasks, and inbox scheduling, now read times such as 6pm, 7:30pm, at 9 and noon, repeats such as every Monday, weekdays, weekly and monthly, days such as tomorrow and on Friday, priorities such as !high, !! and !low, durations such as for 2 hours, and #tags that match a project or become the category.
 
-Repeating daily tasks show a streak badge once it reaches two days. Their details add a Consistency section with the current and best streak, the last 30 days' completion rate and a 12-week heatmap. Excused days are neutral and an open today never breaks a streak. Schema 30 adds only the optional task time. Simulator verification is pending.
+Repeating daily tasks show a streak badge once it reaches two days. Their details add a Consistency section with the current and best streak, the last 30 days' completion rate and a 12-week heatmap. Excused days are neutral and an open today never breaks a streak. Schema 30 adds only the optional task time. [Simulator run 49](https://github.com/solohoe/SoloQuest/actions/runs/46133888970) passed 104 unit and 5 UI tests after correcting a streak test that passed an unsaved task, and [Free iPhone Build run 8](https://github.com/solohoe/SoloQuest/actions/runs/46134273823) produced both IPAs. Folder backups, Files visibility and time reminders still need checking on the iPhone.
 
 ## iPhone feedback: weekly goals, widgets, Lock Screen and skills
 
