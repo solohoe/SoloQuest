@@ -1,5 +1,9 @@
 # Project status
 
+## RPG engagement, milestone 3
+
+Added real-life rewards that you define and earn with gold, character level, current streak, completed tasks, timed focus minutes, dungeon victories or a selected quest. Counted requirements only include progress after the reward was created or last claimed, and they follow quest reversals. Rewards support one-time or repeatable claims, daily or weekly cooldowns, life-profile scope and archiving. Each claim is an immutable receipt with a snapshotted title and price. Undo returns the gold and keeps the receipt marked as undone. Claimed gold uses the same spent and owed accounting as shop purchases, so a later reward reversal shows as owed gold rather than deleting the claim. Home shows rewards that are ready, and the Earned It achievement unlocks with the first claim. Schema 19 is additive. Simulator verification is pending.
+
 ## RPG engagement, milestone 2
 
 Added optional daily and weekly dungeons with floors, task and focus damage, configurable rules, reversible win rewards, and a first-clear collectible. Entering a dungeon locks its task roster and rules. Manual focus logs do not deal damage. Dungeons are separate from long-term bosses. [Simulator run 24](https://github.com/solohoe/SoloQuest/actions/runs/46083250531) compiled the app and widgets, passed 64 unit and 2 UI tests, and uploaded the simulator artifact.

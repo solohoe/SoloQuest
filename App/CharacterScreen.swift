@@ -72,6 +72,7 @@ struct CharacterScreen: View {
                 NavigationLink("Equipment") { EquipmentScreen(model: model) }
                 NavigationLink("Inventory") { GearCollectionScreen(model: model, shopping: false) }
                 NavigationLink("Shop") { GearCollectionScreen(model: model, shopping: true) }
+                NavigationLink("Real-life rewards") { RealRewardScreen(model: model) }
                 NavigationLink("Achievements") { AchievementScreen(model: model) }
                 NavigationLink("Dungeons") { DungeonScreen(model: model) }
                 NavigationLink("Boss battles") { BossScreen(model: model) }

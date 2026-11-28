@@ -187,7 +187,7 @@ struct ProfileBackup: Codable {
         }
         try validateProgression(profile.progression)
         try validateStudy(profile.study)
-        try validateGame(profile.game, questIDs: questIDs)
+        try validateGame(profile.game, questIDs: questIDs, profileIDs: profileIDs)
         let settings = profile.notificationPreferences
         try check([settings.quietStart, settings.quietEnd, settings.reviewMinute].allSatisfy { (0..<1_440).contains($0) })
     }
@@ -235,7 +235,20 @@ struct ProfileBackup: Codable {
         }
     }
 
-    private static func validateGame(_ game: Gameplay, questIDs: Set<UUID>) throws {
+    private static func validateGame(_ game: Gameplay, questIDs: Set<UUID>, profileIDs: Set<UUID>) throws {
+        let shelf = game.realRewards ?? RealRewardShelf()
+        try check(unique(shelf.rewards.map(\.id)) && unique(shelf.redemptions.map(\.id)))
+        let rewardIDs = Set(shelf.rewards.map(\.id))
+        for reward in shelf.rewards {
+            try check(!reward.title.isEmpty && reward.title.count <= 80 && reward.detail.count <= 500)
+            try check((0...100_000).contains(reward.cost) && (1...1_000_000).contains(reward.target))
+            if reward.requirement == .goal { try check(reward.goalID.map(questIDs.contains) ?? false) }
+            if let scope = reward.lifeProfileID { try check(profileIDs.contains(scope)) }
+        }
+        for claim in shelf.redemptions {
+            try check(rewardIDs.contains(claim.rewardID) && valid(claim.day) && !claim.title.isEmpty)
+            try check((0...100_000).contains(claim.cost))
+        }
         let dungeons = game.dungeonRuns ?? []
         try check(unique(dungeons.map(\.id)))
         if let settings = game.dungeonSettings { try check(valid(settings)) }

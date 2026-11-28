@@ -26,4 +26,13 @@ The existing app already supplies daily recurrence, monthly and yearly goals, sk
 | 4. Long-term progression | Housing, collection log, prestige and optional seasonal catalog. Keep lifetime history and make cosmetics available without pressure. |
 | 5. Ecosystem and release | Calendar and Reminders with explicit sync ownership, Shortcuts, optional HealthKit, accessibility, performance, privacy review and approved physical-device testing. No external permissions are requested by the first milestone. |
 
+## RPG engagement progress
+
+- [x] Skill trees and learning milestones (milestone 1)
+- [x] Task and focus driven daily and weekly dungeons (milestone 2)
+- [x] Real-life rewards with claim receipts (milestone 3)
+- [ ] Personal records (milestone 4)
+- [ ] Adventure world regions (milestone 5)
+- [ ] Evolving pets (milestone 6)
+
 Calendar recurrence and long-term quest categories are independent. Existing monthly and yearly quests remain deadline goals. Schedule-driven tasks use the occurrence-based Daily area even if they recur monthly or yearly.

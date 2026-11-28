@@ -136,7 +136,7 @@ struct BossProgress {
 }
 
 enum AchievementMetric: String, Codable, CaseIterable, Identifiable {
-    case quests, focusMinutes, sessions, streak, skillLevel, allSkills, boss, yearly, revival
+    case quests, focusMinutes, sessions, streak, skillLevel, allSkills, boss, yearly, revival, realRewards
     var id: Self { self }
     var title: String {
         switch self {
@@ -149,6 +149,7 @@ enum AchievementMetric: String, Codable, CaseIterable, Identifiable {
         case .boss: "Boss victories"
         case .yearly: "All yearly goals complete"
         case .revival: "Recoveries from zero HP"
+        case .realRewards: "Real-life rewards claimed"
         }
     }
 }
@@ -179,7 +180,8 @@ struct AchievementRule: Codable, Equatable, Identifiable {
         .init(id: "max", name: "Max Cape", icon: "sparkles", metric: .allSkills, target: 99, hidden: true),
         .init(id: "boss", name: "First Boss Defeated", icon: "shield", metric: .boss, target: 1),
         .init(id: "yearly", name: "New Year Champion", icon: "flag.checkered", metric: .yearly, target: 1),
-        .init(id: "revival", name: "Comeback", icon: "heart", metric: .revival, target: 1)
+        .init(id: "revival", name: "Comeback", icon: "heart", metric: .revival, target: 1),
+        .init(id: "treat", name: "Earned It", icon: "gift", metric: .realRewards, target: 1)
     ]
 }
 
@@ -215,8 +217,9 @@ struct Gameplay: Codable, Equatable {
     var lastHealth: Int?
     var dungeonRuns: [DungeonRun]?
     var dungeonSettings: DungeonSettings?
+    var realRewards: RealRewardShelf?
 
-    var spent: Int { purchases.reduce(0) { $0 + $1.price } }
+    var spent: Int { purchases.reduce(0) { $0 + $1.price } + (realRewards?.spent ?? 0) }
     var achievements: [AchievementRule] { AchievementRule.builtIn + customAchievements }
 
     mutating func buy(_ item: Gear, available: Int, id: UUID, now: Date = .now) throws {

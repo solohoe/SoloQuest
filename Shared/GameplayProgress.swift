@@ -10,6 +10,7 @@ struct AchievementStats {
     var victories = 0
     var yearly = 0
     var recoveries = 0
+    var claims = 0
 
     func value(_ metric: AchievementMetric) -> Int {
         switch metric {
@@ -22,6 +23,7 @@ struct AchievementStats {
         case .boss: victories
         case .yearly: yearly
         case .revival: recoveries
+        case .realRewards: claims
         }
     }
 }
@@ -45,7 +47,8 @@ extension Profile {
                                 yearly: !yearly.isEmpty && yearly.allSatisfy { quest in
                                     completed.contains { $0.questID == quest.id }
                                 } ? 1 : 0,
-                                recoveries: game.recoveries)
+                                recoveries: game.recoveries,
+                                claims: realRewards.redemptions.filter(\.active).count)
     }
 
     mutating func reconcileGame(now: Date = .now) {

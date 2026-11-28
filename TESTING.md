@@ -36,3 +36,5 @@ Review and search tests cover equal elapsed comparisons, excused days, linked fo
 Roadmap tests cover cycles, prerequisites, explicit confirmation, reward reversal and backup.
 
 Dungeon tests check locked rosters, reversible rewards, time caps, manual-log exclusion and backups.
+
+Real-life reward tests cover idempotent claims, weekly cooldowns, undo with receipt retention, insufficient gold, counted requirements after reversal and after each claim, one-time goal rewards, manual-log exclusion, owed gold after reward reversal, schema 18 loading and orphan receipt rejection in backups.

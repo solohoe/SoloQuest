@@ -129,7 +129,7 @@ final class ProfileModel: ObservableObject {
             WidgetRefresh.quests()
             return true
         } catch {
-            problem = (error as? GameError)?.errorDescription ?? "SoloQuest could not save your character changes."
+            problem = (error as? LocalizedError)?.errorDescription ?? "SoloQuest could not save your character changes."
             return false
         }
     }
