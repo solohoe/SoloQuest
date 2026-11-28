@@ -9,6 +9,8 @@
 - Simplified the task editor with collapsed advanced options and remembered reward defaults.
 - Redesigned Study around totals, quick durations and a large timer, and removed game elements from Focus Mode.
 - Added settings for completion haptics and character animations.
+- Replaced the pixel character with an original low-poly 3D character, equipment and animations in RealityKit.
+- Added melee, ranged and magic equipment lines with level requirements, and more appearance options.
 
 ## RPG engagement expansion
 

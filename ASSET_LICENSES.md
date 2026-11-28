@@ -1,3 +1,7 @@
 # Asset inventory
 
-SoloQuest’s character, equipment layers, landscapes and three boss designs are original procedurally drawn pixel assets. Their source is App/PixelPortrait.swift and they ship as part of the project. SwiftUI draws at integer pixel scales where possible and respects the Reduce Motion setting. Achievement and interface labels also use Apple SF Symbols through system APIs. No third-party sprite sheets, fonts, music or game artwork are bundled. The 1024 × 1024 RGB app icon was adapted from the user-supplied SoloQuest shield-and-sword graphic. No external stock art is used.
+SoloQuest's 3D character, equipment, pets and character platform are original low-poly models generated in code with RealityKit. Their source is App/Character3D. The visual direction is inspired by the general look of classic low-poly MMORPGs such as Old School RuneScape, but no RuneScape models, textures, names or other assets were copied, extracted or traced. Equipment names, shapes and colors are original to SoloQuest.
+
+Widgets, boss portraits and pet portraits still use original procedurally drawn pixel assets from App/PixelPortrait.swift and App/CompanionScreen.swift. Achievement and interface labels use Apple SF Symbols through system APIs. No third-party models, sprite sheets, fonts, music or game artwork are bundled. The 1024 × 1024 RGB app icon was adapted from the user-supplied SoloQuest shield-and-sword graphic. No external stock art is used.
+
+Hand-made models can later replace any part of the generated character. Export them from a tool such as Blender as USDZ, record their source and license here, and keep part names matching App/Character3D/CharacterRig.swift.

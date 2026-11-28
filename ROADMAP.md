@@ -4,7 +4,8 @@ First iPhone testing showed the app felt like a game that required productivity.
 
 - [x] Priority 1: Rename quests to tasks in all user-facing text, reorder navigation to Home, Tasks, Study, Skills, Character, redesign Home, move settings out of Character and quiet the rewards
 - [x] Priority 2: Faster task creation and editing with collapsed advanced options, easier recurrence and continuation, a simpler Study screen, a calmer Focus Mode and quieter notifications
-- [ ] Priority 3: Original Old School RuneScape-inspired low-poly character with equipment, customization, a rotatable preview and animations, after a rendering evaluation
+- [x] Priority 3, first pass: Original low-poly RealityKit character with equipment, customization, a rotatable preview and animations
+- [ ] Priority 3, refinement: Richer faces, hands and feet, 3D boss and pet portraits, widget character art and optional hand-made USDZ parts
 - [ ] Priority 4: Full regression pass, data compatibility checks, widget and timer checks, and an updated iPhone build with approval
 
 # Personal-use roadmap

@@ -1,5 +1,15 @@
 # Project status
 
+## Productivity-first redesign, priority 3, first pass
+
+The pixel-art character was replaced with an original low-poly 3D character rendered with RealityKit, chosen over SceneKit because it is Apple's current 3D framework and integrates with SwiftUI. Every part is generated in code as faceted, flat-shaded geometry with human proportions, so no external 3D tools were needed. A joint hierarchy drives procedural idle, walk, attack, level-up, study and rest animations. Drag sideways or use the VoiceOver adjustable action to turn the character. Animations stop with Reduce Motion or the Character animations setting. The 3D view renders only in the Character tab, Appearance, Equipment and gear details. Home now shows a small level badge instead of the character, so productivity screens load no 3D scene.
+
+Appearance adds olive and ebony skin, grey and white hair, Ponytail and Bald hairstyles, and moustache, goatee and full beard. Every equipment slot changes the model, including full helms with visors and plumes, coifs, hoods, wizard hats, crowns and wide hats, platebodies with pauldrons, leather jerkins, robes, platelegs, chaps, robe skirts, gloves, vambraces, boots, capes, kite and round shields, swords, bows and staffs. Higher rarities add trims, ridges and plumes. Pets appear beside the character and grow with their stage.
+
+Added 47 original shop items in three lines. Melee goes from Copper through Iron, Steel, Moonsilver and Emberforged to Starmetal. Ranged covers Leather, Hardleather and Wyrmhide, and Magic covers Apprentice, Adept and Arcanist. Each tier requires a lifetime level. Earned collection milestones now stay paid when the catalog grows. A gallery launch argument and screenshot UI test let CI capture renders, which the workflow exports as an artifact and prints into the log. Schema 28 adds only optional facial hair. Simulator verification is pending.
+
+Known limitations: faces, hands and feet are simpler than hand-made models, and widgets plus boss and pet portraits still use pixel art. Hand-made USDZ models can replace parts later. See ASSET_LICENSES.md.
+
 ## Productivity-first redesign, priority 2
 
 The task editor now opens with the title focused and shows only the essentials: title, notes, type, date or repeat pattern, reminder, priority, life profile, project and steps. Repeat lists common patterns first. Difficulty, XP and gold, health, skill split, measurement, goal linking, category, icon, unfinished handling, planning flags, pause and private notes sit behind More options, whose summary shows what the task earns. More options opens automatically when an existing task already uses them. New tasks, including quick adds on Home and Tasks, reuse the difficulty and skill split of the last new task, skipping archived skills and invalid splits.
