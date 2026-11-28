@@ -65,6 +65,14 @@ jobs:
           mkdir -p screenshots
           xcrun xcresulttool export attachments --path SoloQuest.xcresult --output-path screenshots
           ls -la screenshots
+          # Print small JPEG copies to the log so reviewers without artifact access can inspect renders.
+          for image in screenshots/*.png; do
+            [ -e "$image" ] || continue
+            sips -s format jpeg -s formatOptions 60 -Z 1100 "$image" --out "$RUNNER_TEMP/preview.jpg" >/dev/null
+            echo "SHOT-BEGIN $(basename "$image")"
+            base64 -b 2000 -i "$RUNNER_TEMP/preview.jpg"
+            echo "SHOT-END"
+          done
       - uses: actions/upload-artifact@v4
         if: always()
         continue-on-error: true
