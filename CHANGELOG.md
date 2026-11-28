@@ -11,6 +11,8 @@
 - Added settings for completion haptics and character animations.
 - Replaced the pixel character with an original low-poly 3D character, equipment and animations in RealityKit.
 - Added melee, ranged and magic equipment lines with level requirements, and more appearance options.
+- Fixed the quick add keyboard covering the tab bar, hidden task shortcuts and the reward note position.
+- Added end-to-end productivity UI tests with screenshots and a schema 18 upgrade test.
 
 ## RPG engagement expansion
 
