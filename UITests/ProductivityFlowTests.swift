@@ -36,7 +36,10 @@ final class ProductivityFlowTests: XCTestCase {
         type("Read chapter three", into: app.textFields["Add a task"])
         type("Email the landlord", into: app.textFields["Add a task"])
         XCTAssertTrue(app.staticTexts["Read chapter three"].waitForExistence(timeout: 5))
-        app.swipeDown()
+        let close = app.buttons["Close keyboard"]
+        XCTAssertTrue(close.waitForExistence(timeout: 5))
+        close.tap()
+        XCTAssertTrue(app.keyboards.firstMatch.waitForNonExistence(timeout: 5))
         capture("02-home-tasks")
 
         let complete = app.buttons["Complete Read chapter three"]

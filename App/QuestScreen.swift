@@ -16,6 +16,7 @@ struct QuestScreen: View {
     var body: some View {
         TimelineView(.everyMinute) { context in
             list(now: context.date)
+                .scrollDismissesKeyboard(.immediately)
         }
         .navigationTitle("Tasks")
         .environment(\.editMode, $editMode)
@@ -28,6 +29,10 @@ struct QuestScreen: View {
                     moreMenu
                 }
                 Button("New task", systemImage: "plus") { draft = newTask() }
+            }
+            ToolbarItemGroup(placement: .keyboard) {
+                Spacer()
+                Button("Close keyboard", systemImage: "keyboard.chevron.compact.down") { adding = false }
             }
         }
         .sheet(isPresented: $capturing) { CaptureScreen(model: model) }
@@ -91,18 +96,26 @@ struct QuestScreen: View {
         let inbox = model.profile.questBook.lifeWorkspace.captures.filter {
             !$0.note && model.profile.questBook.matchesLifeProfile($0.lifeProfileID)
         }.count
-        return ScrollView(.horizontal, showsIndicators: false) {
-            HStack(spacing: 8) {
+        return Grid(horizontalSpacing: 8, verticalSpacing: 8) {
+            GridRow {
                 NavigationLink { InboxScreen(model: model) } label: {
-                    Label(inbox > 0 ? "Inbox \(inbox)" : "Inbox", systemImage: "tray")
+                    Label(inbox > 0 ? "Inbox \(inbox)" : "Inbox", systemImage: "tray").frame(maxWidth: .infinity)
                 }
-                NavigationLink { CalendarScreen(model: model) } label: { Label("Calendar", systemImage: "calendar") }
-                NavigationLink { ProjectScreen(model: model) } label: { Label("Projects", systemImage: "folder") }
-                NavigationLink { PlanningLibraryScreen(model: model) } label: { Label("Routines", systemImage: "repeat") }
+                NavigationLink { CalendarScreen(model: model) } label: {
+                    Label("Calendar", systemImage: "calendar").frame(maxWidth: .infinity)
+                }
             }
-            .buttonStyle(.bordered)
-            .font(.subheadline)
+            GridRow {
+                NavigationLink { ProjectScreen(model: model) } label: {
+                    Label("Projects", systemImage: "folder").frame(maxWidth: .infinity)
+                }
+                NavigationLink { PlanningLibraryScreen(model: model) } label: {
+                    Label("Routines", systemImage: "repeat").frame(maxWidth: .infinity)
+                }
+            }
         }
+        .buttonStyle(.bordered)
+        .font(.subheadline)
     }
 
     private func list(now: Date) -> some View {
@@ -171,7 +184,10 @@ struct QuestScreen: View {
     /// Daily quick adds understand words like “tomorrow”. Monthly and yearly ones are due at the end of the period.
     private func addQuickTask(day: QuestDay) {
         let text = quickTitle.trimmingCharacters(in: .whitespacesAndNewlines)
-        guard !text.isEmpty else { return }
+        guard !text.isEmpty else {
+            adding = false
+            return
+        }
         var task: Quest
         if period == .daily {
             task = CaptureSuggestion.parse(text).task(period: .daily, profile: model.profile.questBook.activeLifeProfile?.id)

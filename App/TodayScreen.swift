@@ -67,6 +67,13 @@ struct TodayScreen: View {
                 if showCharacter { characterSummary(profile) }
             }
             .listSectionSpacing(.compact)
+            .scrollDismissesKeyboard(.immediately)
+        }
+        .toolbar {
+            ToolbarItemGroup(placement: .keyboard) {
+                Spacer()
+                Button("Close keyboard", systemImage: "keyboard.chevron.compact.down") { adding = false }
+            }
         }
         .navigationTitle(Date.now.formatted(.dateTime.weekday(.wide).month().day()))
         .navigationBarTitleDisplayMode(.large)
@@ -117,7 +124,10 @@ struct TodayScreen: View {
     /// Quick add uses the same parser as capture, so “tomorrow” or a weekday name schedule the task.
     private func addQuickTask(day: QuestDay) {
         let text = quickTitle.trimmingCharacters(in: .whitespacesAndNewlines)
-        guard !text.isEmpty else { return }
+        guard !text.isEmpty else {
+            adding = false
+            return
+        }
         let suggestion = CaptureSuggestion.parse(text)
         var task = suggestion.task(period: .daily, profile: model.profile.questBook.activeLifeProfile?.id)
         TaskDefaults.apply(to: &task, skills: model.profile.progression.skills)
