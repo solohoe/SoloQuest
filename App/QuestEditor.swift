@@ -44,6 +44,10 @@ struct QuestEditor: View {
                                selection: start, displayedComponents: .date)
                     if quest.period == .daily {
                         recurrence
+                        Toggle("Time", isOn: timeEnabled)
+                        if quest.time != nil {
+                            DatePicker("At", selection: timeOfDay, displayedComponents: .hourAndMinute)
+                        }
                     } else {
                         DatePicker("Deadline", selection: deadline, displayedComponents: .date)
                     }
@@ -369,6 +373,34 @@ struct QuestEditor: View {
     private var deadline: Binding<Date> {
         Binding(get: { quest.deadline?.date() ?? quest.start.date() ?? .now },
                 set: { quest.deadline = QuestDay($0) })
+    }
+
+    /// Turning on a time also sets a reminder for that moment, which can be switched off separately.
+    private var timeEnabled: Binding<Bool> {
+        Binding(get: { quest.time != nil }, set: { on in
+            if on {
+                let start = quest.reminder.map { $0.hour * 60 + $0.minute } ?? 9 * 60
+                quest.time = start
+                quest.reminder = QuestReminder(hour: start / 60, minute: start % 60)
+            } else {
+                quest.time = nil
+            }
+        })
+    }
+
+    private var timeOfDay: Binding<Date> {
+        Binding {
+            let minutes = quest.time ?? 9 * 60
+            return QuestDay.calendar.date(bySettingHour: minutes / 60, minute: minutes % 60, second: 0, of: .now) ?? .now
+        } set: { date in
+            let parts = QuestDay.calendar.dateComponents([.hour, .minute], from: date)
+            let minutes = (parts.hour ?? 9) * 60 + (parts.minute ?? 0)
+            let previous = quest.time
+            quest.time = minutes
+            if let reminder = quest.reminder, previous == reminder.hour * 60 + reminder.minute {
+                quest.reminder = QuestReminder(hour: minutes / 60, minute: minutes % 60)
+            }
+        }
     }
 
     private var reminderEnabled: Binding<Bool> {

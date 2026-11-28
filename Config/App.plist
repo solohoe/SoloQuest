@@ -19,6 +19,8 @@
     <key>NSCalendarsFullAccessUsageDescription</key><string>SoloQuest adds your time blocks to the calendar you choose and shows your events next to your plan.</string>
     <key>NSRemindersFullAccessUsageDescription</key><string>SoloQuest imports reminders from the list you choose into your Inbox and can complete them after you handle them.</string>
     <key>NSSupportsLiveActivities</key><true/>
+    <key>UIFileSharingEnabled</key><true/>
+    <key>LSSupportsOpeningDocumentsInPlace</key><true/>
     <key>UILaunchScreen</key><dict/>
 </dict>
 </plist>

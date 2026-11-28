@@ -120,7 +120,8 @@ struct CaptureDetail: View {
     }
 
     private func edit(_ suggestion: CaptureSuggestion, as period: QuestPeriod, reminder: Bool = false) {
-        quest = suggestion.task(period: period, profile: item.lifeProfileID, reminder: reminder)
+        quest = suggestion.task(period: period, profile: item.lifeProfileID, reminder: reminder,
+                                projects: model.profile.questBook.allProjects)
         showQuest = true
     }
 }

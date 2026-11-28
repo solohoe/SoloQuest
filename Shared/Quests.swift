@@ -163,6 +163,8 @@ struct Quest: Codable, Equatable, Identifiable {
     var routineEntryID: UUID?
     var occurrenceMoves: [QuestMove]?
     var unfinishedPolicy: UnfinishedPolicy?
+    /// Optional time of day in minutes after midnight, used for ordering Today and default reminders.
+    var time: Int?
 
     func revision(effective day: QuestDay) -> ScheduleRevision {
         ScheduleRevision(effective: day, start: start, recurrence: recurrence,

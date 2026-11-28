@@ -57,3 +57,5 @@ Schema 27 adds optional external sync state to the quest book: settings, links, 
 Schema 28 adds optional facial hair to the character appearance. Generated equipment lines are part of the fixed gear catalog and use the existing inventory, purchase receipts and equipment slots. Collection milestone grants already in the ledger stay active when the catalog grows.
 
 Schema 29 adds the weekly task period, an optional weekly reward setting that falls back to 150 XP and 30 gold, and an optional starter skill marker. Weekly goals behave like monthly and yearly deadline goals, with one record per goal. Daily tasks can count toward weekly and monthly goals, weekly goals toward monthly and yearly goals, and any shorter goal toward yearly goals. Earlier profiles never contain weekly goals, so they decode unchanged.
+
+Schema 30 adds an optional time of day to tasks, stored as minutes after midnight. Streaks derive from existing occurrence records and schedules. Automatic backup settings, the last backup date and the optional folder bookmark are device preferences outside the profile, so they are not part of backups.

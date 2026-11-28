@@ -184,7 +184,8 @@ struct QuestScreen: View {
         }
         var task: Quest
         if period == .daily {
-            task = CaptureSuggestion.parse(text).task(period: .daily, profile: model.profile.questBook.activeLifeProfile?.id)
+            task = CaptureSuggestion.parse(text).task(period: .daily, profile: model.profile.questBook.activeLifeProfile?.id,
+                                                     projects: model.profile.questBook.allProjects)
         } else {
             task = newTask()
             task.title = text
@@ -264,6 +265,9 @@ struct QuestDetail: View {
                 if let due = quest.deadline?.date(), quest.period != .daily {
                     LabeledContent("Deadline") { Text(due, format: .dateTime.year().month().day()) }
                 }
+            }
+            if quest.period == .daily && quest.recurrence != .once {
+                HabitSection(stats: book.habitStats(for: quest, through: day), today: day)
             }
             Section("Focus") {
                 Button("Focus on task", systemImage: "timer") { focusing = true }

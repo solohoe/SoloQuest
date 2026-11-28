@@ -50,6 +50,7 @@ struct RootView: View {
             model.reconcileFocus()
             model.reconcileProgression()
             model.refreshQuestReminders()
+            AutoBackupService.runIfDue(model)
             if model.profile.questBook.externalSyncState.settings.anyEnabled {
                 await ExternalSyncService.shared.sync(model)
             }

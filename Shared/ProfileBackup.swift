@@ -85,6 +85,7 @@ struct ProfileBackup: Codable {
             try check(!quest.parentCredit.isNaN && (0...1_000_000_000_000).contains(quest.parentCredit))
             try check((0...400_000).contains(quest.customXP ?? 0) && (0...400_000).contains(quest.customGold ?? 0))
             try check((0...100).contains(quest.healthReward ?? 0))
+            try check((0..<1440).contains(quest.time ?? 0))
             try check(weightsAreValid(quest.skillWeights ?? [:]))
             if let parent = quest.parentID {
                 try check(parent != quest.id && questIDs.contains(parent))

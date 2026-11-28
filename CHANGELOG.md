@@ -15,6 +15,9 @@
 - Added end-to-end productivity UI tests with screenshots and a schema 18 upgrade test.
 - Added weekly goals, a This week section on Home, starter skills and skill progress bars.
 - Added a Lock Screen checklist widget and a free iPhone build that requests shared storage for widgets.
+- Added automatic backups to Files with an optional outside folder that survives deleting the app.
+- Added task times with matching reminders and natural-language quick add for times, repeats, priority and tags.
+- Added habit streaks and a 12-week consistency heatmap for repeating tasks.
 
 ## RPG engagement expansion
 

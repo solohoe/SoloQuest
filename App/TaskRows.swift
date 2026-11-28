@@ -85,6 +85,14 @@ struct TaskCheckRow: View {
 
     private func detail(status: QuestStatus, book: QuestBook, scheduled: Bool, canToggle: Bool) -> String? {
         var parts: [String] = []
+        if let time = quest.time, quest.period == .daily,
+           let date = QuestDay.calendar.date(bySettingHour: time / 60, minute: time % 60, second: 0, of: .now) {
+            parts.append(date.formatted(date: .omitted, time: .shortened))
+        }
+        if quest.period == .daily && quest.recurrence != .once && status != .excused {
+            let streak = book.currentStreak(for: quest, through: day)
+            if streak >= 2 { parts.append("🔥 \(streak)") }
+        }
         if status != .open && status != .complete { parts.append(status.rawValue.capitalized) }
         if quest.paused { parts.append("Paused") } else if !scheduled && quest.period == .daily { parts.append("Not scheduled today") }
         if let project = book.project(for: quest) { parts.append(project.name) }
@@ -186,5 +194,66 @@ enum TaskDefaults {
         quest.customXP != nil || quest.customGold != nil || (quest.healthReward ?? 0) > 0 ||
             quest.measure != .checklist || quest.parentID != nil || quest.paused || quest.unfinishedPolicy != nil ||
             !(quest.prerequisiteIDs ?? []).isEmpty || quest.urgentOverride != nil || quest.importantOverride != nil
+    }
+}
+
+/// Streaks and a 12-week heatmap for a repeating task, with the newest week on the right.
+struct HabitSection: View {
+    let stats: HabitStats
+    let today: QuestDay
+
+    var body: some View {
+        Section("Consistency") {
+            HStack {
+                stat("\(stats.current)", "Current streak")
+                Divider()
+                stat("\(stats.best)", "Best streak")
+                Divider()
+                stat(stats.scheduledLast30 == 0 ? "–" : "\(stats.doneLast30 * 100 / stats.scheduledLast30)%", "Last 30 days")
+            }
+            heatmap
+                .accessibilityElement()
+                .accessibilityLabel("Done on \(stats.days.values.filter { $0 == .done }.count) of the last \(stats.days.values.filter { $0 == .done || $0 == .missed }.count) scheduled days")
+        }
+    }
+
+    private func stat(_ value: String, _ label: String) -> some View {
+        VStack(spacing: 2) {
+            Text(value).font(.title3.weight(.semibold)).monospacedDigit()
+            Text(label).font(.caption).foregroundStyle(.secondary)
+        }
+        .frame(maxWidth: .infinity)
+        .accessibilityElement(children: .combine)
+    }
+
+    private var heatmap: some View {
+        let calendar = QuestDay.calendar
+        let todayDate = today.date(in: calendar) ?? .now
+        let weekStart = calendar.dateInterval(of: .weekOfYear, for: todayDate)?.start ?? todayDate
+        let firstColumn = calendar.date(byAdding: .weekOfYear, value: -11, to: weekStart) ?? weekStart
+        return HStack(spacing: 3) {
+            ForEach(0..<12, id: \.self) { week in
+                VStack(spacing: 3) {
+                    ForEach(0..<7, id: \.self) { offset in
+                        let date = calendar.date(byAdding: .day, value: week * 7 + offset, to: firstColumn) ?? firstColumn
+                        RoundedRectangle(cornerRadius: 2)
+                            .fill(color(for: stats.days[QuestDay(date, calendar: calendar)], future: date > todayDate))
+                            .aspectRatio(1, contentMode: .fit)
+                    }
+                }
+            }
+        }
+        .padding(.vertical, 4)
+    }
+
+    private func color(for state: HabitDay?, future: Bool) -> Color {
+        if future { return .clear }
+        switch state {
+        case .done: return .accentColor
+        case .missed: return .red.opacity(0.35)
+        case .excused: return .secondary.opacity(0.35)
+        case .pending: return .accentColor.opacity(0.3)
+        default: return .secondary.opacity(0.12)
+        }
     }
 }

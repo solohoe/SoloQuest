@@ -1,5 +1,13 @@
 # Project status
 
+## Automatic backups, task times, smarter quick add and habit streaks
+
+Automatic backups run when SoloQuest opens, every week by default or every day, and keep the newest five dated files. They are written to the app's Documents folder, which Files shows under On My iPhone › SoloQuest › Backups, and optionally to a folder you choose, such as one in iCloud Drive, through a saved security-scoped bookmark. That copy survives deleting the app. Failures are noted on the Backup screen without interrupting anything, and pruning removes only SoloQuest backup files.
+
+Daily tasks can have a time of day. Turning a time on sets a matching reminder, which follows later time changes unless it was set separately. Home lists timed tasks first in time order, and rows show the time. Quick add on Home and Tasks, and inbox scheduling, now read times such as 6pm, 7:30pm, at 9 and noon, repeats such as every Monday, weekdays, weekly and monthly, days such as tomorrow and on Friday, priorities such as !high, !! and !low, durations such as for 2 hours, and #tags that match a project or become the category.
+
+Repeating daily tasks show a streak badge once it reaches two days. Their details add a Consistency section with the current and best streak, the last 30 days' completion rate and a 12-week heatmap. Excused days are neutral and an open today never breaks a streak. Schema 30 adds only the optional task time. Simulator verification is pending.
+
 ## iPhone feedback: weekly goals, widgets, Lock Screen and skills
 
 Added weekly goals as a fourth task type with a default deadline at the end of the current week, a default reward of 150 XP and 30 gold that can be changed in Progression settings, carry to next week, a weekly goal option in capture, and linking so daily tasks count toward weekly goals and weekly goals count toward monthly and yearly ones. Home shows this week's goals with one-tap completion. Upcoming deadlines no longer repeat them.

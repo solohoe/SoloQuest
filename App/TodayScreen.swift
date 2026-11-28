@@ -23,7 +23,7 @@ struct TodayScreen: View {
             let book = profile.questBook
             let tasks = book.agenda(book.visible(.daily, today: day), at: now)
             let open = tasks.filter { (book.record(for: $0, on: day)?.status ?? .open) == .open }
-                .sorted { $0.flagged && !$1.flagged }
+                .sorted(by: todayOrder)
             let finished = tasks.filter { (book.record(for: $0, on: day)?.status ?? .open) != .open }
             List {
                 progress(done: finished.filter { book.record(for: $0, on: day)?.status == .complete }.count,
@@ -54,7 +54,7 @@ struct TodayScreen: View {
                         Button("All tasks") { openTab(.tasks) }.font(.footnote).textCase(nil)
                     }
                 } footer: {
-                    if tasks.isEmpty { Text("Nothing scheduled today. Add a task above or plan your day.") }
+                    if tasks.isEmpty { Text("Nothing scheduled today. Try “Gym at 6pm every Monday !high”.") }
                 }
                 weeklyGoals(book: book, day: day)
                 if showStudy { StudyQuickStart(model: model, openStudy: { openTab(.study) }) }
@@ -87,6 +87,16 @@ struct TodayScreen: View {
         }
         .sheet(item: $draft) { QuestEditor(model: model, quest: $0) }
         .sheet(item: $moving) { TaskMoveEditor(model: model, draft: $0) }
+    }
+
+    /// Timed tasks first in time order, then flagged tasks, then the rest in their saved order.
+    private func todayOrder(_ lhs: Quest, _ rhs: Quest) -> Bool {
+        switch (lhs.time, rhs.time) {
+        case let (left?, right?): left < right
+        case (.some, nil): true
+        case (nil, .some): false
+        case (nil, nil): lhs.flagged && !rhs.flagged
+        }
     }
 
     private func progress(done: Int, counted: Int, profile: Profile, day: QuestDay, now: Date) -> some View {
@@ -130,7 +140,8 @@ struct TodayScreen: View {
             return
         }
         let suggestion = CaptureSuggestion.parse(text)
-        var task = suggestion.task(period: .daily, profile: model.profile.questBook.activeLifeProfile?.id)
+        var task = suggestion.task(period: .daily, profile: model.profile.questBook.activeLifeProfile?.id,
+                                   projects: model.profile.questBook.allProjects)
         TaskDefaults.apply(to: &task, skills: model.profile.progression.skills)
         if model.changeQuests({ try $0.save(task, today: day) }) {
             quickTitle = ""

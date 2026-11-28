@@ -43,6 +43,7 @@ struct BackupScreen: View {
 
     var body: some View {
         List {
+            AutoBackupSection(model: model)
             Section {
                 Button("Export backup", systemImage: "square.and.arrow.up") {
                     if let data = model.exportBackup() {
