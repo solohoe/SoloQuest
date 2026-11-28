@@ -26,6 +26,7 @@ struct ProfileBackup: Codable {
         var profile = original
         profile.study.active = nil
         profile.focusEnd = nil
+        profile.questBook.externalSync?.events = []
         let backup = Self(format: marker, version: formatVersion, exported: date, profile: profile)
         let data = try JSONEncoder().encode(backup)
         guard data.count <= maximumBytes else { throw BackupError.tooLarge }
@@ -144,6 +145,11 @@ struct ProfileBackup: Codable {
         for change in book.goalProgressChanges ?? [] {
             try check(questIDs.contains(change.questID) && valid(change.day))
             try check(!change.delta.isNaN && (-1_000_000_000_000...1_000_000_000_000).contains(change.delta))
+        }
+        if let sync = book.externalSync {
+            try check((1...60).contains(sync.settings.horizonDays) && unique(sync.links.map(\.id)))
+            try check(sync.links.count <= 20_000 && sync.events.count <= 2_000 && sync.notices.count <= 20)
+            try check(sync.links.allSatisfy { !$0.externalID.isEmpty && valid($0.day) })
         }
         let searches = book.searchPresets ?? []
         try check(unique(searches.map(\.id)))

@@ -211,6 +211,7 @@ struct QuestBook: Codable, Equatable {
     var priorityPreferences: PriorityPreferences?
     var goalProgressChanges: [GoalProgressChange]?
     var searchPresets: [SearchPreset]?
+    var externalSync: ExternalSyncState?
 
     mutating func save(_ input: Quest, today: QuestDay = QuestDay()) throws {
         var quest = input

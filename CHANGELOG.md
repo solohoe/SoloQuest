@@ -16,6 +16,10 @@
 - Added optional prestige cycles with permanent ranks and cosmetics, keeping lifetime unlocks and history.
 - Added an optional seasonal catalog with yearly cosmetics, season challenges and Southern Hemisphere support.
 
+## Ecosystem and release
+
+- Added optional Calendar export of time blocks, read-only Calendar events and Reminders import with explicit ownership.
+
 ## Advanced productivity expansion
 
 - Added projects, custom boards, milestones, private display controls, and task prerequisites.

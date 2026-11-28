@@ -89,6 +89,7 @@ struct CharacterScreen: View {
                 NavigationLink("Boss battles") { BossScreen(model: model) }
                 NavigationLink("Backup and restore") { BackupScreen(model: model) }
                 NavigationLink("Notifications") { NotificationSettingsScreen(model: model) }
+                NavigationLink("Calendar and Reminders") { ExternalSyncScreen(model: model) }
                 NavigationLink("Progression settings") { ProgressionSettingsScreen(model: model) }
             }
         }

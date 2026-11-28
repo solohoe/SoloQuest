@@ -44,7 +44,7 @@ The existing app already supplies daily recurrence, monthly and yearly goals, sk
 
 ## Ecosystem and release progress
 
-- [ ] Calendar and Reminders with explicit sync ownership (milestone 1)
+- [x] Calendar and Reminders with explicit sync ownership (milestone 1)
 - [ ] Shortcuts and App Intents expansion (milestone 2)
 - [ ] Optional HealthKit (milestone 3)
 - [ ] Accessibility and performance pass (milestone 4)

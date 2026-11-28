@@ -15,6 +15,8 @@
         <key>CFBundleURLName</key><string>com.soloquest.personal.navigation</string>
         <key>CFBundleURLSchemes</key><array><string>soloquest</string></array>
     </dict></array>
+    <key>NSCalendarsFullAccessUsageDescription</key><string>SoloQuest adds your time blocks to the calendar you choose and shows your events next to your plan.</string>
+    <key>NSRemindersFullAccessUsageDescription</key><string>SoloQuest imports reminders from the list you choose into your Inbox and can complete them after you handle them.</string>
     <key>NSSupportsLiveActivities</key><true/>
     <key>UILaunchScreen</key><dict/>
 </dict>

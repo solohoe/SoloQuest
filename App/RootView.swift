@@ -37,6 +37,9 @@ struct RootView: View {
             model.reconcileFocus()
             model.reconcileProgression()
             model.refreshQuestReminders()
+            if model.profile.questBook.externalSyncState.settings.anyEnabled {
+                await ExternalSyncService.shared.sync(model)
+            }
         }
         .onReceive(NotificationCenter.default.publisher(for: .NSCalendarDayChanged)) { _ in
             if scenePhase == .active {

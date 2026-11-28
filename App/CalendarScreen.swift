@@ -147,6 +147,23 @@ struct CalendarScreen: View {
                     .buttonStyle(.plain)
             }
         }
+        let external = model.profile.questBook.externalEvents(on: plan.day)
+        if !external.isEmpty {
+            Section("From Calendar") {
+                ForEach(external) { event in
+                    LabeledContent {
+                        if event.allDay {
+                            Text("All day")
+                        } else {
+                            Text("\(event.start.formatted(date: .omitted, time: .shortened)) – \(event.end.formatted(date: .omitted, time: .shortened))")
+                        }
+                    } label: {
+                        Text(event.title)
+                        Text(event.calendarTitle)
+                    }
+                }
+            }
+        }
         if !plan.deadlines.isEmpty {
             Section("Deadlines") {
                 ForEach(plan.deadlines) { deadline in
