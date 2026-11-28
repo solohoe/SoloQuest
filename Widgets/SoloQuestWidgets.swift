@@ -127,7 +127,9 @@ struct SoloQuestWidgets: WidgetBundle {
         DailyQuestWidget<ProgressWidgetDefinition>()
         DailyQuestWidget<NextQuestWidgetDefinition>()
         DailyQuestWidget<ChecklistWidgetDefinition>()
+        DailyQuestWidget<TodayWidgetDefinition>()
         WinsWidget()
         FocusWidget()
+        FocusControl()
     }
 }

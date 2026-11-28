@@ -18,6 +18,9 @@ struct WidgetQuestData {
     let health: Int?
     let quests: [WidgetQuest]
     let nextVisibilityChange: Date?
+    let studySeconds: Int
+    /// The nearest unfinished goal or project deadline within two weeks, such as “Finish course · in 3 days”.
+    let nextDeadline: String?
 
     var completed: Int { quests.filter(\.complete).count }
     var next: WidgetQuest? { quests.first { !$0.complete && !$0.skipped } }
@@ -30,6 +33,21 @@ struct WidgetQuestData {
         health = profile.survivalEnabled ? profile.progression.health : nil
         let today = day
         let book = profile.questBook
+        studySeconds = profile.study.sessions.filter { $0.day == today }.reduce(0) { $0 + $1.seconds }
+        let goals: [(String, QuestDay)] = book.quests.compactMap { quest in
+            guard quest.period != .daily, !quest.paused, !book.isPrivate(quest.id), let deadline = quest.deadline,
+                  book.record(for: quest, on: today)?.status != .complete else { return nil }
+            return (quest.title, deadline)
+        } + book.allProjects.compactMap { project in
+            guard project.status != .archived, !project.privateOnSystemSurfaces, let deadline = project.deadline else { return nil }
+            return (project.name, deadline)
+        }
+        nextDeadline = goals.compactMap { title, deadline -> (String, Int)? in
+            guard let days = today.distance(to: deadline, calendar: calendar), days <= 14 else { return nil }
+            return (title, days)
+        }.min { $0.1 < $1.1 }.map { title, days in
+            title + " · " + (days < 0 ? "overdue" : days == 0 ? "today" : days == 1 ? "tomorrow" : "in \(days) days")
+        }
         nextVisibilityChange = book.lifeWorkspace.profiles.filter {
             $0.hideOutsideHours && $0.workdays.contains(calendar.component(.weekday, from: date))
         }.flatMap { [$0.opensAt, $0.closesAt] }.compactMap { minute in

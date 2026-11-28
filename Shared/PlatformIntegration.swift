@@ -6,7 +6,7 @@ import WidgetKit
 
 enum WidgetRefresh {
     static func quests() {
-        for kind in ["SoloQuestCharacter", "SoloQuestProgress", "SoloQuestNextQuest", "SoloQuestChecklist"] {
+        for kind in ["SoloQuestCharacter", "SoloQuestProgress", "SoloQuestNextQuest", "SoloQuestChecklist", "SoloQuestToday"] {
             WidgetCenter.shared.reloadTimelines(ofKind: kind)
         }
     }

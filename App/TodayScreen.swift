@@ -10,6 +10,8 @@ struct TodayScreen: View {
     @AppStorage("home.character") private var showCharacter = true
     @AppStorage("home.planning") private var showPlanning = true
     @AppStorage("home.completed") private var showCompleted = false
+    @AppStorage("home.upnext") private var showUpNext = true
+    @State private var focusing: TaskFocusSelection?
     @State private var quickTitle = ""
     @State private var draft: Quest?
     @State private var moving: QuestMoveDraft?
@@ -29,6 +31,7 @@ struct TodayScreen: View {
                 progress(done: finished.filter { book.record(for: $0, on: day)?.status == .complete }.count,
                          counted: tasks.filter { book.record(for: $0, on: day)?.status != .excused }.count,
                          profile: profile, day: day, now: now)
+                if showUpNext, open.count > 1, profile.study.active == nil { upNext(book: book, now: now) }
                 Section {
                     ForEach(open) { quest in
                         TaskCheckRow(model: model, quest: quest, day: day)
@@ -87,6 +90,39 @@ struct TodayScreen: View {
         }
         .sheet(item: $draft) { QuestEditor(model: model, quest: $0) }
         .sheet(item: $moving) { TaskMoveEditor(model: model, draft: $0) }
+        .fullScreenCover(item: $focusing) { TaskFocusScreen(model: model, taskID: $0.id) }
+    }
+
+    /// The best next task from the priority engine, with the reasons it was chosen.
+    @ViewBuilder
+    private func upNext(book: QuestBook, now: Date) -> some View {
+        if let pick = book.recommendations(at: now).first(where: { !$0.blocked && $0.task.period == .daily }) {
+            Section {
+                VStack(alignment: .leading, spacing: 8) {
+                    Text(pick.task.title).font(.headline)
+                    if !pick.reasons.isEmpty {
+                        Text(pick.reasons.prefix(2).joined(separator: " · ")).font(.caption).foregroundStyle(.secondary)
+                    }
+                    HStack {
+                        Button {
+                            let minutes = min(120, max(5, pick.task.estimatedMinutes ?? 25))
+                            if model.startTaskFocus(pick.task.id, mode: .countdown, minutes: minutes) {
+                                focusing = TaskFocusSelection(id: pick.task.id)
+                            }
+                        } label: {
+                            Label("Start focus", systemImage: "play.fill")
+                        }
+                        .buttonStyle(.borderedProminent)
+                        NavigationLink("Other options") { PrioritiesScreen(model: model) }
+                            .font(.subheadline)
+                            .padding(.leading, 8)
+                    }
+                }
+                .padding(.vertical, 4)
+            } header: {
+                Text("Up next")
+            }
+        }
     }
 
     /// Timed tasks first in time order, then flagged tasks, then the rest in their saved order.

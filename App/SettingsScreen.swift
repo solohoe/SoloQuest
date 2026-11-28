@@ -5,6 +5,7 @@ struct SettingsScreen: View {
     let editProfile: () -> Void
     @Environment(\.dismiss) private var dismiss
     @AppStorage("home.study") private var showStudy = true
+    @AppStorage("home.upnext") private var showUpNext = true
     @AppStorage("home.deadlines") private var showDeadlines = true
     @AppStorage("home.planning") private var showPlanning = true
     @AppStorage("home.character") private var showCharacter = true
@@ -22,6 +23,7 @@ struct SettingsScreen: View {
                     NavigationLink("Life profiles") { LifeProfileScreen(model: model) }
                 }
                 Section {
+                    Toggle("Up next suggestion", isOn: $showUpNext)
                     Toggle("Study and focus", isOn: $showStudy)
                     Toggle("Upcoming deadlines", isOn: $showDeadlines)
                     Toggle("Morning and evening planning", isOn: $showPlanning)

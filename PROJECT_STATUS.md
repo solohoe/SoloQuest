@@ -1,5 +1,13 @@
 # Project status
 
+## Faster access: Siri, Shortcuts, Control Center, Today widget and Up next
+
+Siri and the Shortcuts app gain Start Study Session with minutes and mode, Start or Pause Focus, Complete Task, which names any open task or current goal, and What's Left Today, which reads the done count, the next task and today's study time. Quick capture remains. Study actions run inside the app, so they work without shared storage and start or update the Lock Screen Live Activity. Sessions reuse the latest subject and skill split. Every action reads the same store as the app, which is shared storage when available or the app's own folder otherwise.
+
+A Control Center and Lock Screen control starts a 25-minute session or pauses, resumes or advances the current one. A Today widget for the Home Screen shows done and total, today's study time, the nearest goal or project deadline within two weeks and the next open tasks with checkmarks. Private projects stay hidden from Siri suggestions and widgets.
+
+Home adds an Up next card with the priority engine's best daily task, the reasons it was chosen, a Start focus button that starts the timer and opens Focus Mode, and a link to other options. It hides while a session runs and can be turned off in Settings. Simulator verification is pending. Siri phrases, the control and widgets need checking on the iPhone.
+
 ## Automatic backups, task times, smarter quick add and habit streaks
 
 Automatic backups run when SoloQuest opens, every week by default or every day, and keep the newest five dated files. They are written to the app's Documents folder, which Files shows under On My iPhone › SoloQuest › Backups, and optionally to a folder you choose, such as one in iCloud Drive, through a saved security-scoped bookmark. That copy survives deleting the app. Failures are noted on the Backup screen without interrupting anything, and pruning removes only SoloQuest backup files.

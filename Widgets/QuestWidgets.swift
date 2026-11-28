@@ -32,7 +32,7 @@ private struct QuestProvider: TimelineProvider {
 }
 
 enum QuestWidgetVariant {
-    case character, progress, next, checklist
+    case character, progress, next, checklist, today
 
     var kind: String {
         switch self {
@@ -40,6 +40,7 @@ enum QuestWidgetVariant {
         case .progress: "SoloQuestProgress"
         case .next: "SoloQuestNextQuest"
         case .checklist: "SoloQuestChecklist"
+        case .today: "SoloQuestToday"
         }
     }
 
@@ -49,6 +50,7 @@ enum QuestWidgetVariant {
         case .progress: "SoloQuest Daily Progress"
         case .next: "SoloQuest Next Task"
         case .checklist: "SoloQuest Checklist"
+        case .today: "SoloQuest Today"
         }
     }
 
@@ -58,6 +60,7 @@ enum QuestWidgetVariant {
         case .progress: "See how many of today’s tasks you’ve completed."
         case .next: "See the next daily task and complete it when ready."
         case .checklist: "Check off today’s tasks from your Home Screen or Lock Screen."
+        case .today: "Today’s progress, study time, next deadline and tasks to check off."
         }
     }
 
@@ -67,6 +70,7 @@ enum QuestWidgetVariant {
         case .progress: [.systemSmall, .accessoryCircular, .accessoryRectangular]
         case .next: [.systemSmall, .systemMedium, .accessoryRectangular]
         case .checklist: [.systemMedium, .systemLarge, .accessoryRectangular]
+        case .today: [.systemMedium, .systemLarge]
         }
     }
 }
@@ -79,6 +83,7 @@ enum CharacterWidgetDefinition: QuestWidgetDefinition { static let variant = Que
 enum ProgressWidgetDefinition: QuestWidgetDefinition { static let variant = QuestWidgetVariant.progress }
 enum NextQuestWidgetDefinition: QuestWidgetDefinition { static let variant = QuestWidgetVariant.next }
 enum ChecklistWidgetDefinition: QuestWidgetDefinition { static let variant = QuestWidgetVariant.checklist }
+enum TodayWidgetDefinition: QuestWidgetDefinition { static let variant = QuestWidgetVariant.today }
 
 struct DailyQuestWidget<Definition: QuestWidgetDefinition>: Widget {
     private var variant: QuestWidgetVariant { Definition.variant }
@@ -107,6 +112,7 @@ private struct DailyQuestWidgetView: View {
             case .progress: progress(data)
             case .next: nextQuest(data)
             case .checklist: checklist(data)
+            case .today: today(data)
             }
         } else {
             Label("Open SoloQuest", systemImage: "flag").font(.caption)
@@ -171,6 +177,42 @@ private struct DailyQuestWidgetView: View {
         } else {
             Label(data.quests.isEmpty ? "No tasks today" : "All tasks complete", systemImage: "checkmark.circle")
                 .font(.caption)
+        }
+    }
+
+    private func today(_ data: WidgetQuestData) -> some View {
+        let open = data.quests.filter { !$0.complete && !$0.skipped }
+        let limit = family == .systemLarge ? 7 : 3
+        let total = data.quests.count
+        return HStack(alignment: .top, spacing: 12) {
+            VStack(alignment: .leading, spacing: 6) {
+                Text("Today").font(.caption.weight(.semibold)).foregroundStyle(.secondary)
+                Text(total == 0 ? "–" : "\(data.completed)/\(total)").font(.title2.weight(.bold)).monospacedDigit()
+                ProgressView(value: total == 0 ? 0 : Double(data.completed) / Double(total))
+                Label("\(data.studySeconds / 3_600 > 0 ? "\(data.studySeconds / 3_600)h " : "")\(data.studySeconds % 3_600 / 60)m",
+                      systemImage: "timer").font(.caption2)
+                if let deadline = data.nextDeadline {
+                    Label(deadline, systemImage: "flag").font(.caption2).lineLimit(2).privacySensitive()
+                }
+            }
+            .frame(width: 96, alignment: .leading)
+            VStack(alignment: .leading, spacing: 5) {
+                if open.isEmpty {
+                    Label(total == 0 ? "No tasks today" : "All done", systemImage: "checkmark.circle").font(.caption)
+                }
+                ForEach(open.prefix(limit)) { quest in
+                    HStack(spacing: 6) {
+                        if quest.actionable {
+                            completion(quest, day: data.day)
+                        } else {
+                            Image(systemName: "circle").foregroundStyle(.secondary).accessibilityLabel("Open in SoloQuest")
+                        }
+                        Text(quest.title).font(.caption).lineLimit(1).privacySensitive()
+                    }
+                }
+                if open.count > limit { Text("+ \(open.count - limit) more").font(.caption2).foregroundStyle(.secondary) }
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
         }
     }
 

@@ -18,6 +18,8 @@
 - Added automatic backups to Files with an optional outside folder that survives deleting the app.
 - Added task times with matching reminders and natural-language quick add for times, repeats, priority and tags.
 - Added habit streaks and a 12-week consistency heatmap for repeating tasks.
+- Added Siri and Shortcuts actions to start or pause studying, complete tasks and hear what's left today.
+- Added a Control Center focus button, a Today widget and an Up next suggestion on Home.
 
 ## RPG engagement expansion
 

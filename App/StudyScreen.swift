@@ -315,4 +315,4 @@ func studyClock(_ seconds: Int) -> String {
     return String(format: "%d:%02d", seconds / 60, seconds % 60)
 }
 
-private struct TaskFocusSelection: Identifiable { let id: UUID }
+struct TaskFocusSelection: Identifiable { let id: UUID }
