@@ -2,7 +2,7 @@
 
 ## RPG engagement, milestone 4
 
-Added personal records for most tasks in a day, most focus in a day and in a week, longest focus session, most XP in a day, best streak and fastest weekly dungeon. Records derive entirely from completed records, timed sessions, the active reward ledger and dungeon runs, so reopening a task or correcting a session updates them. Manual time logs are excluded. Each record keeps its improvement timeline, previous best and the date it was set. Home highlights unseen records, Evening Review lists records set that day, and the Records screen marks new bests before acknowledging them. Schema 20 adds only the acknowledged values. Simulator verification is pending.
+Added personal records for most tasks in a day, most focus in a day and in a week, longest focus session, most XP in a day, best streak and fastest weekly dungeon. Records derive entirely from completed records, timed sessions, the active reward ledger and dungeon runs, so reopening a task or correcting a session updates them. Manual time logs are excluded. Each record keeps its improvement timeline, previous best and the date it was set. Home highlights unseen records, Evening Review lists records set that day, and the Records screen marks new bests before acknowledging them. Schema 20 adds only the acknowledged values. [Simulator run 26](https://github.com/solohoe/SoloQuest/actions/runs/46088237515) compiled the app and widgets, passed 72 unit and 2 UI tests, and uploaded the simulator artifact.
 
 ## RPG engagement, milestone 3
 
