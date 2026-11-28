@@ -6,6 +6,9 @@
 - Replaced Home with a Today screen built around the checklist, quick add, study starts and deadlines.
 - Added one-tap completion, shared swipe actions and quick add to Tasks, with tools moved into a More menu.
 - Moved app settings into a Settings sheet, grouped Character features and added optional reward notes.
+- Simplified the task editor with collapsed advanced options and remembered reward defaults.
+- Redesigned Study around totals, quick durations and a large timer, and removed game elements from Focus Mode.
+- Added settings for completion haptics and character animations.
 
 ## RPG engagement expansion
 

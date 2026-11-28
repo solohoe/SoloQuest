@@ -17,36 +17,45 @@ struct QuestEditor: View {
     private var book: QuestBook { model.profile.questBook }
     private var existing: Quest? { book.quests.first { $0.id == quest.id } }
 
+    @State private var showMore = false
+    @FocusState private var titleFocused: Bool
+
     var body: some View {
         NavigationStack {
             Form {
                 if let validation {
                     Section { Label(validation, systemImage: "exclamationmark.circle").foregroundStyle(.red) }
                 }
-                Section("Task") {
+                Section {
                     TextField("Title", text: $quest.title)
-                    TextField("Description", text: $quest.details, axis: .vertical)
-                    TextField("Category", text: $quest.category)
-                    if !book.lifeWorkspace.profiles.isEmpty {
-                        Picker("Life profile", selection: $quest.lifeProfileID) {
-                            Text("Unassigned").tag(UUID?.none)
-                            ForEach(book.lifeWorkspace.profiles) { Text($0.name).tag(Optional($0.id)) }
+                        .font(.headline)
+                        .focused($titleFocused)
+                    TextField("Notes", text: $quest.details, axis: .vertical)
+                        .lineLimit(1...4)
+                }
+                Section {
+                    if existing == nil {
+                        Picker("Type", selection: $quest.period) {
+                            ForEach(QuestPeriod.allCases) { Text($0.title).tag($0) }
+                        }
+                        .pickerStyle(.segmented)
+                    }
+                    DatePicker(quest.period == .daily && quest.recurrence == .once ? "Date" : "Starts",
+                               selection: start, displayedComponents: .date)
+                    if quest.period == .daily {
+                        recurrence
+                    } else {
+                        DatePicker("Deadline", selection: deadline, displayedComponents: .date)
+                    }
+                    Toggle("Reminder", isOn: reminderEnabled)
+                    if quest.reminder != nil {
+                        DatePicker("Reminder time", selection: reminderTime, displayedComponents: .hourAndMinute)
+                        if quest.period != .daily {
+                            Text("Reminder fires on the deadline day.").font(.footnote).foregroundStyle(.secondary)
                         }
                     }
-                    Picker("Icon", selection: $quest.icon) {
-                        Label("Flag", systemImage: "flag").tag("flag")
-                        Label("Book", systemImage: "book").tag("book")
-                        Label("Running", systemImage: "figure.run").tag("figure.run")
-                        Label("Target", systemImage: "target").tag("target")
-                        Label("Star", systemImage: "star").tag("star")
-                    }
-                    Picker("Period", selection: $quest.period) {
-                        ForEach(QuestPeriod.allCases) { Text($0.title).tag($0) }
-                    }
-                    .disabled(existing != nil)
-                    Picker("Difficulty", selection: $quest.difficulty) {
-                        ForEach(QuestDifficulty.allCases) { Text($0.rawValue.capitalized).tag($0) }
-                    }
+                }
+                Section {
                     Picker("Priority", selection: Binding(
                         get: { quest.planningPriority },
                         set: { level in
@@ -56,78 +65,53 @@ struct QuestEditor: View {
                     )) {
                         ForEach(ProjectPriority.allCases) { Text($0.rawValue.capitalized).tag($0) }
                     }
-                    DisclosureGroup("Planning flags") {
-                        Picker("Urgent", selection: $quest.urgentOverride) {
-                            Text("Automatic").tag(Bool?.none)
-                            Text("Yes").tag(Optional(true))
-                            Text("No").tag(Optional(false))
-                        }
-                        Picker("Important", selection: $quest.importantOverride) {
-                            Text("Automatic").tag(Bool?.none)
-                            Text("Yes").tag(Optional(true))
-                            Text("No").tag(Optional(false))
+                    if !book.lifeWorkspace.profiles.isEmpty {
+                        Picker("Life profile", selection: $quest.lifeProfileID) {
+                            Text("Unassigned").tag(UUID?.none)
+                            ForEach(book.lifeWorkspace.profiles) { Text($0.name).tag(Optional($0.id)) }
                         }
                     }
-                }
-                Section("Schedule") {
-                    DatePicker("Start date", selection: start, displayedComponents: .date)
-                    if quest.period == .daily {
-                        recurrence
-                    } else {
-                        DatePicker("Deadline", selection: deadline, displayedComponents: .date)
-                    }
-                    if quest.period == .daily {
-                        Picker("If unfinished", selection: $quest.unfinishedPolicy) {
-                            Text("Use default").tag(UnfinishedPolicy?.none)
-                            ForEach(UnfinishedPolicy.allCases) { policy in
-                                Text(policy.title).tag(Optional(policy))
+                    if !book.allProjects.isEmpty {
+                        Picker("Project", selection: $quest.projectID) {
+                            Text("None").tag(UUID?.none)
+                            ForEach(book.allProjects.filter { $0.status != .archived || $0.id == quest.projectID }) {
+                                Text($0.name).tag(Optional($0.id))
                             }
                         }
                     }
-                    Toggle("Paused", isOn: $quest.paused)
-                    Toggle("Reminder", isOn: reminderEnabled)
-                    if quest.reminder != nil {
-                        DatePicker("Reminder time", selection: reminderTime, displayedComponents: .hourAndMinute)
-                    }
-                    if quest.reminder != nil && quest.period != .daily {
-                        Text("Reminder fires on the deadline day.").font(.footnote).foregroundStyle(.secondary)
-                    }
                 }
-                Section("Progress") {
-                    Picker("Measurement", selection: $quest.measure) {
-                        ForEach(QuestMeasure.allCases) { Text($0.title).tag($0) }
-                    }
-                    if quest.measure.usesAmount {
-                        TextField("Target", value: $quest.target, format: .number).keyboardType(.decimalPad)
-                        TextField("Unit, such as minutes", text: $quest.unit)
-                    }
-                    let parents = book.quests.filter { book.canLink(quest.period, to: $0) }
-                    if !parents.isEmpty {
-                        Picker("Parent goal", selection: $quest.parentID) {
-                            Text("None").tag(UUID?.none)
-                            ForEach(parents) { Text($0.title).tag(Optional($0.id)) }
-                        }
-                        if quest.parentID != nil {
-                            TextField("Progress per completion", value: $quest.parentCredit, format: .number)
-                                .keyboardType(.decimalPad)
-                        }
-                    }
-                }
-                projectSettings
-                rewards
-                Section("Milestones and subtasks") {
+                Section("Steps") {
                     ForEach($quest.subtasks) { $subtask in
-                        TextField("Subtask", text: $subtask.title)
+                        TextField("Step", text: $subtask.title)
                     }
                     .onDelete { quest.subtasks.remove(atOffsets: $0) }
-                    Button("Add subtask", systemImage: "plus") { quest.subtasks.append(.init(title: "")) }
+                    Button("Add step", systemImage: "plus") { quest.subtasks.append(.init(title: "")) }
                 }
-                Section("Notes") {
-                    TextField("Notes", text: $quest.notes, axis: .vertical)
+                Section {
+                    Button {
+                        withAnimation { showMore.toggle() }
+                    } label: {
+                        HStack {
+                            VStack(alignment: .leading, spacing: 2) {
+                                Text("More options").foregroundStyle(Color.primary)
+                                Text(rewardSummary).font(.caption).foregroundStyle(.secondary)
+                            }
+                            Spacer()
+                            Image(systemName: showMore ? "chevron.up" : "chevron.down").foregroundStyle(.secondary)
+                        }
+                    }
                 }
+                if showMore { advanced }
             }
             .navigationTitle(existing == nil ? "New task" : "Edit task")
             .navigationBarTitleDisplayMode(.inline)
+            .onAppear {
+                if existing == nil {
+                    if quest.skillWeights == nil { TaskDefaults.apply(to: &quest, skills: model.profile.progression.skills) }
+                    if quest.title.isEmpty { titleFocused = true }
+                }
+                showMore = existing.map(TaskDefaults.usesAdvancedOptions) ?? false
+            }
             .onChange(of: quest.projectID) { _, id in
                 quest.projectColumnID = nil
                 quest.prerequisiteIDs = nil
@@ -138,22 +122,93 @@ struct QuestEditor: View {
             .onChange(of: quest.period) { _, period in
                 if let parent = book.quests.first(where: { $0.id == quest.parentID }),
                    !book.canLink(period, to: parent) { quest.parentID = nil }
+                if period != .daily && quest.deadline == nil { quest.deadline = defaultDeadline(for: period) }
             }
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) { Button("Cancel") { dismiss() } }
-                ToolbarItem(placement: .confirmationAction) { Button("Save", action: save) }
+                ToolbarItem(placement: .confirmationAction) {
+                    Button("Save", action: save).disabled(quest.title.trimmingCharacters(in: .whitespaces).isEmpty)
+                }
             }
         }
     }
 
-    private var projectSettings: some View {
-        Section("Project and time") {
-            Picker("Project", selection: $quest.projectID) {
-                Text("None").tag(UUID?.none)
-                ForEach(book.allProjects.filter { $0.status != .archived || $0.id == quest.projectID }) {
-                    Text($0.name).tag(Optional($0.id))
+    private var rewardSummary: String {
+        let reward = model.profile.progression.settings.reward(for: quest)
+        let skills = model.profile.progression.skills.filter { quest.skillWeights?[$0.id] != nil }.map(\.name)
+        var text = "\(reward.xp) XP · \(reward.gold) gold"
+        if !skills.isEmpty { text += " · " + skills.joined(separator: ", ") }
+        return text
+    }
+
+    private func defaultDeadline(for period: QuestPeriod) -> QuestDay? {
+        let component: Calendar.Component = period == .monthly ? .month : .year
+        guard let end = QuestDay.calendar.dateInterval(of: component, for: .now)?.end,
+              let last = QuestDay.calendar.date(byAdding: .day, value: -1, to: end) else { return nil }
+        return QuestDay(last)
+    }
+
+    @ViewBuilder
+    private var advanced: some View {
+        rewards
+        Section("Progress") {
+            Picker("Measurement", selection: $quest.measure) {
+                ForEach(QuestMeasure.allCases) { Text($0.title).tag($0) }
+            }
+            if quest.measure.usesAmount {
+                TextField("Target", value: $quest.target, format: .number).keyboardType(.decimalPad)
+                TextField("Unit, such as minutes", text: $quest.unit)
+            }
+            let parents = book.quests.filter { book.canLink(quest.period, to: $0) }
+            if !parents.isEmpty {
+                Picker("Counts toward goal", selection: $quest.parentID) {
+                    Text("None").tag(UUID?.none)
+                    ForEach(parents) { Text($0.title).tag(Optional($0.id)) }
+                }
+                if quest.parentID != nil {
+                    TextField("Progress per completion", value: $quest.parentCredit, format: .number)
+                        .keyboardType(.decimalPad)
                 }
             }
+        }
+        projectSettings
+        Section("Details") {
+            TextField("Category", text: $quest.category)
+            Picker("Icon", selection: $quest.icon) {
+                Label("Flag", systemImage: "flag").tag("flag")
+                Label("Book", systemImage: "book").tag("book")
+                Label("Running", systemImage: "figure.run").tag("figure.run")
+                Label("Target", systemImage: "target").tag("target")
+                Label("Star", systemImage: "star").tag("star")
+            }
+            if existing != nil {
+                LabeledContent("Type", value: quest.period.title)
+            }
+            if quest.period == .daily {
+                Picker("If unfinished", selection: $quest.unfinishedPolicy) {
+                    Text("Use default").tag(UnfinishedPolicy?.none)
+                    ForEach(UnfinishedPolicy.allCases) { policy in
+                        Text(policy.title).tag(Optional(policy))
+                    }
+                }
+            }
+            Picker("Urgent", selection: $quest.urgentOverride) {
+                Text("Automatic").tag(Bool?.none)
+                Text("Yes").tag(Optional(true))
+                Text("No").tag(Optional(false))
+            }
+            Picker("Important", selection: $quest.importantOverride) {
+                Text("Automatic").tag(Bool?.none)
+                Text("Yes").tag(Optional(true))
+                Text("No").tag(Optional(false))
+            }
+            Toggle("Paused", isOn: $quest.paused)
+            TextField("Private notes", text: $quest.notes, axis: .vertical)
+        }
+    }
+
+    private var projectSettings: some View {
+        Section("Time and project") {
             TextField("Estimated minutes", value: binding(\.estimatedMinutes), format: .number)
                 .keyboardType(.numberPad)
             if let project = book.project(for: quest) {
@@ -181,9 +236,12 @@ struct QuestEditor: View {
     }
 
     private var rewards: some View {
-        Section("Rewards") {
+        Section {
             let settings = model.profile.progression.settings
             let base = settings.reward(for: quest)
+            Picker("Difficulty", selection: $quest.difficulty) {
+                ForEach(QuestDifficulty.allCases) { Text($0.rawValue.capitalized).tag($0) }
+            }
             Toggle("Custom XP and gold", isOn: Binding(
                 get: { quest.customXP != nil || quest.customGold != nil },
                 set: { enabled in
@@ -213,6 +271,10 @@ struct QuestEditor: View {
             if let weights = quest.skillWeights, !weights.isEmpty {
                 Text("Allocated: \(weights.values.reduce(0, +))% of 100%").foregroundStyle(.secondary)
             }
+        } header: {
+            Text("Rewards")
+        } footer: {
+            Text("New tasks reuse the difficulty and skills you chose last time.")
         }
     }
 
@@ -223,7 +285,11 @@ struct QuestEditor: View {
     @ViewBuilder
     private var recurrence: some View {
         Picker("Repeat", selection: $quest.recurrence) {
-            ForEach(Recurrence.allCases) { Text($0.title).tag($0) }
+            let common: [Recurrence] = [.once, .everyDay, .workdays, .weekdays, .weekly, .monthly, .yearly]
+            ForEach(common) { Text($0.title).tag($0) }
+            Section("More patterns") {
+                ForEach(Recurrence.allCases.filter { !common.contains($0) }) { Text($0.title).tag($0) }
+            }
         }
         if quest.recurrence == .weekdays || quest.recurrence == .alternating {
             if quest.recurrence == .alternating { Text("Week A").font(.subheadline.weight(.semibold)) }
@@ -334,10 +400,12 @@ struct QuestEditor: View {
             var preview = book
             try preview.save(edited)
             let ask = edited.reminder != nil && existing?.reminder == nil
+            let isNew = existing == nil
             if model.changeQuests({ book in
                 if let captureID { try book.convertCapture(captureID, to: edited) }
                 else { try book.save(edited) }
             }, requestReminderPermission: ask) {
+                if isNew { TaskDefaults.remember(edited) }
                 dismiss()
             }
         } catch {

@@ -76,13 +76,7 @@ struct TaskFocusScreen: View {
         return List {
             Section {
                 Text(task.title).font(.title2.weight(.semibold))
-                PixelPortrait(appearance: profile.game.appearance, gear: profile.equippedGear,
-                              pose: timer?.phase == .focus ? .studying : .idle)
-                    .frame(maxHeight: 145)
-                let skills = profile.progression.skills.filter { (task.skillWeights?[$0.id] ?? 0) > 0 }
-                if !skills.isEmpty { Text(skills.map(\.name).joined(separator: ", ")).foregroundStyle(.secondary) }
-                let reward = profile.progression.settings.reward(for: task)
-                LabeledContent("Task reward", value: "\(reward.xp) XP")
+                if !task.details.isEmpty { Text(task.details).foregroundStyle(.secondary) }
             }
             Section("Timer") {
                 if let timer {
@@ -148,11 +142,15 @@ struct TaskFocusScreen: View {
             let elapsed = timer.elapsed(at: context.date)
             let remaining = timer.plan.limit(for: timer.phase).map { max(0, $0 - elapsed) }
             let expired = timer.deadline.map { $0 <= context.date } ?? false
-            VStack(alignment: .leading, spacing: 4) {
+            VStack(spacing: 4) {
                 Text(timer.phase.title).font(.subheadline).foregroundStyle(.secondary)
                 Text(studyClock(Int(remaining.map { $0.rounded(.up) } ?? elapsed)))
-                    .font(.largeTitle.monospacedDigit())
+                    .font(.system(size: 64, weight: .light, design: .rounded).monospacedDigit())
+                    .minimumScaleFactor(0.5)
+                    .lineLimit(1)
             }
+            .frame(maxWidth: .infinity)
+            .padding(.vertical, 8)
             .onChange(of: expired, initial: true) { _, expired in
                 if expired { model.reconcileFocus() }
             }

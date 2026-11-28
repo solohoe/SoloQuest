@@ -3,6 +3,7 @@ import SwiftUI
 struct StudyScreen: View {
     @ObservedObject var model: ProfileModel
     @State private var plan = StudyPlan()
+    @State private var prepared = false
     @State private var customMinutes = false
     @State private var confirmation: StudyConfirmation?
     @State private var activeNotes = ""
@@ -10,9 +11,11 @@ struct StudyScreen: View {
     @State private var focusedTask: TaskFocusSelection?
 
     private var book: StudyBook { model.profile.study }
+    private static let presets = [15, 25, 45, 60, 90]
 
     var body: some View {
         List {
+            totals
             if let timer = book.active {
                 timerSection(timer)
                 if let task = timer.plan.taskFocus {
@@ -21,21 +24,23 @@ struct StudyScreen: View {
             } else {
                 configuration
             }
-            if let message = model.activityMessage { Text(message).foregroundStyle(.secondary) }
-            Section("Study log") {
-                NavigationLink("Session history") { StudyHistoryScreen(model: model) }
-                NavigationLink("Analytics") { StudyAnalyticsScreen(model: model) }
-                NavigationLink("Log a session manually") { ManualStudyScreen(model: model) }
+            if let message = model.activityMessage { Text(message).font(.footnote).foregroundStyle(.secondary) }
+            goals
+            Section("History and insights") {
+                NavigationLink { StudyHistoryScreen(model: model) } label: { Label("Session history", systemImage: "clock") }
+                NavigationLink { StudyAnalyticsScreen(model: model) } label: { Label("Analytics", systemImage: "chart.bar") }
+                NavigationLink { ManualStudyScreen(model: model) } label: { Label("Log a session manually", systemImage: "square.and.pencil") }
             }
             Section {
-                NavigationLink("Subjects and goals") { StudyGoalsScreen(model: model) }
-                Toggle("Timer completion alerts", isOn: Binding(
+                NavigationLink { StudyGoalsScreen(model: model) } label: { Label("Subjects, goals and rewards", systemImage: "target") }
+                Toggle(isOn: Binding(
                     get: { book.settings.notifications },
                     set: { enabled in Task { await model.setStudyNotifications(enabled) } }
-                ))
+                )) { Label("Timer completion alerts", systemImage: "bell") }
             }
         }
         .navigationTitle("Study")
+        .onAppear(perform: prepare)
         .fullScreenCover(item: $focusedTask) { task in
             TaskFocusScreen(model: model, taskID: task.id)
         }
@@ -51,39 +56,123 @@ struct StudyScreen: View {
         }
     }
 
-    private var configuration: some View {
-        Section("Focus session") {
-            Picker("Mode", selection: $plan.mode) {
-                ForEach(StudyMode.allCases) { Text($0.title).tag($0) }
+    /// Starts from the last timed study session, so a repeat session is one tap.
+    private func prepare() {
+        guard !prepared else { return }
+        prepared = true
+        guard let last = book.sessions.last(where: { !$0.manual && $0.taskFocus == nil }) else { return }
+        plan.mode = last.mode ?? .countdown
+        plan.subjectID = book.subjects.contains { $0.id == last.subjectID } ? last.subjectID : nil
+        plan.weights = last.weights
+        if plan.mode != .stopwatch, last.seconds >= 60 {
+            let minutes = Int((Double(last.seconds) / 60).rounded())
+            plan.minutes = Self.presets.min { abs($0 - minutes) < abs($1 - minutes) } ?? 25
+        }
+    }
+
+    private var totals: some View {
+        let calendar = QuestDay.calendar
+        let today = QuestDay()
+        let week = calendar.dateInterval(of: .weekOfYear, for: .now)
+        let todaySeconds = book.sessions.filter { $0.day == today }.reduce(0) { $0 + $1.seconds }
+        let weekSeconds = book.sessions.filter { session in
+            guard let week, let date = session.day.date() else { return false }
+            return week.contains(date)
+        }.reduce(0) { $0 + $1.seconds }
+        let goal = book.settings.weeklyMinutes
+        return Section {
+            HStack {
+                stat("Today", studyClock(todaySeconds))
+                Divider()
+                stat("This week", studyClock(weekSeconds))
             }
+            if goal > 0 {
+                ProgressView(value: Double(min(weekSeconds / 60, goal)), total: Double(goal)) {
+                    Text("Weekly goal · \(weekSeconds / 60) of \(goal) min").font(.caption)
+                }
+            }
+        }
+    }
+
+    private func stat(_ title: String, _ value: String) -> some View {
+        VStack(spacing: 2) {
+            Text(value).font(.title3.monospacedDigit().weight(.semibold))
+            Text(title).font(.caption).foregroundStyle(.secondary)
+        }
+        .frame(maxWidth: .infinity)
+        .accessibilityElement(children: .combine)
+    }
+
+    private var configuration: some View {
+        Section("New session") {
+            Picker("Mode", selection: $plan.mode) {
+                ForEach(StudyMode.allCases) { Text($0 == .countdown ? "Timer" : $0.title).tag($0) }
+            }
+            .pickerStyle(.segmented)
             if plan.mode != .stopwatch {
-                Picker("Duration", selection: $customMinutes) {
-                    Text("Preset").tag(false)
-                    Text("Custom").tag(true)
+                ScrollView(.horizontal, showsIndicators: false) {
+                    HStack(spacing: 8) {
+                        ForEach(Self.presets, id: \.self) { minutes in
+                            Button("\(minutes) min") {
+                                plan.minutes = minutes
+                                customMinutes = false
+                            }
+                            .buttonStyle(.bordered)
+                            .tint(plan.minutes == minutes && !customMinutes ? .accentColor : .secondary)
+                        }
+                        Button("Custom") { customMinutes = true }
+                            .buttonStyle(.bordered)
+                            .tint(customMinutes ? .accentColor : .secondary)
+                    }
                 }
                 if customMinutes {
                     Stepper("Focus: \(plan.minutes) min", value: $plan.minutes, in: 1...1440)
-                } else {
-                    Picker("Minutes", selection: $plan.minutes) {
-                        ForEach([25, 45, 60, 90, 120], id: \.self) { Text($0.formatted()).tag($0) }
-                    }
                 }
             }
             if plan.mode == .pomodoro {
-                Stepper("Short break: \(plan.shortBreak) min", value: $plan.shortBreak, in: 1...180)
-                Stepper("Long break: \(plan.longBreak) min", value: $plan.longBreak, in: 1...180)
-                Stepper("Long break after \(plan.cycle) sessions", value: $plan.cycle, in: 1...12)
+                DisclosureGroup("Breaks") {
+                    Stepper("Short break: \(plan.shortBreak) min", value: $plan.shortBreak, in: 1...180)
+                    Stepper("Long break: \(plan.longBreak) min", value: $plan.longBreak, in: 1...180)
+                    Stepper("Long break after \(plan.cycle) sessions", value: $plan.cycle, in: 1...12)
+                }
             }
-            NavigationLink("Subject, skills and linked tasks") {
+            if !book.subjects.isEmpty {
+                Picker("Subject", selection: $plan.subjectID) {
+                    Text("None").tag(UUID?.none)
+                    ForEach(book.subjects) { Text($0.name).tag(Optional($0.id)) }
+                }
+            }
+            NavigationLink("Skills, linked goals and notes") {
                 Form { StudyPlanFields(model: model, plan: $plan) }
                     .navigationTitle("Session setup")
             }
-            Button(startTitle, systemImage: "play.fill") {
+            Button {
                 model.changeStudy { try $0.start(plan, at: .now) }
+            } label: {
+                Label(startTitle, systemImage: "play.fill").frame(maxWidth: .infinity)
             }
+            .buttonStyle(.borderedProminent)
+            .controlSize(.large)
+            .listRowInsets(EdgeInsets(top: 8, leading: 16, bottom: 8, trailing: 16))
         }
-        .onChange(of: customMinutes) { _, custom in
-            if !custom && ![25, 45, 60, 90, 120].contains(plan.minutes) { plan.minutes = 25 }
+    }
+
+    @ViewBuilder
+    private var goals: some View {
+        let targets = book.subjects.filter { $0.weeklyMinutes > 0 }
+        if !targets.isEmpty {
+            let week = QuestDay.calendar.dateInterval(of: .weekOfYear, for: .now)
+            Section("Subject goals this week") {
+                ForEach(targets) { subject in
+                    let minutes = book.sessions.filter { session in
+                        guard session.subjectID == subject.id, let week, let date = session.day.date() else { return false }
+                        return week.contains(date)
+                    }.reduce(0) { $0 + $1.seconds } / 60
+                    ProgressView(value: Double(min(minutes, subject.weeklyMinutes)), total: Double(subject.weeklyMinutes)) {
+                        LabeledContent(subject.name, value: "\(minutes) of \(subject.weeklyMinutes) min")
+                    }
+                }
+            }
         }
     }
 
@@ -96,33 +185,54 @@ struct StudyScreen: View {
     }
 
     private func timerSection(_ timer: StudyTimer) -> some View {
-        Section(timer.phase.title) {
+        let subject = timer.plan.subjectID.flatMap { id in book.subjects.first { $0.id == id }?.name }
+        return Section {
             TimelineView(.periodic(from: .now, by: 1)) { context in
                 let elapsed = timer.elapsed(at: context.date)
                 let remaining = timer.plan.limit(for: timer.phase).map { max(0, $0 - elapsed) }
                 let expired = timer.deadline.map { $0 <= context.date } ?? false
-                Text(studyClock(Int(remaining.map { $0.rounded(.up) } ?? elapsed)))
-                    .font(.largeTitle.monospacedDigit())
-                    .accessibilityLabel("Timer")
-                    .accessibilityValue(studyClock(Int(remaining.map { $0.rounded(.up) } ?? elapsed)))
-                    .onChange(of: expired, initial: true) { _, expired in
-                        if expired { model.reconcileFocus() }
+                VStack(spacing: 4) {
+                    Text([timer.phase.title, subject].compactMap { $0 }.joined(separator: " · "))
+                        .font(.subheadline).foregroundStyle(.secondary)
+                    Text(studyClock(Int(remaining.map { $0.rounded(.up) } ?? elapsed)))
+                        .font(.system(size: 72, weight: .light, design: .rounded).monospacedDigit())
+                        .minimumScaleFactor(0.5)
+                        .lineLimit(1)
+                        .accessibilityLabel("Timer")
+                        .accessibilityValue(studyClock(Int(remaining.map { $0.rounded(.up) } ?? elapsed)))
+                    if timer.plan.mode == .pomodoro {
+                        Text("\(timer.completedFocus) focus sessions completed").font(.caption).foregroundStyle(.secondary)
                     }
+                }
+                .frame(maxWidth: .infinity)
+                .padding(.vertical, 12)
+                .onChange(of: expired, initial: true) { _, expired in
+                    if expired { model.reconcileFocus() }
+                }
             }
-            if timer.plan.mode == .pomodoro {
-                Text("\(timer.completedFocus) focus sessions completed").foregroundStyle(.secondary)
+            HStack(spacing: 12) {
+                if timer.waiting {
+                    Button { act(.advance) } label: {
+                        Label("Start \(timer.phase.title.lowercased())", systemImage: "play.fill").frame(maxWidth: .infinity)
+                    }
+                    .buttonStyle(.borderedProminent)
+                } else if timer.isPaused {
+                    Button { act(.resume) } label: { Label("Resume", systemImage: "play.fill").frame(maxWidth: .infinity) }
+                        .buttonStyle(.borderedProminent)
+                } else {
+                    Button { act(.pause) } label: { Label("Pause", systemImage: "pause.fill").frame(maxWidth: .infinity) }
+                        .buttonStyle(.bordered)
+                }
+                Button(role: .destructive) { act(.stop) } label: {
+                    Label("Stop session", systemImage: "stop.fill").frame(maxWidth: .infinity)
+                }
+                .buttonStyle(.bordered)
             }
-            if timer.waiting {
-                Button("Start \(timer.phase.title.lowercased())", systemImage: "play.fill") { act(.advance) }
-            } else if timer.isPaused {
-                Button("Resume", systemImage: "play.fill") { act(.resume) }
-            } else {
-                Button("Pause", systemImage: "pause.fill") { act(.pause) }
-            }
+            .controlSize(.large)
+            .listRowInsets(EdgeInsets(top: 8, leading: 16, bottom: 8, trailing: 16))
             if timer.phase != .focus {
                 Button("Skip break", systemImage: "forward.end") { act(.skipBreak) }
             }
-            Button("Stop session", role: .destructive) { act(.stop) }
             Menu("Session options") {
                 Button("Edit notes") {
                     activeNotes = timer.plan.notes

@@ -1,4 +1,5 @@
 import SwiftUI
+import UIKit
 
 extension ProfileModel {
     /// Completes or reopens a task occurrence in one tap. Blocked tasks report why through the usual alert.
@@ -32,6 +33,7 @@ struct TaskCheckRow: View {
     @ObservedObject var model: ProfileModel
     let quest: Quest
     let day: QuestDay
+    @AppStorage("feedback.haptics") private var haptics = true
 
     var body: some View {
         let book = model.profile.questBook
@@ -40,7 +42,9 @@ struct TaskCheckRow: View {
         let canToggle = scheduled && (status != .open || book.ready(quest, on: day))
         HStack(spacing: 12) {
             Button {
-                withAnimation(.snappy) { _ = model.toggleTask(quest, on: day) }
+                let completing = status == .open
+                let saved = withAnimation(.snappy) { model.toggleTask(quest, on: day) }
+                if saved && completing && haptics { UINotificationFeedbackGenerator().notificationOccurred(.success) }
             } label: {
                 Image(systemName: symbol(status))
                     .font(.title2)
@@ -149,5 +153,38 @@ struct TaskSwipeActions: ViewModifier {
 extension View {
     func taskSwipeActions(model: ProfileModel, quest: Quest, day: QuestDay, moving: Binding<QuestMoveDraft?>) -> some View {
         modifier(TaskSwipeActions(model: model, quest: quest, day: day, moving: moving))
+    }
+}
+
+/// Remembers the difficulty and skill split of the last new task, so rewards need no setup per task.
+enum TaskDefaults {
+    private static let key = "tasks.defaults"
+
+    private struct Stored: Codable {
+        var difficulty: QuestDifficulty
+        var weights: [UUID: Int]
+    }
+
+    static func remember(_ quest: Quest) {
+        let stored = Stored(difficulty: quest.difficulty, weights: quest.skillWeights ?? [:])
+        if let data = try? JSONEncoder().encode(stored) { UserDefaults.standard.set(data, forKey: key) }
+    }
+
+    /// Skips skills that were archived or removed, and splits that no longer total 100%.
+    static func apply(to quest: inout Quest, skills: [Skill]) {
+        guard let data = UserDefaults.standard.data(forKey: key),
+              let stored = try? JSONDecoder().decode(Stored.self, from: data) else { return }
+        quest.difficulty = stored.difficulty
+        let active = Set(skills.filter { !$0.archived }.map(\.id))
+        if !stored.weights.isEmpty, stored.weights.keys.allSatisfy(active.contains),
+           stored.weights.values.reduce(0, +) == 100 {
+            quest.skillWeights = stored.weights
+        }
+    }
+
+    static func usesAdvancedOptions(_ quest: Quest) -> Bool {
+        quest.customXP != nil || quest.customGold != nil || (quest.healthReward ?? 0) > 0 ||
+            quest.measure != .checklist || quest.parentID != nil || quest.paused || quest.unfinishedPolicy != nil ||
+            !(quest.prerequisiteIDs ?? []).isEmpty || quest.urgentOverride != nil || quest.importantOverride != nil
     }
 }

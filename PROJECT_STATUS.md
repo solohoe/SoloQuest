@@ -1,5 +1,11 @@
 # Project status
 
+## Productivity-first redesign, priority 2
+
+The task editor now opens with the title focused and shows only the essentials: title, notes, type, date or repeat pattern, reminder, priority, life profile, project and steps. Repeat lists common patterns first. Difficulty, XP and gold, health, skill split, measurement, goal linking, category, icon, unfinished handling, planning flags, pause and private notes sit behind More options, whose summary shows what the task earns. More options opens automatically when an existing task already uses them. New tasks, including quick adds on Home and Tasks, reuse the difficulty and skill split of the last new task, skipping archived skills and invalid splits.
+
+Study opens with today's and this week's totals and weekly goal progress, then a new session card with Timer, Stopwatch and Pomodoro, one-tap 15 to 90 minute durations, custom time, a subject menu and a large start button. It remembers the last timed session's mode, duration, subject and skill split. A running session shows a large clock with Pause or Resume and Stop. Subject weekly goals, history, analytics, manual logs and settings follow. Focus Mode no longer shows the character, skills or reward amounts, and its timer is larger. Settings adds a completion haptic and a switch that stops character and pet animations. Character and achievement notifications remain off by default, and the app plays no sounds. Simulator verification is pending.
+
 ## Productivity-first redesign, priority 1
 
 After first iPhone testing, SoloQuest became productivity first and RPG second. PRODUCT_VISION.md and ROADMAP.md describe the direction. User-facing text now says tasks instead of quests across screens, widgets, notifications, the App Intent and errors, while internal identifiers, widget kinds and stored data are unchanged. Tabs are Home, Tasks, Study, Skills and Character. Links to the old quests tab still open Tasks.

@@ -9,6 +9,8 @@ struct SettingsScreen: View {
     @AppStorage("home.planning") private var showPlanning = true
     @AppStorage("home.character") private var showCharacter = true
     @AppStorage("rewards.toasts") private var rewardToasts = true
+    @AppStorage("feedback.haptics") private var haptics = true
+    @AppStorage("rpg.animations") private var animations = true
 
     var body: some View {
         NavigationStack {
@@ -31,11 +33,13 @@ struct SettingsScreen: View {
                 }
                 Section {
                     Toggle("Show earned XP and gold", isOn: $rewardToasts)
+                    Toggle("Haptic when completing a task", isOn: $haptics)
+                    Toggle("Character animations", isOn: $animations)
                     NavigationLink("Progression settings") { ProgressionSettingsScreen(model: model) }
                 } header: {
-                    Text("Rewards")
+                    Text("Rewards and feedback")
                 } footer: {
-                    Text("Rewards are always recorded. This only controls the brief note shown after you earn them.")
+                    Text("Rewards are always recorded automatically. These switches only change how they are shown. SoloQuest plays no sounds, and character and achievement alerts stay off unless you turn them on in Notifications.")
                 }
                 Section("Planning") {
                     NavigationLink("Notifications") { NotificationSettingsScreen(model: model) }

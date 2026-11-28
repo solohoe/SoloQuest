@@ -179,6 +179,7 @@ struct QuestScreen: View {
             task = newTask()
             task.title = text
         }
+        TaskDefaults.apply(to: &task, skills: model.profile.progression.skills)
         if model.changeQuests({ try $0.save(task, today: day) }) {
             quickTitle = ""
             adding = true

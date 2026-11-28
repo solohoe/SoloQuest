@@ -25,7 +25,9 @@ struct PixelPortrait: View {
     let gear: [GearSlot: Gear]
     let pose: PortraitPose
     var petStage = 1
-    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.accessibilityReduceMotion) private var systemReduceMotion
+    @AppStorage("rpg.animations") private var animations = true
+    private var reduceMotion: Bool { systemReduceMotion || !animations }
 
     var body: some View {
         TimelineView(.animation(minimumInterval: 0.20, paused: reduceMotion)) { context in
@@ -134,7 +136,9 @@ struct PixelPortrait: View {
 struct BossPortrait: View {
     let look: BossLook
     let won: Bool
-    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.accessibilityReduceMotion) private var systemReduceMotion
+    @AppStorage("rpg.animations") private var animations = true
+    private var reduceMotion: Bool { systemReduceMotion || !animations }
 
     var body: some View {
         TimelineView(.animation(minimumInterval: 0.25, paused: reduceMotion)) { context in

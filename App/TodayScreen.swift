@@ -119,7 +119,8 @@ struct TodayScreen: View {
         let text = quickTitle.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !text.isEmpty else { return }
         let suggestion = CaptureSuggestion.parse(text)
-        let task = suggestion.task(period: .daily, profile: model.profile.questBook.activeLifeProfile?.id)
+        var task = suggestion.task(period: .daily, profile: model.profile.questBook.activeLifeProfile?.id)
+        TaskDefaults.apply(to: &task, skills: model.profile.progression.skills)
         if model.changeQuests({ try $0.save(task, today: day) }) {
             quickTitle = ""
             adding = true

@@ -4,7 +4,9 @@ struct PetPortrait: View {
     let species: String
     let color: String
     let stage: Int
-    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.accessibilityReduceMotion) private var systemReduceMotion
+    @AppStorage("rpg.animations") private var animations = true
+    private var reduceMotion: Bool { systemReduceMotion || !animations }
 
     var body: some View {
         TimelineView(.animation(minimumInterval: 0.25, paused: reduceMotion)) { context in
