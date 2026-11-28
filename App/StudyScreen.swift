@@ -25,6 +25,7 @@ struct StudyScreen: View {
                 configuration
             }
             if let message = model.activityMessage { Text(message).font(.footnote).foregroundStyle(.secondary) }
+            ExamsSection(model: model)
             goals
             Section("History and insights") {
                 NavigationLink { StudyHistoryScreen(model: model) } label: { Label("Session history", systemImage: "clock") }

@@ -20,6 +20,19 @@ struct NotificationSettingsScreen: View {
                     Toggle("Monthly", isOn: $draft.monthlyReview)
                     DatePicker("Review time", selection: time($draft.reviewMinute), displayedComponents: .hourAndMinute)
                 }
+                Section {
+                    Toggle("Streak reminders", isOn: Binding(get: { draft.streakNudges == true },
+                                                             set: { draft.streakNudges = $0 }))
+                    if draft.streakNudges == true {
+                        DatePicker("Remind at", selection: time(Binding(get: { draft.streakNudgeMinute ?? 20 * 60 },
+                                                                        set: { draft.streakNudgeMinute = $0 })),
+                                   displayedComponents: .hourAndMinute)
+                    }
+                } header: {
+                    Text("Habits")
+                } footer: {
+                    Text("One evening reminder for each habit with a streak of three days or more that isn't done yet.")
+                }
                 Section("Character") {
                     Toggle("Health alerts", isOn: $draft.health)
                     Toggle("Achievement unlocks", isOn: $draft.achievements)

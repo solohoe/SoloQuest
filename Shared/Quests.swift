@@ -238,6 +238,10 @@ struct QuestBook: Codable, Equatable {
     var goalProgressChanges: [GoalProgressChange]?
     var searchPresets: [SearchPreset]?
     var externalSync: ExternalSyncState?
+    /// The first day of the most recently planned week.
+    var plannedWeek: QuestDay?
+    /// Habit days excused with a rest day, as task ID and day keys.
+    var protectedDays: [String]?
 
     mutating func save(_ input: Quest, today: QuestDay = QuestDay()) throws {
         var quest = input

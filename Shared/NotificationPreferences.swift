@@ -15,6 +15,9 @@ struct NotificationPreferences: Codable, Equatable {
     var quietStart = 22 * 60
     var quietEnd = 8 * 60
     var reviewMinute = 18 * 60
+    /// Optional evening reminder for habits whose streak is at risk.
+    var streakNudges: Bool?
+    var streakNudgeMinute: Int?
 
     func allows(_ date: Date, calendar: Calendar = QuestDay.calendar) -> Bool {
         guard enabled else { return false }

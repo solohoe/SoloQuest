@@ -64,6 +64,12 @@ struct TodayScreen: View {
                 if showDeadlines { deadlines(book: book, day: day) }
                 if showPlanning {
                     Section {
+                        if book.needsWeeklyPlan(today: day),
+                           (QuestBook.weekStart(of: day).distance(to: day) ?? 7) < 3 {
+                            NavigationLink { WeeklyPlanningScreen(model: model) } label: {
+                                Label("Plan your week", systemImage: "calendar.badge.plus").fontWeight(.semibold)
+                            }
+                        }
                         NavigationLink { MorningBriefing(model: model) } label: { Label("Morning briefing", systemImage: "sunrise") }
                         NavigationLink { EveningReview(model: model) } label: { Label("Evening review", systemImage: "moon") }
                     }
@@ -370,6 +376,14 @@ struct StudyQuickStart: View {
                         }
                     }
                 }
+            }
+            if let exam = study.nextExam() {
+                let progress = study.progress(for: exam)
+                Label(progress.pace == .reached ? "\(exam.name) · study goal reached"
+                          : "\(exam.name) in \(progress.daysLeft) days · \(progress.minutesPerDay) min/day · \(progress.pace.title)",
+                      systemImage: "graduationcap")
+                    .font(.caption)
+                    .foregroundStyle(progress.pace == .behind ? Color.orange : Color.secondary)
             }
         } header: {
             HStack {

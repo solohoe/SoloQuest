@@ -147,6 +147,7 @@ struct ProfileBackup: Codable {
             try check(questIDs.contains(change.questID) && valid(change.day))
             try check(!change.delta.isNaN && (-1_000_000_000_000...1_000_000_000_000).contains(change.delta))
         }
+        try check(valid(book.plannedWeek) && (book.protectedDays?.count ?? 0) <= 10_000)
         if let sync = book.externalSync {
             try check((1...60).contains(sync.settings.horizonDays) && unique(sync.links.map(\.id)))
             try check(sync.links.count <= 20_000 && sync.events.count <= 2_000 && sync.notices.count <= 20)
@@ -195,7 +196,8 @@ struct ProfileBackup: Codable {
         try validateStudy(profile.study)
         try validateGame(profile.game, questIDs: questIDs, profileIDs: profileIDs)
         let settings = profile.notificationPreferences
-        try check([settings.quietStart, settings.quietEnd, settings.reviewMinute].allSatisfy { (0..<1_440).contains($0) })
+        try check([settings.quietStart, settings.quietEnd, settings.reviewMinute, settings.streakNudgeMinute ?? 0]
+            .allSatisfy { (0..<1_440).contains($0) })
     }
 
     private static func validateProgression(_ progression: Progression) throws {
@@ -231,7 +233,10 @@ struct ProfileBackup: Codable {
     }
 
     private static func validateStudy(_ study: StudyBook) throws {
-        try check(unique(study.subjects.map(\.id)))
+        try check(unique(study.subjects.map(\.id)) && unique(study.examList.map(\.id)))
+        for exam in study.examList {
+            try check(!exam.name.isEmpty && exam.name.count <= 80 && valid(exam.date) && (1...1_000).contains(exam.targetHours))
+        }
         try check(unique(study.sessions.map(\.id)))
         try check((0...100).contains(study.settings.xpPerMinute) && (1...120).contains(study.settings.goldInterval))
         for session in study.sessions {

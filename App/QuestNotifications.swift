@@ -90,6 +90,17 @@ enum QuestNotifications {
                 let title = book.isPrivate(quest.id) ? "Private project task" : quest.title
                 result.append(Reminder(id: id, title: title, body: message, date: date))
             }
+            if preferences.streakNudges == true, quest.period == .daily, quest.recurrence != .once,
+               quest.isScheduled(on: today, calendar: calendar),
+               (book.record(for: quest, on: today)?.status ?? .open) == .open,
+               let todayDate = today.date(in: calendar) {
+                let streak = book.currentStreak(for: quest, through: today, calendar: calendar)
+                let minute = preferences.streakNudgeMinute ?? 20 * 60
+                if streak >= 3, let date = timestamp(on: todayDate, reminder: QuestReminder(hour: minute / 60, minute: minute % 60),
+                                                    calendar: calendar) {
+                    append(date, message: "Not done yet. Keep your \(streak)-day streak going.")
+                }
+            }
             if quest.period != .daily {
                 guard let deadline = quest.deadline, let day = deadline.date(in: calendar),
                       book.record(for: quest, on: today)?.status != .complete else { continue }

@@ -119,6 +119,7 @@ struct StudyBook: Codable, Equatable {
     var subjects: [StudySubject] = []
     var sessions: [StudySession] = []
     var settings = StudySettings()
+    var exams: [StudyExam]?
 
     mutating func start(_ plan: StudyPlan, at now: Date) throws {
         guard active == nil else { throw StudyError.active }

@@ -20,6 +20,7 @@
 - Added habit streaks and a 12-week consistency heatmap for repeating tasks.
 - Added Siri and Shortcuts actions to start or pause studying, complete tasks and hear what's left today.
 - Added a Control Center focus button, a Today widget and an Up next suggestion on Home.
+- Added exam countdowns with study pace, a weekly planning ritual, rest days that protect habit streaks and optional streak reminders.
 
 ## RPG engagement expansion
 

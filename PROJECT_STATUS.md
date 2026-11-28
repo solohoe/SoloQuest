@@ -1,5 +1,13 @@
 # Project status
 
+## Consistency: exam countdowns, weekly planning and streak protection
+
+Study adds exams and certifications with a date, a study goal in hours and an optional subject. Study from the day an exam is added counts toward it, and the card shows days left, hours done, the minutes per day needed to finish by exam day and whether you are ahead, on track or behind an even pace. Home's study section shows the next exam. Exams can be marked as taken with a swipe.
+
+Plan your week opens from Tasks › More and from Home during the first three days of a week until the week is planned. It shows last week's completed tasks, study time, weekly goals and best active streak, lets you carry each unfinished weekly goal into this week with its progress or drop it as skipped, and adds this week's goals and key tasks with natural-language quick add.
+
+Repeating habits earn a rest day for every seven completions, holding up to three. When a habit has a missed day in the last three days after a run of completions, its details offer to spend a rest day, which marks that day excused, so the streak continues and rewards stay consistent with existing excused-day rules. An optional evening streak reminder, off by default, alerts once for each habit with a streak of three days or more that isn't done yet. Schema 31 adds exams, the planned week, protected days and the reminder settings. Simulator verification is pending.
+
 ## Faster access: Siri, Shortcuts, Control Center, Today widget and Up next
 
 Siri and the Shortcuts app gain Start Study Session with minutes and mode, Start or Pause Focus, Complete Task, which names any open task or current goal, and What's Left Today, which reads the done count, the next task and today's study time. Quick capture remains. Study actions run inside the app, so they work without shared storage and start or update the Lock Screen Live Activity. Sessions reuse the latest subject and skill split. Every action reads the same store as the app, which is shared storage when available or the app's own folder otherwise.

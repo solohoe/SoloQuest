@@ -50,6 +50,7 @@ struct QuestScreen: View {
                 }
             }
             Section("Plan") {
+                NavigationLink { WeeklyPlanningScreen(model: model) } label: { Label("Plan your week", systemImage: "calendar.badge.plus") }
                 NavigationLink { PrioritiesScreen(model: model) } label: { Label("What to work on", systemImage: "scope") }
                 NavigationLink { MorningBriefing(model: model) } label: { Label("Morning briefing", systemImage: "sunrise") }
                 NavigationLink { EveningReview(model: model) } label: { Label("Evening review", systemImage: "moon") }
@@ -268,6 +269,22 @@ struct QuestDetail: View {
             }
             if quest.period == .daily && quest.recurrence != .once {
                 HabitSection(stats: book.habitStats(for: quest, through: day), today: day)
+                if let missed = book.protectableDay(for: quest, today: day) {
+                    let available = book.restDaysAvailable
+                    Section {
+                        Button("Use a rest day for \(missed.date()?.formatted(.dateTime.weekday(.wide)) ?? "the missed day")",
+                               systemImage: "shield.lefthalf.filled") {
+                            _ = model.changeQuests { try $0.protectStreak(quest.id, on: missed) }
+                        }
+                        .disabled(available == 0)
+                    } header: {
+                        Text("Protect your streak")
+                    } footer: {
+                        Text(available == 0
+                             ? "You earn a rest day for every \(QuestBook.completionsPerRestDay) habit completions, up to \(QuestBook.restDayLimit)."
+                             : "\(available) rest \(available == 1 ? "day" : "days") available. Using one excuses the missed day, so your streak continues.")
+                    }
+                }
             }
             Section("Focus") {
                 Button("Focus on task", systemImage: "timer") { focusing = true }
