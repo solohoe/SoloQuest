@@ -84,6 +84,7 @@ struct CaptureDetail: View {
             }
             Section("Convert to") {
                 Button("Daily task") { edit(suggestion, as: .daily) }
+                Button("Weekly goal") { edit(suggestion, as: .weekly) }
                 Button("Monthly goal") { edit(suggestion, as: .monthly) }
                 Button("Yearly goal") { edit(suggestion, as: .yearly) }
                 Button("Project") {

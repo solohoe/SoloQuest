@@ -2,7 +2,7 @@ import Darwin
 import Foundation
 
 struct Profile: Codable, Equatable {
-    static let currentVersion = 28
+    static let currentVersion = 29
     let version: Int
     var characterName: String
     var onboardingComplete: Bool
@@ -64,7 +64,10 @@ enum StoreError: Error {
 }
 
 struct ProfileStore: Sendable {
-    static let groupID = "group.com.solohoe.soloquest"
+    static let defaultGroupID = "group.com.solohoe.soloquest"
+    /// Sideloading tools such as AltStore register the group under the signer's team and record the
+    /// final identifier in ALTAppGroups, so the app and widgets read it from their Info.plist.
+    static let groupID = (Bundle.main.object(forInfoDictionaryKey: "ALTAppGroups") as? [String])?.first ?? defaultGroupID
 
     let folder: URL
 
@@ -73,6 +76,22 @@ struct ProfileStore: Sendable {
             forSecurityApplicationGroupIdentifier: groupID
         ) else { throw StoreError.groupUnavailable }
         return Self(folder: folder.appending(path: "SoloQuest", directoryHint: .isDirectory))
+    }
+
+    /// Moves a profile saved in the app's own storage into this store when this store is still empty,
+    /// so turning on shared storage never hides earlier data. The old file is kept as a renamed copy.
+    @discardableResult
+    func adopt(from other: URL) throws -> Bool {
+        try withLock(exclusive: true) {
+            let files = FileManager.default
+            let source = other.appending(path: "profile.json")
+            guard !files.fileExists(atPath: dataURL.path(percentEncoded: false)), files.fileExists(atPath: source.path(percentEncoded: false)) else { return false }
+            try files.copyItem(at: source, to: dataURL)
+            let moved = other.appending(path: "profile-moved-to-shared.json")
+            try? files.removeItem(at: moved)
+            try files.moveItem(at: source, to: moved)
+            return true
+        }
     }
 
     func read() throws -> Profile {

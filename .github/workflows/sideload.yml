@@ -29,18 +29,32 @@ jobs:
             -sdk iphoneos -destination 'generic/platform=iOS' -derivedDataPath DerivedData \
             CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" CODE_SIGN_ENTITLEMENTS="" \
             CURRENT_PROJECT_VERSION="$GITHUB_RUN_NUMBER" | tee xcodebuild.log
-      - name: Package unsigned IPA
+      - name: Package IPAs
         run: |
           set -euo pipefail
           app="DerivedData/Build/Products/Release-iphoneos/SoloQuest.app"
-          test -d "$app/PlugIns/SoloQuestWidgets.appex"
-          mkdir -p ipa/Payload
-          cp -R "$app" ipa/Payload/
-          (cd ipa && zip -qry ../SoloQuest-unsigned.ipa Payload)
-          ls -lh SoloQuest-unsigned.ipa
+          appex="$app/PlugIns/SoloQuestWidgets.appex"
+          test -d "$appex"
+          package() {
+            rm -rf ipa && mkdir -p ipa/Payload
+            cp -R "$app" ipa/Payload/
+            (cd ipa && zip -qry "../$1" Payload)
+            ls -lh "$1"
+          }
+          # Basic build: no entitlements, so any sideloading tool can sign it. Widgets cannot read app data.
+          package SoloQuest-basic.ipa
+          # Widgets build: ad-hoc signed with the App Group entitlement so the sideloading tool can request
+          # shared storage for the app and its widgets.
+          codesign --force --sign - --entitlements Config/SharedGroup.entitlements "$appex"
+          codesign --force --sign - --entitlements Config/SharedGroup.entitlements "$app"
+          codesign -d --entitlements - "$app"
+          codesign -d --entitlements - "$appex"
+          package SoloQuest-widgets.ipa
       - uses: actions/upload-artifact@v4
         with:
           name: SoloQuest-free-iphone-build
-          path: SoloQuest-unsigned.ipa
+          path: |
+            SoloQuest-widgets.ipa
+            SoloQuest-basic.ipa
           if-no-files-found: error
           retention-days: 14

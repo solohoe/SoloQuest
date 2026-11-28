@@ -9,6 +9,17 @@ struct Skill: Codable, Equatable, Identifiable {
     var lifeProfileID: UUID?
     var roadmap: [LearningMilestone]?
 
+    static let starters: [Skill] = [
+        Skill(name: "Discipline", icon: "flame", color: "orange"),
+        Skill(name: "Knowledge", icon: "book", color: "blue"),
+        Skill(name: "Programming", icon: "chevron.left.forwardslash.chevron.right", color: "purple"),
+        Skill(name: "Cybersecurity", icon: "lock.shield", color: "green"),
+        Skill(name: "Strength", icon: "dumbbell", color: "orange"),
+        Skill(name: "Endurance", icon: "figure.run", color: "green"),
+        Skill(name: "Creativity", icon: "paintbrush", color: "purple"),
+        Skill(name: "Wealth", icon: "dollarsign.circle", color: "blue")
+    ]
+
     static let templates = ["Strength", "Endurance", "Vitality", "Knowledge", "Cybersecurity",
                             "Networking", "Cloud Computing", "Programming", "Discipline",
                             "Wealth", "Wisdom", "Creativity", "Cooking"]
@@ -31,7 +42,11 @@ struct Reward: Codable, Equatable {
 }
 
 struct RewardSettings: Codable, Equatable {
+    static let defaultWeekly = Reward(xp: 150, gold: 30)
+
     var daily = Reward(xp: 50, gold: 10)
+    /// Optional so profiles saved before weekly goals keep decoding.
+    var weekly: Reward?
     var monthly = Reward(xp: 500, gold: 100)
     var yearly = Reward(xp: 2_500, gold: 500)
     var perfect = Reward(xp: 100, gold: 50)
@@ -44,6 +59,7 @@ struct RewardSettings: Codable, Equatable {
         let base: Reward
         switch quest.period {
         case .daily: base = daily
+        case .weekly: base = weekly ?? RewardSettings.defaultWeekly
         case .monthly: base = monthly
         case .yearly: base = yearly
         }
@@ -98,6 +114,8 @@ struct Progression: Codable, Equatable {
     var restThrough: QuestDay?
     var currentStreak = 0
     var bestStreak = 0
+    /// Set once the starter skills were offered, so deleting them never brings them back.
+    var starterSkillsAdded: Bool?
 
     var xp: Int { ledger.reduce(0) { $0 + ($1.active ? $1.reward.xp : 0) } }
     var gold: Int { ledger.reduce(0) { $0 + ($1.active ? $1.reward.gold : 0) } }
@@ -193,6 +211,17 @@ struct Progression: Codable, Equatable {
         }
         currentStreak = streak
         bestStreak = best
+    }
+
+    /// Adds the starter skills to a profile that has none. Runs once per profile.
+    mutating func addStarterSkills() {
+        guard starterSkillsAdded != true else { return }
+        if skills.isEmpty { skills = Skill.starters.map { starter in
+            var skill = starter
+            skill.id = UUID()
+            return skill
+        } }
+        starterSkillsAdded = true
     }
 
     mutating func saveSkill(_ skill: Skill) throws {

@@ -122,7 +122,7 @@ struct QuestEditor: View {
             .onChange(of: quest.period) { _, period in
                 if let parent = book.quests.first(where: { $0.id == quest.parentID }),
                    !book.canLink(period, to: parent) { quest.parentID = nil }
-                if period != .daily && quest.deadline == nil { quest.deadline = defaultDeadline(for: period) }
+                if period != .daily && (quest.deadline == nil || existing == nil) { quest.deadline = defaultDeadline(for: period) }
             }
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) { Button("Cancel") { dismiss() } }
@@ -142,10 +142,7 @@ struct QuestEditor: View {
     }
 
     private func defaultDeadline(for period: QuestPeriod) -> QuestDay? {
-        let component: Calendar.Component = period == .monthly ? .month : .year
-        guard let end = QuestDay.calendar.dateInterval(of: component, for: .now)?.end,
-              let last = QuestDay.calendar.date(byAdding: .day, value: -1, to: end) else { return nil }
-        return QuestDay(last)
+        period.defaultDeadline()
     }
 
     @ViewBuilder

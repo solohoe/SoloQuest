@@ -57,7 +57,7 @@ enum QuestWidgetVariant {
         case .character: "See your character, level, health and daily progress."
         case .progress: "See how many of today’s tasks you’ve completed."
         case .next: "See the next daily task and complete it when ready."
-        case .checklist: "Check off today’s tasks from your Home Screen."
+        case .checklist: "Check off today’s tasks from your Home Screen or Lock Screen."
         }
     }
 
@@ -66,7 +66,7 @@ enum QuestWidgetVariant {
         case .character: [.systemSmall, .accessoryRectangular]
         case .progress: [.systemSmall, .accessoryCircular, .accessoryRectangular]
         case .next: [.systemSmall, .systemMedium, .accessoryRectangular]
-        case .checklist: [.systemMedium, .systemLarge]
+        case .checklist: [.systemMedium, .systemLarge, .accessoryRectangular]
         }
     }
 }
@@ -174,7 +174,38 @@ private struct DailyQuestWidgetView: View {
         }
     }
 
+    @ViewBuilder
     private func checklist(_ data: WidgetQuestData) -> some View {
+        if family == .accessoryRectangular {
+            lockScreenChecklist(data)
+        } else {
+            homeChecklist(data)
+        }
+    }
+
+    /// The next two open tasks with checkmarks. iOS asks you to unlock before a Lock Screen action runs.
+    private func lockScreenChecklist(_ data: WidgetQuestData) -> some View {
+        let open = data.quests.filter { !$0.complete && !$0.skipped }
+        return VStack(alignment: .leading, spacing: 2) {
+            Text("Tasks \(data.completed)/\(data.quests.count)").font(.caption2.weight(.semibold))
+            if open.isEmpty {
+                Label(data.quests.isEmpty ? "No tasks today" : "All done", systemImage: "checkmark.circle").font(.caption2)
+            }
+            ForEach(open.prefix(2)) { quest in
+                HStack(spacing: 4) {
+                    if quest.actionable {
+                        completion(quest, day: data.day)
+                    } else {
+                        Image(systemName: "circle").accessibilityLabel("Open in SoloQuest")
+                    }
+                    Text(quest.title).font(.caption2).lineLimit(1).privacySensitive()
+                }
+            }
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+    }
+
+    private func homeChecklist(_ data: WidgetQuestData) -> some View {
         let limit = family == .systemLarge ? 8 : 3
         return VStack(alignment: .leading, spacing: 5) {
             Text("Daily tasks · \(data.completed)/\(data.quests.count)").font(.caption.weight(.semibold))

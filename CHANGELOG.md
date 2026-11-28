@@ -13,6 +13,8 @@
 - Added melee, ranged and magic equipment lines with level requirements, and more appearance options.
 - Fixed the quick add keyboard covering the tab bar, hidden task shortcuts, and moved the reward note to a pill at the top of the screen.
 - Added end-to-end productivity UI tests with screenshots and a schema 18 upgrade test.
+- Added weekly goals, a This week section on Home, starter skills and skill progress bars.
+- Added a Lock Screen checklist widget and a free iPhone build that requests shared storage for widgets.
 
 ## RPG engagement expansion
 

@@ -33,9 +33,33 @@ struct QuestDay: Codable, Hashable, Comparable {
 }
 
 enum QuestPeriod: String, Codable, CaseIterable, Identifiable {
-    case daily, monthly, yearly
+    case daily, weekly, monthly, yearly
     var id: Self { self }
     var title: String { rawValue.capitalized }
+
+    /// The last day of the current week, month or year, used as a goal's default deadline.
+    func defaultDeadline(from date: Date = .now, calendar: Calendar = QuestDay.calendar) -> QuestDay? {
+        let component: Calendar.Component
+        switch self {
+        case .daily: return nil
+        case .weekly: component = .weekOfYear
+        case .monthly: component = .month
+        case .yearly: component = .year
+        }
+        guard let end = calendar.dateInterval(of: component, for: date)?.end,
+              let last = calendar.date(byAdding: .day, value: -1, to: end) else { return nil }
+        return QuestDay(last, calendar: calendar)
+    }
+
+    /// Shorter goals can count toward longer ones: daily into weekly or monthly, weekly into monthly, and anything into yearly.
+    func canCount(toward parent: QuestPeriod) -> Bool {
+        switch (self, parent) {
+        case (.daily, .weekly), (.daily, .monthly), (.weekly, .monthly): true
+        case (.yearly, _): false
+        case (_, .yearly): true
+        default: false
+        }
+    }
 }
 
 enum QuestMeasure: String, Codable, CaseIterable, Identifiable {
@@ -278,8 +302,7 @@ struct QuestBook: Codable, Equatable {
     }
 
     func canLink(_ child: QuestPeriod, to parent: Quest) -> Bool {
-        parent.measure.usesAmount && (child == .daily && parent.period == .monthly ||
-                                      child != .yearly && parent.period == .yearly)
+        parent.measure.usesAmount && child.canCount(toward: parent.period)
     }
 
     func visible(_ period: QuestPeriod, today: QuestDay) -> [Quest] {

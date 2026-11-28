@@ -182,9 +182,8 @@ struct ProfileBackup: Codable {
         let periods = Dictionary(uniqueKeysWithValues: book.quests.map { ($0.id, $0.period) })
         for (source, target) in book.quests.map({ ($0.id, $0.parentID) }) + book.records.map({ ($0.questID, $0.parentID) }) {
             if let target {
-                let allowed = periods[source] == .daily && periods[target] == .monthly ||
-                    periods[source] != .yearly && periods[target] == .yearly
-                try check(allowed)
+                guard let child = periods[source], let parent = periods[target] else { throw BackupError.invalidData }
+                try check(child.canCount(toward: parent))
             }
         }
         for credit in book.studyCredits ?? [] {
@@ -213,7 +212,8 @@ struct ProfileBackup: Codable {
         let settings = progression.settings
         try check((1...100).contains(settings.curveScale))
         try check(settings.healthAdjustments.count == 5 && settings.healthAdjustments.allSatisfy { (-100...100).contains($0) })
-        for reward in [settings.daily, settings.monthly, settings.yearly, settings.perfect, settings.seven, settings.thirty] {
+        for reward in [settings.daily, settings.weekly ?? RewardSettings.defaultWeekly, settings.monthly, settings.yearly,
+                       settings.perfect, settings.seven, settings.thirty] {
             try check(valid(reward))
         }
         for grant in progression.ledger {

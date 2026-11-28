@@ -76,13 +76,7 @@ struct QuestScreen: View {
                 quest.weekdays = profile.workdays
             }
         }
-        if period != .daily {
-            let component: Calendar.Component = period == .monthly ? .month : .year
-            if let end = QuestDay.calendar.dateInterval(of: component, for: .now)?.end,
-               let last = QuestDay.calendar.date(byAdding: .day, value: -1, to: end) {
-                quest.deadline = QuestDay(last)
-            }
-        }
+        quest.deadline = period.defaultDeadline()
         return quest
     }
 
@@ -364,12 +358,13 @@ struct QuestDetail: View {
                         _ = model.changeQuests { _ = try $0.saveTemplate(for: quest.id) }
                     }
                 }
-                if quest.period == .monthly && status == .open {
-                    Button("Carry to another month", systemImage: "calendar.badge.plus") {
+                if (quest.period == .weekly || quest.period == .monthly) && status == .open {
+                    let weekly = quest.period == .weekly
+                    Button(weekly ? "Carry to next week" : "Carry to another month", systemImage: "calendar.badge.plus") {
                         var carried = quest
                         let calendar = QuestDay.calendar
                         if let base = quest.deadline?.date(),
-                           let next = calendar.date(byAdding: .month, value: 1, to: base) {
+                           let next = calendar.date(byAdding: weekly ? .weekOfYear : .month, value: 1, to: base) {
                             carried.deadline = max(QuestDay(next), day)
                         }
                         draft = carried

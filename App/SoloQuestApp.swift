@@ -50,8 +50,12 @@ final class ProfileModel: ObservableObject {
             .appending(path: "SoloQuest", directoryHint: .isDirectory)
         if ProcessInfo.processInfo.arguments.contains("--ui-testing") {
             store = ProfileStore(folder: files.temporaryDirectory.appending(path: UUID().uuidString))
+        } else if let shared = try? ProfileStore.shared() {
+            // Earlier installs without shared storage saved here. Move that profile so widgets can see it.
+            _ = try? shared.adopt(from: local)
+            store = shared
         } else {
-            store = (try? ProfileStore.shared()) ?? ProfileStore(folder: local)
+            store = ProfileStore(folder: local)
         }
         reload()
     }
@@ -113,12 +117,14 @@ final class ProfileModel: ObservableObject {
     func reconcileProgression() {
         var next = profile
         if next.survivalEnabled && next.progression.healthStart == nil { next.progression.healthStart = QuestDay() }
+        next.progression.addStarterSkills()
         next.reconcileGame()
         guard next != profile else { return }
         changeGame { current in
             if current.survivalEnabled && current.progression.healthStart == nil {
                 current.progression.healthStart = QuestDay()
             }
+            current.progression.addStarterSkills()
         }
     }
 

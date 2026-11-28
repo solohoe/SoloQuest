@@ -56,6 +56,7 @@ struct TodayScreen: View {
                 } footer: {
                     if tasks.isEmpty { Text("Nothing scheduled today. Add a task above or plan your day.") }
                 }
+                weeklyGoals(book: book, day: day)
                 if showStudy { StudyQuickStart(model: model, openStudy: { openTab(.study) }) }
                 if showDeadlines { deadlines(book: book, day: day) }
                 if showPlanning {
@@ -148,6 +149,31 @@ struct TodayScreen: View {
         return quest
     }
 
+    /// Weekly goals due this week, or overdue and unfinished, with one-tap completion.
+    @ViewBuilder
+    private func weeklyGoals(book: QuestBook, day: QuestDay) -> some View {
+        let goals = book.visible(.weekly, today: day).filter { goal in
+            guard !goal.paused, book.matchesLifeProfile(goal.lifeProfileID), let deadline = goal.deadline,
+                  let days = day.distance(to: deadline) else { return false }
+            let open = (book.record(for: goal, on: day)?.status ?? .open) == .open
+            return days <= 6 && (days >= 0 || open)
+        }
+        if !goals.isEmpty {
+            let done = goals.filter { book.record(for: $0, on: day)?.status == .complete }.count
+            Section {
+                ForEach(goals) { goal in
+                    TaskCheckRow(model: model, quest: goal, day: day)
+                }
+            } header: {
+                HStack {
+                    Text("This week")
+                    Spacer()
+                    Text("\(done) of \(goals.count) done").textCase(nil)
+                }
+            }
+        }
+    }
+
     @ViewBuilder
     private func deadlines(book: QuestBook, day: QuestDay) -> some View {
         let items = upcomingDeadlines(book: book, day: day)
@@ -236,7 +262,8 @@ struct DeadlineItem: Identifiable {
 /// Unfinished monthly and yearly tasks, project deadlines and milestones within two weeks, plus anything overdue.
 func upcomingDeadlines(book: QuestBook, day: QuestDay, within window: Int = 14) -> [DeadlineItem] {
     var items: [DeadlineItem] = []
-    for quest in book.quests where quest.period != .daily && !quest.paused && book.matchesLifeProfile(quest.lifeProfileID) {
+    for quest in book.quests where quest.period != .daily && quest.period != .weekly && !quest.paused &&
+        book.matchesLifeProfile(quest.lifeProfileID) {
         guard let deadline = quest.deadline, let days = day.distance(to: deadline), days <= window,
               book.record(for: quest, on: day)?.status != .complete else { continue }
         items.append(DeadlineItem(id: quest.id, title: quest.title, kind: quest.period.title + " goal",

@@ -70,13 +70,8 @@ struct SkillBookScreen: View {
                     NavigationLink {
                         skillDetails(id: skill.id)
                     } label: {
-                        HStack {
-                            Label(skill.name, systemImage: skill.icon)
-                                .foregroundStyle(color(for: skill.color))
-                            Spacer()
-                            Text("Level \(LevelCurve.level(for: progression.xp(for: skill.id), scale: scale))")
-                                .foregroundStyle(.secondary)
-                        }
+                        SkillProgressRow(skill: skill, xp: progression.xp(for: skill.id), scale: scale,
+                                         tint: color(for: skill.color))
                     }
                 }
                 .onMove { offsets, destination in
@@ -213,6 +208,8 @@ struct ProgressionSettingsScreen: View {
         Form {
             Section("Task rewards") {
                 reward("Daily", reward: $settings.daily)
+                reward("Weekly", reward: Binding(get: { settings.weekly ?? RewardSettings.defaultWeekly },
+                                                 set: { settings.weekly = $0 }))
                 reward("Monthly", reward: $settings.monthly)
                 reward("Yearly", reward: $settings.yearly)
             }
@@ -267,5 +264,33 @@ struct ProgressionSettingsScreen: View {
             Stepper("XP: \(reward.wrappedValue.xp)", value: reward.xp, in: 0...100_000)
             Stepper("Gold: \(reward.wrappedValue.gold)", value: reward.gold, in: 0...100_000)
         }
+    }
+}
+
+/// A skill's level with a bar showing progress toward the next level.
+struct SkillProgressRow: View {
+    let skill: Skill
+    let xp: Int
+    let scale: Int
+    let tint: Color
+
+    var body: some View {
+        let level = LevelCurve.level(for: xp, scale: scale)
+        let start = LevelCurve.threshold(level, scale: scale)
+        let next = LevelCurve.threshold(level + 1, scale: scale)
+        let maxed = level >= 99
+        VStack(alignment: .leading, spacing: 6) {
+            HStack {
+                Label(skill.name, systemImage: skill.icon).foregroundStyle(tint)
+                Spacer()
+                Text("Level \(level)").font(.subheadline.weight(.semibold)).monospacedDigit()
+            }
+            ProgressView(value: maxed ? 1 : Double(xp - start), total: maxed ? 1 : Double(max(1, next - start)))
+                .tint(tint == .primary ? .accentColor : tint)
+            Text(maxed ? "\(xp.formatted()) XP · Max level" : "\(xp.formatted()) XP · \((next - xp).formatted()) to level \(level + 1)")
+                .font(.caption).foregroundStyle(.secondary).monospacedDigit()
+        }
+        .padding(.vertical, 2)
+        .accessibilityElement(children: .combine)
     }
 }

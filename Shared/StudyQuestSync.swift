@@ -23,7 +23,7 @@ extension QuestBook {
         let after = Dictionary(grouping: next, by: { Key(id: $0.questID, occurrence: $0.occurrence) })
         studyCredits = next
         let today = QuestDay(now, calendar: calendar)
-        let order: [QuestPeriod: Int] = [.daily: 0, .monthly: 1, .yearly: 2]
+        let order: [QuestPeriod: Int] = [.daily: 0, .weekly: 1, .monthly: 2, .yearly: 3]
         let keys = Set(before.keys).union(after.keys).sorted { left, right in
             let a = definitions[left.id].map { order[$0.period] ?? 0 } ?? 0
             let b = definitions[right.id].map { order[$0.period] ?? 0 } ?? 0
