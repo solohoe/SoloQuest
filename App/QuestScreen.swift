@@ -173,6 +173,7 @@ struct QuestScreen: View {
                                     Text(item.task.recurrence.title).font(.caption)
                                 }
                             }
+                            .taskSwipeActions(model: model, quest: item.task, day: day, moving: $moving)
                         }
                     } header: {
                         Text("Later")
@@ -191,7 +192,10 @@ struct QuestScreen: View {
                             .font(.subheadline)
                     }
                     if showCompleted {
-                        ForEach(finished) { quest in TaskCheckRow(model: model, quest: quest, day: day) }
+                        ForEach(finished) { quest in
+                            TaskCheckRow(model: model, quest: quest, day: day)
+                                .taskSwipeActions(model: model, quest: quest, day: day, moving: $moving)
+                        }
                     }
                 }
             }
@@ -274,6 +278,8 @@ struct QuestDetail: View {
     @State private var repeating = false
     @State private var focusing = false
     @State private var moving: QuestMoveDraft?
+    @State private var confirmingDelete = false
+    @Environment(\.dismiss) private var dismiss
 
     var body: some View {
         TimelineView(.everyMinute) { context in
@@ -294,6 +300,7 @@ struct QuestDetail: View {
         return List {
             Section {
                 QuestRow(quest: quest, book: book, day: day)
+                SkillShareRow(skills: quest.trainedSkills(in: model.profile.progression))
                 if !quest.details.isEmpty { Text(quest.details) }
                 if !quest.category.isEmpty { LabeledContent("Category", value: quest.category) }
                 if let due = quest.deadline?.date(), quest.period != .daily {
@@ -424,6 +431,16 @@ struct QuestDetail: View {
                         draft = carried
                     }
                 }
+            }
+            Section {
+                Button("Delete task", systemImage: "trash", role: .destructive) { confirmingDelete = true }
+            } footer: {
+                Text(TaskDeletionCopy.message)
+            }
+        }
+        .confirmationDialog("Delete \u{201C}\(quest.title)\u{201D}?", isPresented: $confirmingDelete, titleVisibility: .visible) {
+            Button("Delete task", role: .destructive) {
+                if model.deleteTask(quest) { dismiss() }
             }
         }
         .navigationTitle(quest.title)

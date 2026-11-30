@@ -138,7 +138,7 @@ struct Progression: Codable, Equatable {
         var indices = Dictionary(uniqueKeysWithValues: ledger.enumerated().map { ($0.element.id, $0.offset) })
         for index in ledger.indices { ledger[index].active = false }
 
-        let quests = Dictionary(uniqueKeysWithValues: book.quests.map { ($0.id, $0) })
+        let quests = Dictionary(uniqueKeysWithValues: book.everyTask.map { ($0.id, $0) })
         for record in book.records where record.status == .complete {
             guard let quest = quests[record.questID], let completed = record.completedAt else { continue }
             let reward = settings.reward(for: quest)
@@ -164,7 +164,7 @@ struct Progression: Codable, Equatable {
             }
         }
 
-        let daily = book.quests.filter { $0.period == .daily }
+        let daily = book.everyTask.filter { $0.period == .daily }
         let byDay = Dictionary(grouping: book.records.compactMap { record -> (QuestDay, QuestRecord)? in
             guard let occurrence = record.occurrence else { return nil }
             return (occurrence, record)

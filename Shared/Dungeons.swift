@@ -86,7 +86,7 @@ extension Profile {
 
     func dungeonProgress(_ run: DungeonRun) -> DungeonProgress {
         let maxHealth = run.floorHealth.reduce(0, +)
-        let tasks = Dictionary(uniqueKeysWithValues: questBook.quests.map { ($0.id, $0) })
+        let tasks = Dictionary(uniqueKeysWithValues: questBook.everyTask.map { ($0.id, $0) })
         let slots = Set(run.slots.compactMap { slot -> DungeonSlot? in
             guard let task = tasks[slot.taskID] else { return nil }
             let adjusted = task.creditDay(from: slot.day)

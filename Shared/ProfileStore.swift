@@ -2,7 +2,7 @@ import Darwin
 import Foundation
 
 struct Profile: Codable, Equatable {
-    static let currentVersion = 31
+    static let currentVersion = 32
     let version: Int
     var characterName: String
     var onboardingComplete: Bool

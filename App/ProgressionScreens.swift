@@ -123,8 +123,12 @@ struct SkillBookScreen: View {
             if skill?.archived == true { Text("Archived").foregroundStyle(.secondary) }
             NavigationLink("Learning roadmap") { SkillRoadmapScreen(model: model, skillID: id) }
             Section("Related tasks") {
-                if related.isEmpty { Text("Assign this skill in a task’s Rewards section.").foregroundStyle(.secondary) }
-                ForEach(related) { Text($0.title) }
+                if related.isEmpty { Text("Pick this skill when you add or edit a task.").foregroundStyle(.secondary) }
+                ForEach(related) { task in
+                    NavigationLink { QuestDetail(model: model, id: task.id) } label: {
+                        LabeledContent(task.title, value: "\(task.skillWeights?[id] ?? 0)%")
+                    }
+                }
             }
             Section("XP history") {
                 if history.isEmpty { Text("No XP earned yet.").foregroundStyle(.secondary) }

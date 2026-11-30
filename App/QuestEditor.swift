@@ -81,6 +81,7 @@ struct QuestEditor: View {
                     )) {
                         ForEach(ProjectPriority.allCases) { Text($0.rawValue.capitalized).tag($0) }
                     }
+                    skillPicker
                     if !book.lifeWorkspace.profiles.isEmpty {
                         Picker("Life profile", selection: $quest.lifeProfileID) {
                             Text("Unassigned").tag(UUID?.none)
@@ -288,6 +289,33 @@ struct QuestEditor: View {
             Text("Rewards")
         } footer: {
             Text("New tasks reuse the difficulty and skills you chose last time.")
+        }
+    }
+
+    /// Picks the one skill a task trains. Splitting XP between several skills stays under More options.
+    private var skillPicker: some View {
+        let skills = model.profile.progression.skills.filter { !$0.archived || quest.skillWeights?[$0.id] != nil }
+        let weights = (quest.skillWeights ?? [:]).filter { $0.value > 0 }
+        let split = "split"
+        return Picker(selection: Binding(
+            get: { weights.isEmpty ? "" : weights.count == 1 ? weights.keys.first?.uuidString ?? "" : split },
+            set: { choice in
+                if choice.isEmpty {
+                    quest.skillWeights = [:]
+                } else if let id = UUID(uuidString: choice) {
+                    quest.skillWeights = [id: 100]
+                }
+            }
+        )) {
+            Text("None").tag("")
+            ForEach(skills) { skill in
+                Label(skill.name, systemImage: skill.icon).tag(skill.id.uuidString)
+            }
+            if weights.count > 1 {
+                Text("Split between \(weights.count) skills").tag(split)
+            }
+        } label: {
+            Text("Skill")
         }
     }
 

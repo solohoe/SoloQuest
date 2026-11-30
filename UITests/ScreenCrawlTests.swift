@@ -102,6 +102,28 @@ final class ScreenCrawlTests: XCTestCase {
             }
         }
 
+        // Swipe to delete a task, confirm, and check it is gone.
+        app.tabBars.buttons["Tasks"].tap()
+        pause(0.6)
+        let dentist = element("Dentist appointment")
+        var scrolls = 0
+        while !(dentist.exists && dentist.isHittable) && scrolls < 6 { app.swipeUp(); scrolls += 1 }
+        if dentist.exists && dentist.isHittable {
+            dentist.swipeLeft()
+            let delete = app.buttons["Delete"].firstMatch
+            XCTAssertTrue(delete.waitForExistence(timeout: 3), "No Delete swipe action")
+            delete.tap()
+            capture("delete-confirm")
+            let confirm = app.buttons["Delete task"].firstMatch
+            XCTAssertTrue(confirm.waitForExistence(timeout: 3), "No delete confirmation")
+            confirm.tap()
+            pause(1)
+            XCTAssertFalse(element("Dentist appointment").exists, "The deleted task is still listed")
+            capture("after-delete")
+        } else {
+            XCTFail("Couldn't find Dentist appointment")
+        }
+
         tab("Study")
         visit(["Session history", "Analytics", "Log a session manually", "Subjects, goals and rewards"])
         // The exam row is the button whose label includes its daily pace.

@@ -59,17 +59,17 @@ struct ProfileBackup: Codable {
         try check(profile.smallWins >= 0)
         try check(profile.characterName.count <= 60)
         let book = profile.questBook
-        try check(unique(book.quests.map(\.id)))
+        try check(unique(book.everyTask.map(\.id)))
         try check(unique(book.records.map(\.id)))
         try check(unique(book.events.map(\.id)))
         try check(unique(book.records.map {
             $0.questID.uuidString + "/" + ($0.occurrence?.widgetKey ?? "goal")
         }))
-        let questIDs = Set(book.quests.map(\.id))
+        let questIDs = Set(book.everyTask.map(\.id))
         let recordsByID = Dictionary(uniqueKeysWithValues: book.records.map { ($0.id, $0) })
         try check(valid(book.unfinishedCheckedThrough))
-        try check(unique(book.quests.flatMap { ($0.occurrenceMoves ?? []).map(\.id) }))
-        for quest in book.quests {
+        try check(unique(book.everyTask.flatMap { ($0.occurrenceMoves ?? []).map(\.id) }))
+        for quest in book.everyTask {
             try check(valid(quest.start) && valid(quest.deadline))
             try check(valid(quest.recurrenceOptions))
             var latestByRecord: [UUID: QuestDay] = [:]
@@ -181,7 +181,7 @@ struct ProfileBackup: Codable {
             try check(!template.task.target.isNaN && (0...1_000_000_000_000).contains(template.task.target))
             try check(weightsAreValid(template.task.skillWeights ?? [:]))
         }
-        let periods = Dictionary(uniqueKeysWithValues: book.quests.map { ($0.id, $0.period) })
+        let periods = Dictionary(uniqueKeysWithValues: book.everyTask.map { ($0.id, $0.period) })
         for (source, target) in book.quests.map({ ($0.id, $0.parentID) }) + book.records.map({ ($0.questID, $0.parentID) }) {
             if let target {
                 guard let child = periods[source], let parent = periods[target] else { throw BackupError.invalidData }

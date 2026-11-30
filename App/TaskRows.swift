@@ -2,6 +2,14 @@ import SwiftUI
 import UIKit
 
 extension ProfileModel {
+    /// Deletes a task everywhere. Its history stays, so XP and gold already earned from it are kept.
+    @discardableResult
+    func deleteTask(_ quest: Quest) -> Bool {
+        let deleted = changeGame { try $0.deleteTask(quest.id) }
+        if deleted { refreshQuestReminders() }
+        return deleted
+    }
+
     /// Completes or reopens a task occurrence in one tap. Blocked tasks report why through the usual alert.
     @discardableResult
     func toggleTask(_ quest: Quest, on day: QuestDay) -> Bool {
@@ -80,8 +88,13 @@ struct TaskCheckRow: View {
                                 .accessibilityLabel("Priority")
                         }
                     }
-                    if let detail = detail(status: status, book: book, scheduled: scheduled, canToggle: canToggle) {
-                        Text(detail).font(.caption).foregroundStyle(.secondary)
+                    let skills = quest.trainedSkills(in: model.profile.progression)
+                    let info = detail(status: status, book: book, scheduled: scheduled, canToggle: canToggle)
+                    if !skills.isEmpty || info != nil {
+                        HStack(spacing: 6) {
+                            SkillTag(skills: skills)
+                            if let info { Text(info).font(.caption).foregroundStyle(.secondary) }
+                        }
                     }
                 }
             }
@@ -139,12 +152,17 @@ struct TaskCheckRow: View {
     }
 }
 
-/// Continue, repeat and reschedule swipe actions shared by the Home and Tasks checklists.
+enum TaskDeletionCopy {
+    static let message = "It disappears from every list and stops repeating. XP and gold you already earned from it are kept."
+}
+
+/// Delete, continue, repeat and reschedule swipe actions shared by the Home and Tasks checklists.
 struct TaskSwipeActions: ViewModifier {
     @ObservedObject var model: ProfileModel
     let quest: Quest
     let day: QuestDay
     @Binding var moving: QuestMoveDraft?
+    @State private var confirmingDelete = false
 
     func body(content: Content) -> some View {
         let book = model.profile.questBook
@@ -152,6 +170,9 @@ struct TaskSwipeActions: ViewModifier {
             (book.record(for: quest, on: day)?.status ?? .open) == .open
         content
             .swipeActions(edge: .trailing, allowsFullSwipe: false) {
+                // Not a destructive role, so the row stays put until the deletion is confirmed.
+                Button("Delete", systemImage: "trash") { confirmingDelete = true }
+                    .tint(.red)
                 if open {
                     Button("Tomorrow", systemImage: "arrow.forward") { model.continueTomorrow(quest, from: day) }
                         .tint(.indigo)
@@ -181,6 +202,13 @@ struct TaskSwipeActions: ViewModifier {
                         _ = model.changeQuests { _ = try $0.saveTemplate(for: quest.id) }
                     }
                 }
+                Divider()
+                Button("Delete task", systemImage: "trash", role: .destructive) { confirmingDelete = true }
+            }
+            .confirmationDialog("Delete \u{201C}\(quest.title)\u{201D}?", isPresented: $confirmingDelete, titleVisibility: .visible) {
+                Button("Delete task", role: .destructive) { model.deleteTask(quest) }
+            } message: {
+                Text(TaskDeletionCopy.message)
             }
     }
 }

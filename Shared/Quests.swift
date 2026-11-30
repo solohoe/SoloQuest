@@ -242,6 +242,8 @@ struct QuestBook: Codable, Equatable {
     var plannedWeek: QuestDay?
     /// Habit days excused with a rest day, as task ID and day keys.
     var protectedDays: [String]?
+    /// Tasks the user deleted. Kept out of every list, but their history keeps earned rewards valid.
+    var deletedTasks: [Quest]?
 
     mutating func save(_ input: Quest, today: QuestDay = QuestDay()) throws {
         var quest = input
