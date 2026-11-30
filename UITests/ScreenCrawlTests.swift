@@ -117,8 +117,7 @@ final class ScreenCrawlTests: XCTestCase {
             let confirm = app.buttons["Delete task"].firstMatch
             XCTAssertTrue(confirm.waitForExistence(timeout: 3), "No delete confirmation")
             confirm.tap()
-            pause(1)
-            XCTAssertFalse(element("Dentist appointment").exists, "The deleted task is still listed")
+            XCTAssertTrue(element("Dentist appointment").waitForNonExistence(timeout: 5), "The deleted task is still listed")
             capture("after-delete")
         } else {
             XCTFail("Couldn't find Dentist appointment")
