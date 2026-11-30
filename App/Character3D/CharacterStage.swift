@@ -76,8 +76,10 @@ struct CharacterStage: View {
             }
             .id(signature)
         }
-        .gesture(DragGesture(minimumDistance: 4)
+        // Simultaneous, and only for mostly sideways drags, so vertical swipes still scroll the page.
+        .simultaneousGesture(DragGesture(minimumDistance: 8)
             .onChanged { value in
+                guard abs(value.translation.width) > abs(value.translation.height) else { return }
                 let start = dragStart ?? (yaw ?? initialYaw)
                 dragStart = start
                 yaw = start + Float(value.translation.width) * 0.012
