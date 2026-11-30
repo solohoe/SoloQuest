@@ -46,32 +46,44 @@ final class WidgetDesignTests: XCTestCase {
                 .foregroundStyle(accessory ? Color.white : Color.primary)
                 .environment(\.colorScheme, accessory ? .dark : .light)
             let renderer = ImageRenderer(content: view)
-            renderer.scale = 3
+            renderer.scale = 2
             let image = try XCTUnwrap(renderer.uiImage, "Couldn't render \(item.name)")
             sheet.append((item.name, image))
         }
 
-        // One review sheet: Lock Screen widgets on a gray wallpaper, then Home Screen widgets.
-        let width: CGFloat = 820
-        let canvas = UIGraphicsImageRenderer(size: CGSize(width: width, height: 1_500)).image { context in
-            UIColor(white: 0.42, alpha: 1).setFill()
-            context.fill(CGRect(x: 0, y: 0, width: width, height: 560))
-            UIColor.systemGroupedBackground.setFill()
-            context.fill(CGRect(x: 0, y: 560, width: width, height: 940))
-            var x: CGFloat = 20, y: CGFloat = 20, row: CGFloat = 0
-            for (name, image) in sheet {
-                let size = CGSize(width: image.size.width / 3 * 1.5, height: image.size.height / 3 * 1.5)
-                if name.hasPrefix("home") && y < 560 { x = 20; y = 580; row = 0 }
-                if x + size.width > width - 20 { x = 20; y += row + 30; row = 0 }
-                image.draw(in: CGRect(origin: CGPoint(x: x, y: y), size: size))
-                (name as NSString).draw(at: CGPoint(x: x, y: y + size.height + 4),
-                                        withAttributes: [.font: UIFont.systemFont(ofSize: 12), .foregroundColor: UIColor.black])
-                x += size.width + 24
-                row = max(row, size.height)
+        // Review sheets at twice the real size: Lock Screen widgets on a gray wallpaper, Home Screen widgets on light.
+        attach("widgets-lock", sheet.filter { $0.0.hasPrefix("lock") }, background: UIColor(white: 0.38, alpha: 1), label: .white)
+        attach("widgets-home-small", sheet.filter { ["home-character", "home-progress", "home-next"].contains($0.0) },
+               background: .systemGroupedBackground, label: .black)
+        attach("widgets-home-medium", sheet.filter { ["home-today", "home-checklist"].contains($0.0) },
+               background: .systemGroupedBackground, label: .black)
+        attach("widgets-home-large", sheet.filter { $0.0 == "home-today-large" }, background: .systemGroupedBackground, label: .black)
+    }
+
+    private func attach(_ name: String, _ images: [(String, UIImage)], background: UIColor, label: UIColor) {
+        let width: CGFloat = 1_100, margin: CGFloat = 24, gap: CGFloat = 28, caption: CGFloat = 34
+        var frames: [CGRect] = []
+        var x = margin, y = margin, row: CGFloat = 0
+        for (_, image) in images {
+            if x > margin && x + image.size.width > width - margin { x = margin; y += row + caption + gap; row = 0 }
+            frames.append(CGRect(origin: CGPoint(x: x, y: y), size: image.size))
+            x += image.size.width + gap
+            row = max(row, image.size.height)
+        }
+        let height = y + row + caption + margin
+        let format = UIGraphicsImageRendererFormat()
+        format.scale = 1
+        let canvas = UIGraphicsImageRenderer(size: CGSize(width: width, height: height), format: format).image { context in
+            background.setFill()
+            context.fill(CGRect(x: 0, y: 0, width: width, height: height))
+            for ((title, image), frame) in zip(images, frames) {
+                image.draw(in: frame)
+                (title as NSString).draw(at: CGPoint(x: frame.minX, y: frame.maxY + 6),
+                                         withAttributes: [.font: UIFont.systemFont(ofSize: 20, weight: .medium), .foregroundColor: label])
             }
         }
         let attachment = XCTAttachment(image: canvas)
-        attachment.name = "widget-designs"
+        attachment.name = name
         attachment.lifetime = .keepAlways
         add(attachment)
     }

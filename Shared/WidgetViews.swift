@@ -82,8 +82,7 @@ struct SoloQuestWidgetView: View {
                 levelGauge(data).frame(width: 46, height: 46)
                 VStack(alignment: .leading, spacing: 2) {
                     Text(data.name).font(.headline).lineLimit(1).privacySensitive()
-                    Gauge(value: data.levelProgress) { EmptyView() }
-                        .gaugeStyle(.accessoryLinearCapacity)
+                    ProgressBar(value: data.levelProgress, tint: .primary)
                     Text(characterLine(data)).font(.caption2).lineLimit(1)
                 }
             }
@@ -98,7 +97,7 @@ struct SoloQuestWidgetView: View {
                 Spacer(minLength: 0)
                 Text("Level").font(.caption).foregroundStyle(.secondary)
                 Text("\(data.level)").font(.system(size: 40, weight: .bold, design: .rounded)).monospacedDigit()
-                ProgressView(value: data.levelProgress).tint(brand)
+                ProgressBar(value: data.levelProgress, tint: brand)
                 Text(data.xpToNextLevel.map { "\($0.formatted()) XP to level \(data.level + 1)" } ?? "Highest level")
                     .font(.caption2).foregroundStyle(.secondary).lineLimit(1)
                 if let health = data.health {
@@ -282,7 +281,7 @@ struct SoloQuestWidgetView: View {
                 Text(data.quests.isEmpty ? "–" : "\(data.completed) of \(data.quests.count)")
                     .font(.subheadline.weight(.semibold)).monospacedDigit().foregroundStyle(.secondary)
             }
-            ProgressView(value: data.fraction).tint(brand)
+            ProgressBar(value: data.fraction, tint: brand)
         }
     }
 
@@ -311,6 +310,23 @@ struct SoloQuestWidgetView: View {
         }
         .buttonStyle(.plain)
         .accessibilityLabel("Complete \(task.title)")
+    }
+}
+
+/// A thin rounded bar. Drawn with shapes so it looks the same in widgets, Lock Screen tinting and previews.
+private struct ProgressBar: View {
+    let value: Double
+    let tint: Color
+
+    var body: some View {
+        GeometryReader { proxy in
+            ZStack(alignment: .leading) {
+                Capsule().fill(tint.opacity(0.25))
+                Capsule().fill(tint).frame(width: max(4, proxy.size.width * min(1, max(0, value))))
+            }
+        }
+        .frame(height: 5)
+        .accessibilityHidden(true)
     }
 }
 
