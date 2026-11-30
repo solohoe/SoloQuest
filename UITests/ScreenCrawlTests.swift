@@ -1,0 +1,128 @@
+import XCTest
+
+/// Opens every screen with a populated sample profile, checks the app keeps running, and captures each screen.
+final class ScreenCrawlTests: XCTestCase {
+    private var app: XCUIApplication!
+
+    override func setUp() {
+        continueAfterFailure = true
+        app = XCUIApplication()
+        app.launchArguments += ["--ui-testing", "--ui-sample-data"]
+        app.launch()
+        XCTAssertTrue(app.tabBars.firstMatch.waitForExistence(timeout: 15))
+    }
+
+    private func pause(_ seconds: TimeInterval) {
+        _ = XCTWaiter.wait(for: [XCTestExpectation(description: "Settle")], timeout: seconds)
+    }
+
+    private func capture(_ name: String, settle: TimeInterval = 1) {
+        pause(settle)
+        let shot = XCTAttachment(screenshot: XCUIScreen.main.screenshot())
+        shot.name = name
+        shot.lifetime = .keepAlways
+        add(shot)
+    }
+
+    private func element(_ label: String) -> XCUIElement {
+        app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", label)).firstMatch
+    }
+
+    /// Scrolls until the labelled control is visible, opens it, confirms the app is still running and captures it.
+    @discardableResult
+    private func open(_ label: String, settle: TimeInterval = 1, file: StaticString = #filePath, line: UInt = #line) -> Bool {
+        let target = element(label)
+        var attempts = 0
+        while !(target.exists && target.isHittable) && attempts < 16 {
+            if attempts < 6 { app.swipeUp() } else { app.swipeDown() }
+            attempts += 1
+        }
+        guard target.exists && target.isHittable else {
+            XCTFail("Couldn't find \(label)", file: file, line: line)
+            return false
+        }
+        target.tap()
+        XCTAssertEqual(app.state, .runningForeground, "The app stopped after opening \(label)", file: file, line: line)
+        capture(label, settle: settle)
+        return true
+    }
+
+    private func back() {
+        let button = app.navigationBars.buttons.element(boundBy: 0)
+        if button.exists { button.tap() }
+        pause(0.5)
+    }
+
+    private func visit(_ labels: [String], settle: TimeInterval = 1) {
+        for label in labels where open(label, settle: settle) { back() }
+    }
+
+    private func tab(_ name: String) {
+        app.tabBars.buttons[name].tap()
+        capture("tab-" + name)
+    }
+
+    func testEveryProductivityScreenOpens() {
+        capture("tab-Home")
+        app.swipeUp()
+        capture("tab-Home-lower")
+        app.swipeDown()
+        visit(["Morning briefing", "Evening review"])
+        if element("Plan your week").exists { visit(["Plan your week"]) }
+
+        tab("Tasks")
+        for period in ["Weekly", "Monthly", "Yearly", "Daily"] {
+            app.buttons[period].firstMatch.tap()
+            capture("tasks-" + period)
+        }
+        visit(["Inbox", "Calendar", "Projects", "Routines"])
+        if open("Projects") {
+            visit(["Network+ certification"])
+            back()
+        }
+        visit(["Meditate", "Study networking", "Pack for the trip"])
+        let more = ["Plan your week", "What to work on", "Morning briefing", "Evening review", "Copy a day or week",
+                    "Upcoming schedule", "Search", "Life profiles", "Period review", "Task history"]
+        for item in more {
+            app.navigationBars["Tasks"].buttons["More"].tap()
+            pause(0.5)
+            let entry = app.buttons[item].firstMatch
+            if entry.waitForExistence(timeout: 3) {
+                entry.tap()
+                XCTAssertEqual(app.state, .runningForeground, "The app stopped after opening \(item)")
+                capture("more-" + item)
+                back()
+            } else {
+                XCTFail("Missing More menu item \(item)")
+                app.tap()
+            }
+        }
+
+        tab("Study")
+        visit(["Session history", "Analytics", "Log a session manually", "Subjects, goals and rewards"])
+        if open("Network+") {
+            app.navigationBars.buttons["Cancel"].tap()
+            pause(0.5)
+        }
+
+        tab("Skills")
+        visit(["Knowledge", "Discipline"])
+    }
+
+    func testEveryCharacterAndSettingsScreenOpens() {
+        tab("Character")
+        capture("character-rendered", settle: 3)
+        visit(["Appearance", "Equipment", "Inventory", "Shop", "Companions", "Your home", "Dungeons", "Boss battles",
+               "Adventure world", "Seasons", "Achievements", "Personal records", "Collection log", "Real-life rewards",
+               "Prestige"], settle: 2)
+
+        tab("Home")
+        app.navigationBars.buttons["Settings"].tap()
+        XCTAssertTrue(app.navigationBars["Settings"].waitForExistence(timeout: 5))
+        capture("settings")
+        visit(["Life profiles", "Progression settings", "Notifications", "Calendar and Reminders",
+               "Unfinished task settings", "Backup and restore"])
+        app.navigationBars["Settings"].buttons["Done"].tap()
+        XCTAssertEqual(app.state, .runningForeground)
+    }
+}

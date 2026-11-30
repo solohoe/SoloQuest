@@ -78,6 +78,7 @@ struct TodayScreen: View {
             }
             .listSectionSpacing(.compact)
             .scrollDismissesKeyboard(.immediately)
+            .navigationTitle(now.formatted(.dateTime.weekday(.wide).month().day()))
         }
         .toolbar {
             ToolbarItemGroup(placement: .keyboard) {
@@ -85,7 +86,6 @@ struct TodayScreen: View {
                 Button("Close keyboard", systemImage: "keyboard.chevron.compact.down") { adding = false }
             }
         }
-        .navigationTitle(Date.now.formatted(.dateTime.weekday(.wide).month().day()))
         .navigationBarTitleDisplayMode(.large)
         .toolbar {
             ToolbarItem(placement: .topBarLeading) { LifeProfileMenu(model: model).labelStyle(.iconOnly) }
@@ -111,7 +111,9 @@ struct TodayScreen: View {
                     }
                     HStack {
                         Button {
-                            let minutes = min(120, max(5, pick.task.estimatedMinutes ?? 25))
+                            let done = NSDecimalNumber(decimal: book.total(for: pick.task, on: QuestDay(now))).intValue
+                            let minutes = pick.task.timeGoalMinutes.map { max(5, $0 - done) }
+                                ?? min(120, max(5, pick.task.estimatedMinutes ?? 25))
                             if model.startTaskFocus(pick.task.id, mode: .countdown, minutes: minutes) {
                                 focusing = TaskFocusSelection(id: pick.task.id)
                             }

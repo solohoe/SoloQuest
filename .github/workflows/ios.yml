@@ -25,7 +25,7 @@ jobs:
         run: |
           gh api "repos/$GITHUB_REPOSITORY/statuses/$GITHUB_SHA" -f state=pending \
             -f "context=SoloQuest / Simulator" -f "target_url=$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID"
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
       - name: Generate project
         run: |
           xcodebuild -version
@@ -73,7 +73,7 @@ jobs:
             base64 -b 2000 -i "$RUNNER_TEMP/preview.jpg"
             echo "SHOT-END"
           done
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v5
         if: always()
         continue-on-error: true
         with:
@@ -84,7 +84,7 @@ jobs:
       - name: Package simulator app
         if: success()
         run: ditto -c -k --keepParent DerivedData/Build/Products/Debug-iphonesimulator/SoloQuest.app SoloQuest-Simulator.zip
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v5
         if: always()
         with:
           name: SoloQuest-simulator

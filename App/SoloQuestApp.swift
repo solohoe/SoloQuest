@@ -50,6 +50,9 @@ final class ProfileModel: ObservableObject {
             .appending(path: "SoloQuest", directoryHint: .isDirectory)
         if ProcessInfo.processInfo.arguments.contains("--ui-testing") {
             store = ProfileStore(folder: files.temporaryDirectory.appending(path: UUID().uuidString))
+            if ProcessInfo.processInfo.arguments.contains("--ui-sample-data") {
+                _ = try? store.update { $0 = SampleData.profile() }
+            }
         } else if let shared = try? ProfileStore.shared() {
             // Earlier installs without shared storage saved here. Move that profile so widgets can see it.
             _ = try? shared.adopt(from: local)
