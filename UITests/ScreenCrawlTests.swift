@@ -118,6 +118,12 @@ final class ScreenCrawlTests: XCTestCase {
         } else {
             XCTFail("Couldn't find the Network+ exam")
         }
+        if open("Add exam or certification") {
+            let cancel = app.buttons["Cancel"].firstMatch
+            XCTAssertTrue(cancel.waitForExistence(timeout: 5), "The new exam editor didn't open")
+            if cancel.exists { cancel.tap() }
+            pause(0.5)
+        }
 
         tab("Skills")
         visit(["Knowledge", "Discipline"])

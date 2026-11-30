@@ -110,6 +110,7 @@ struct HomeScreen: View {
                 RoundedRectangle(cornerRadius: 8)
                     .strokeBorder(Color.secondary.opacity(0.3), style: StrokeStyle(lineWidth: 1, dash: [4]))
                     .frame(maxWidth: .infinity, minHeight: 48)
+                    .contentShape(.rect)
             }
             .buttonStyle(.plain)
             .accessibilityLabel("Empty tile, row \(row + 1), column \(column + 1)")

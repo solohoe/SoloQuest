@@ -11,7 +11,8 @@ struct ExamsSection: View {
         let exams = study.examList.filter { !$0.taken }.sorted { $0.date < $1.date }
         Section {
             ForEach(exams) { exam in
-                Button { editing = exam } label: { ExamRow(progress: study.progress(for: exam)) }
+                // The whole row is tappable, not just its text and progress bar.
+                Button { editing = exam } label: { ExamRow(progress: study.progress(for: exam)).contentShape(.rect) }
                     .buttonStyle(.plain)
                     .swipeActions {
                         Button("Taken", systemImage: "checkmark.seal") {

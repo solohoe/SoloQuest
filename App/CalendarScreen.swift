@@ -93,6 +93,7 @@ struct CalendarScreen: View {
             }
             .frame(maxWidth: .infinity, minHeight: 44)
             .background(selected ? Color.accentColor.opacity(0.15) : .clear, in: .rect(cornerRadius: 7))
+            .contentShape(.rect)
             .foregroundStyle(mode == .month && day.month != selection.month ? .secondary : .primary)
         }
         .buttonStyle(.plain)
@@ -143,7 +144,7 @@ struct CalendarScreen: View {
         Section(showDate ? (plan.day.date()?.formatted(date: .abbreviated, time: .omitted) ?? plan.day.widgetKey) : "Time blocks") {
             if plan.blocks.isEmpty { Text("No time blocks.").foregroundStyle(.secondary) }
             ForEach(plan.blocks) { block in
-                Button { editing = block } label: { blockLabel(block, day: plan.day) }
+                Button { editing = block } label: { blockLabel(block, day: plan.day).contentShape(.rect) }
                     .buttonStyle(.plain)
             }
         }
