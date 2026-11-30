@@ -21,6 +21,7 @@
 - Added Siri and Shortcuts actions to start or pause studying, complete tasks and hear what's left today.
 - Added a Control Center focus button, a Today widget and an Up next suggestion on Home.
 - Added exam countdowns with study pace, a weekly planning ritual, rest days that protect habit streaks and optional streak reminders.
+- Added daily time goals with a progress ring and one-tap timer, and a Later section so tasks not due today stay visible.
 
 ## RPG engagement expansion
 

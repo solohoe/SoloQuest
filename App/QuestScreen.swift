@@ -148,6 +148,27 @@ struct QuestScreen: View {
                     Text(period == .daily && !showAll ? "No tasks scheduled today." : "No tasks yet.")
                 }
             }
+            if period == .daily && !showAll {
+                let later = book.laterTasks(today: day)
+                if !later.isEmpty {
+                    Section {
+                        ForEach(later) { item in
+                            NavigationLink { QuestDetail(model: model, id: item.task.id) } label: {
+                                LabeledContent {
+                                    Text(item.next.date()?.formatted(.dateTime.weekday(.abbreviated).month(.abbreviated).day()) ?? "")
+                                } label: {
+                                    Text(item.task.title)
+                                    Text(item.task.recurrence.title).font(.caption)
+                                }
+                            }
+                        }
+                    } header: {
+                        Text("Later")
+                    } footer: {
+                        Text("Tasks that aren't due today, such as weekday tasks on a weekend, wait here until their next day.")
+                    }
+                }
+            }
             if !finished.isEmpty {
                 Section {
                     Button {

@@ -44,6 +44,7 @@ struct QuestEditor: View {
                                selection: start, displayedComponents: .date)
                     if quest.period == .daily {
                         recurrence
+                        nextDue
                         Toggle("Time", isOn: timeEnabled)
                         if quest.time != nil {
                             DatePicker("At", selection: timeOfDay, displayedComponents: .hourAndMinute)
@@ -57,6 +58,17 @@ struct QuestEditor: View {
                         if quest.period != .daily {
                             Text("Reminder fires on the deadline day.").font(.footnote).foregroundStyle(.secondary)
                         }
+                    }
+                }
+                Section {
+                    Toggle(quest.period == .daily ? "Daily time goal" : "Time goal", isOn: timeGoalEnabled)
+                    if let minutes = quest.timeGoalMinutes {
+                        Stepper(minutes >= 60 && minutes % 60 == 0 ? "\(minutes / 60) h" : minutes >= 60 ? "\(minutes / 60) h \(minutes % 60) min" : "\(minutes) min",
+                                value: Binding(get: { minutes }, set: { quest.target = Decimal($0) }), in: 5...600, step: 5)
+                    }
+                } footer: {
+                    if quest.timeGoalMinutes != nil {
+                        Text("Tap the task's circle to start a focus timer. Focus and study time count toward the goal, and the task completes itself when the time is reached.")
                     }
                 }
                 Section {
@@ -373,6 +385,36 @@ struct QuestEditor: View {
     private var deadline: Binding<Date> {
         Binding(get: { quest.deadline?.date() ?? quest.start.date() ?? .now },
                 set: { quest.deadline = QuestDay($0) })
+    }
+
+    /// When this task next appears, so repeats that skip today don't look like the task vanished.
+    @ViewBuilder
+    private var nextDue: some View {
+        let today = QuestDay()
+        if let next = quest.nextScheduledDay(from: today, draft: true) {
+            if next != today {
+                Label("Next: " + (next.date()?.formatted(.dateTime.weekday(.wide).month().day()) ?? next.widgetKey),
+                      systemImage: "calendar")
+                    .font(.footnote).foregroundStyle(.secondary)
+            }
+        } else if !quest.paused {
+            Label("No upcoming days. Check the repeat settings.", systemImage: "exclamationmark.triangle")
+                .font(.footnote).foregroundStyle(.orange)
+        }
+    }
+
+    private var timeGoalEnabled: Binding<Bool> {
+        Binding(get: { quest.measure == .duration }, set: { on in
+            if on {
+                quest.measure = .duration
+                quest.unit = "minutes"
+                if quest.target < 5 { quest.target = 30 }
+            } else {
+                quest.measure = .checklist
+                quest.target = 1
+                quest.unit = ""
+            }
+        })
     }
 
     /// Turning on a time also sets a reminder for that moment, which can be switched off separately.

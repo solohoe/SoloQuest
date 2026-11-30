@@ -66,3 +66,5 @@ Productivity extras tests cover quick add parsing of times, repeats, days, prior
 Quick action tests cover reused study setups, refusing to replace a running session, the start, pause and resume cycle of the focus control, and Today widget study time and deadlines. On the iPhone, say "Start studying in SoloQuest", "Complete" followed by a task name, and "What's left today in SoloQuest". Add the Focus control in Control Center and the Today widget to the Home Screen, then use each once.
 
 Consistency tests cover exam pace by subject, daily minutes needed, ahead, behind and reached states, exam validation and backups, weekly plan detection, carrying and dropping last week's goals, rest days earned from completions, protecting a missed day to restore a streak, the rest day limit and refusing protection before any completion.
+
+Time goal and schedule tests cover weekday tasks on a weekend moving to Later with Monday as the next date, future one-time tasks, the editor preview for unsaved repeat settings, patterns without upcoming days, and a time-goal task that completes once focus time reaches its goal.

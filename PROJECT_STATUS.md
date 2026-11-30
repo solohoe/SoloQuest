@@ -1,5 +1,11 @@
 # Project status
 
+## Daily time goals and the disappearing weekday task
+
+Tasks can have a time goal from the main editor section, for example 60 minutes of study a day. The row shows a ring that fills as focus and study time is logged. Tapping it starts Focus Mode with a countdown for the remaining minutes, or reopens a session already running for that task. The existing duration measure records the time, so the task completes itself when the goal is reached. Time goals no longer open More options automatically.
+
+A daily task repeating on weekdays was not scheduled on a weekend, so it vanished from Today and Tasks with no explanation. The Tasks tab now has a Later section for daily tasks that aren't due today, including future one-time tasks, with the date each is next due. The editor shows the next due date under the repeat setting and warns when a pattern has no upcoming days. Simulator verification is pending.
+
 ## Consistency: exam countdowns, weekly planning and streak protection
 
 Study adds exams and certifications with a date, a study goal in hours and an optional subject. Study from the day an exam is added counts toward it, and the card shows days left, hours done, the minutes per day needed to finish by exam day and whether you are ahead, on track or behind an even pace. Home's study section shows the next exam. Exams can be marked as taken with a swipe.

@@ -34,26 +34,39 @@ struct TaskCheckRow: View {
     let quest: Quest
     let day: QuestDay
     @AppStorage("feedback.haptics") private var haptics = true
+    @State private var focusing = false
 
     var body: some View {
         let book = model.profile.questBook
         let status = book.record(for: quest, on: day)?.status ?? .open
         let scheduled = quest.isScheduled(on: day)
         let canToggle = scheduled && (status != .open || book.ready(quest, on: day))
+        let goal = quest.timeGoalMinutes
+        let doneMinutes = NSDecimalNumber(decimal: book.total(for: quest, on: day)).intValue
+        let startsTimer = goal != nil && status == .open && scheduled && !canToggle
         HStack(spacing: 12) {
             Button {
+                if startsTimer, let goal {
+                    startTimer(remaining: max(5, goal - doneMinutes))
+                    return
+                }
                 let completing = status == .open
                 let saved = withAnimation(.snappy) { model.toggleTask(quest, on: day) }
                 if saved && completing && haptics { UINotificationFeedbackGenerator().notificationOccurred(.success) }
             } label: {
-                Image(systemName: symbol(status))
-                    .font(.title2)
-                    .foregroundStyle(status == .complete ? Color.accentColor : Color.secondary)
-                    .contentTransition(.symbolEffect(.replace))
+                if startsTimer, let goal {
+                    TimeGoalRing(fraction: Double(min(doneMinutes, goal)) / Double(max(1, goal)))
+                } else {
+                    Image(systemName: symbol(status))
+                        .font(.title2)
+                        .foregroundStyle(status == .complete ? Color.accentColor : Color.secondary)
+                        .contentTransition(.symbolEffect(.replace))
+                }
             }
             .buttonStyle(.borderless)
-            .disabled(!canToggle)
-            .accessibilityLabel(status == .complete ? "Reopen \(quest.title)" : "Complete \(quest.title)")
+            .disabled(!(canToggle || startsTimer))
+            .accessibilityLabel(startsTimer ? "Start timer for \(quest.title), \(doneMinutes) of \(goal ?? 0) minutes done"
+                                : status == .complete ? "Reopen \(quest.title)" : "Complete \(quest.title)")
             NavigationLink {
                 QuestDetail(model: model, id: quest.id)
             } label: {
@@ -72,6 +85,14 @@ struct TaskCheckRow: View {
                     }
                 }
             }
+        }
+        .fullScreenCover(isPresented: $focusing) { TaskFocusScreen(model: model, taskID: quest.id) }
+    }
+
+    /// Opens Focus Mode with a countdown for the minutes still needed, or reopens a session already running for this task.
+    private func startTimer(remaining: Int) {
+        if model.profile.study.active?.plan.taskFocus?.taskID == quest.id || model.startTaskFocus(quest.id, mode: .countdown, minutes: remaining) {
+            focusing = true
         }
     }
 
@@ -107,7 +128,7 @@ struct TaskCheckRow: View {
         if let deadline = quest.deadline, quest.period != .daily, let remaining = day.distance(to: deadline), status == .open {
             parts.append(remaining < 0 ? "Overdue" : remaining == 0 ? "Due today" : "Due in \(remaining) days")
         }
-        if scheduled && status == .open && !canToggle { parts.append("Finish its steps first") }
+        if scheduled && status == .open && !canToggle && quest.measure != .duration { parts.append("Finish its steps first") }
         return parts.isEmpty ? nil : parts.joined(separator: " · ")
     }
 }
@@ -192,7 +213,7 @@ enum TaskDefaults {
 
     static func usesAdvancedOptions(_ quest: Quest) -> Bool {
         quest.customXP != nil || quest.customGold != nil || (quest.healthReward ?? 0) > 0 ||
-            quest.measure != .checklist || quest.parentID != nil || quest.paused || quest.unfinishedPolicy != nil ||
+            (quest.measure != .checklist && quest.measure != .duration) || quest.parentID != nil || quest.paused || quest.unfinishedPolicy != nil ||
             !(quest.prerequisiteIDs ?? []).isEmpty || quest.urgentOverride != nil || quest.importantOverride != nil
     }
 }
@@ -255,5 +276,23 @@ struct HabitSection: View {
         case .pending: return .accentColor.opacity(0.3)
         default: return .secondary.opacity(0.12)
         }
+    }
+}
+
+/// A circle that fills as time is logged toward a task's time goal, with a play symbol to start the timer.
+struct TimeGoalRing: View {
+    let fraction: Double
+
+    var body: some View {
+        ZStack {
+            Circle().stroke(Color.secondary.opacity(0.35), lineWidth: 2.5)
+            Circle()
+                .trim(from: 0, to: max(0.001, min(1, fraction)))
+                .stroke(Color.accentColor, style: StrokeStyle(lineWidth: 2.5, lineCap: .round))
+                .rotationEffect(.degrees(-90))
+            Image(systemName: "play.fill").font(.system(size: 8, weight: .bold)).foregroundStyle(Color.accentColor)
+        }
+        .frame(width: 22, height: 22)
+        .padding(1)
     }
 }
