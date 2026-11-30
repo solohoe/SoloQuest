@@ -210,17 +210,12 @@ struct SoloQuestWidgetView: View {
 
     @ViewBuilder
     private func checklist(_ data: WidgetQuestData) -> some View {
+        let pose = emote ?? WidgetEmote.choose(for: data, at: date)
         if family == .accessoryRectangular {
-            // Your character, alive and reacting to the day, beside the tasks you have left.
-            let pose = emote ?? WidgetEmote.choose(for: data, at: date)
+            // The tasks you have left, with your character alive and reacting to the day on the right.
             HStack(alignment: .center, spacing: 4) {
-                WidgetCharacterFigure(appearance: data.appearance, emote: pose)
-                    .frame(width: 58, height: 76)
-                    .accessibilityElement()
-                    .accessibilityLabel("\(data.name) is \(pose.caption)")
                 VStack(alignment: .leading, spacing: 2) {
-                    Text(data.open.isEmpty ? (data.quests.isEmpty ? "No tasks today" : "All done!") : "\(data.open.count) left today")
-                        .font(.headline).lineLimit(1)
+                    Text(leftTitle(data)).font(.headline).lineLimit(1)
                     if data.open.isEmpty {
                         Label(data.studyText + " studied", systemImage: "timer").font(.caption2)
                     }
@@ -235,20 +230,43 @@ struct SoloQuestWidgetView: View {
                         }
                     }
                 }
+                .frame(maxWidth: .infinity, alignment: .leading)
+                WidgetCharacterFigure(appearance: data.appearance, emote: pose)
+                    .frame(width: 58, height: 76)
+                    .accessibilityElement()
+                    .accessibilityLabel("\(data.name) is \(pose.caption)")
             }
-            .frame(maxWidth: .infinity, alignment: .leading)
         } else {
-            let limit = family == .systemLarge ? 8 : 3
-            VStack(alignment: .leading, spacing: 8) {
-                header(data)
-                if data.quests.isEmpty { Text("No tasks today").font(.caption).foregroundStyle(.secondary) }
-                ForEach(data.quests.prefix(limit)) { task in taskRow(task, day: data.day) }
-                if data.quests.count > limit {
-                    Text("+\(data.quests.count - limit) more").font(.caption2).foregroundStyle(.secondary)
+            // A full-width Home Screen block: tasks left on the left, your character in a colored scene on the right.
+            let large = family == .systemLarge
+            let limit = large ? 7 : 3
+            HStack(alignment: .top, spacing: 12) {
+                VStack(alignment: .leading, spacing: large ? 10 : 7) {
+                    VStack(alignment: .leading, spacing: 3) {
+                        Text(leftTitle(data)).font(.title3.weight(.bold)).lineLimit(1)
+                        Text(data.quests.isEmpty ? "Nothing scheduled" : "\(data.completed) of \(data.quests.count) done · \(data.studyText) studied")
+                            .font(.caption).foregroundStyle(.secondary).lineLimit(1)
+                        ProgressBar(value: data.fraction, tint: brand).padding(.top, 2)
+                    }
+                    if data.open.isEmpty && !data.quests.isEmpty {
+                        Label("Every task is done", systemImage: "checkmark.seal.fill").font(.subheadline).foregroundStyle(brand)
+                    }
+                    ForEach(data.open.prefix(limit)) { task in taskRow(task, day: data.day) }
+                    if data.open.count > limit {
+                        Text("+\(data.open.count - limit) more").font(.caption2).foregroundStyle(.secondary)
+                    }
+                    Spacer(minLength: 0)
                 }
-                Spacer(minLength: 0)
+                .frame(maxWidth: .infinity, alignment: .leading)
+                CharacterScene(data: data, emote: pose, date: date, showLevel: large)
+                    .frame(width: large ? 132 : 112)
+                    .frame(maxHeight: large ? 210 : .infinity)
             }
         }
+    }
+
+    private func leftTitle(_ data: WidgetQuestData) -> String {
+        data.open.isEmpty ? (data.quests.isEmpty ? "No tasks today" : "All done!") : "\(data.open.count) left today"
     }
 
     // MARK: Today
@@ -317,6 +335,79 @@ struct SoloQuestWidgetView: View {
         }
         .buttonStyle(.plain)
         .accessibilityLabel("Complete \(task.title)")
+    }
+}
+
+/// Your character in full color, standing in a small scene whose sky follows the time of day.
+private struct CharacterScene: View {
+    let data: WidgetQuestData
+    let emote: WidgetEmote
+    let date: Date
+    let showLevel: Bool
+
+    private enum Sky { case morning, day, evening, night }
+
+    private var sky: Sky {
+        switch QuestDay.calendar.component(.hour, from: date) {
+        case 6..<11: .morning
+        case 11..<17: .day
+        case 17..<20: .evening
+        default: .night
+        }
+    }
+
+    private var colors: [Color] {
+        switch sky {
+        case .morning: [Color(red: 1.0, green: 0.80, blue: 0.56), Color(red: 0.74, green: 0.87, blue: 0.96)]
+        case .day: [Color(red: 0.45, green: 0.70, blue: 0.95), Color(red: 0.78, green: 0.90, blue: 0.99)]
+        case .evening: [Color(red: 0.98, green: 0.58, blue: 0.40), Color(red: 0.52, green: 0.40, blue: 0.72)]
+        case .night: [Color(red: 0.08, green: 0.10, blue: 0.27), Color(red: 0.22, green: 0.19, blue: 0.45)]
+        }
+    }
+
+    var body: some View {
+        ZStack(alignment: .bottom) {
+            LinearGradient(colors: colors, startPoint: .top, endPoint: .bottom)
+            GeometryReader { proxy in
+                let size = proxy.size
+                // Sun or moon, and stars at night.
+                Circle()
+                    .fill(sky == .night ? Color(white: 0.95) : Color(red: 1.0, green: 0.92, blue: 0.55))
+                    .frame(width: 18, height: 18)
+                    .position(x: size.width - 20, y: 20)
+                if sky == .night {
+                    ForEach(0..<7, id: \.self) { index in
+                        Circle().fill(Color.white.opacity(0.85))
+                            .frame(width: index.isMultiple(of: 3) ? 3 : 2)
+                            .position(x: size.width * [0.12, 0.3, 0.5, 0.22, 0.62, 0.4, 0.8][index],
+                                      y: size.height * [0.1, 0.22, 0.08, 0.38, 0.3, 0.45, 0.42][index])
+                    }
+                }
+                // Rolling ground.
+                Ellipse()
+                    .fill(sky == .night ? Color(red: 0.16, green: 0.30, blue: 0.20) : Color(red: 0.42, green: 0.63, blue: 0.34))
+                    .frame(width: size.width * 1.6, height: size.height * 0.34)
+                    .position(x: size.width / 2, y: size.height * 0.98)
+            }
+            WidgetCharacterFigure(appearance: data.appearance, emote: emote, monochrome: false)
+                .padding(.horizontal, 6)
+                .padding(.top, showLevel ? 30 : 16)
+                .padding(.bottom, 4)
+            if showLevel {
+                VStack {
+                    Text("\(data.name) · Lv \(data.level)")
+                        .font(.caption2.weight(.bold))
+                        .foregroundStyle(sky == .night || sky == .evening ? Color.white : Color.black.opacity(0.75))
+                        .lineLimit(1)
+                        .privacySensitive()
+                        .padding(.top, 8)
+                    Spacer()
+                }
+            }
+        }
+        .clipShape(.rect(cornerRadius: 14))
+        .accessibilityElement()
+        .accessibilityLabel("\(data.name), level \(data.level), is \(emote.caption)")
     }
 }
 

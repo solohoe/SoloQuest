@@ -26,7 +26,8 @@ final class WidgetDesignTests: XCTestCase {
         Case(name: "home-next", variant: .next, family: .systemSmall, size: CGSize(width: 170, height: 170)),
         Case(name: "home-today", variant: .today, family: .systemMedium, size: CGSize(width: 364, height: 170)),
         Case(name: "home-checklist", variant: .checklist, family: .systemMedium, size: CGSize(width: 364, height: 170)),
-        Case(name: "home-today-large", variant: .today, family: .systemLarge, size: CGSize(width: 364, height: 382))
+        Case(name: "home-today-large", variant: .today, family: .systemLarge, size: CGSize(width: 364, height: 382)),
+        Case(name: "home-tasks-large", variant: .checklist, family: .systemLarge, size: CGSize(width: 364, height: 382))
     ]
 
     func testRenderEveryWidget() throws {
@@ -78,13 +79,28 @@ final class WidgetDesignTests: XCTestCase {
         attach("character-poses", figures, background: UIColor(white: 0.38, alpha: 1), label: .white)
         attach("character-poses-color", colored, background: .systemGroupedBackground, label: .black)
 
+        // The full-width Home Screen tasks widget at four times of day, showing the sky behind the character.
+        var scenes: [(String, UIImage)] = []
+        let calendar = QuestDay.calendar
+        for (label, hour) in [("morning", 8), ("day", 13), ("evening", 18), ("night", 22)] {
+            let moment = calendar.date(bySettingHour: hour, minute: 5, second: 0, of: .now) ?? .now
+            let view = SoloQuestWidgetView(data: data, variant: .checklist, family: .systemMedium, date: moment)
+                .padding(16)
+                .frame(width: 364, height: 170)
+                .background(Color(.secondarySystemBackground), in: .rect(cornerRadius: 22))
+            let renderer = ImageRenderer(content: view)
+            renderer.scale = 1.4
+            scenes.append(("tasks-" + label, try XCTUnwrap(renderer.uiImage)))
+        }
+        attach("widgets-home-scenes", scenes, background: .systemGroupedBackground, label: .black)
+
         // Review sheets at twice the real size: Lock Screen widgets on a gray wallpaper, Home Screen widgets on light.
         attach("widgets-lock", sheet.filter { $0.0.hasPrefix("lock") }, background: UIColor(white: 0.38, alpha: 1), label: .white)
         attach("widgets-home-small", sheet.filter { ["home-character", "home-progress", "home-next"].contains($0.0) },
                background: .systemGroupedBackground, label: .black)
         attach("widgets-home-medium", sheet.filter { ["home-today", "home-checklist"].contains($0.0) },
                background: .systemGroupedBackground, label: .black)
-        attach("widgets-home-large", sheet.filter { $0.0 == "home-today-large" }, background: .systemGroupedBackground, label: .black)
+        attach("widgets-home-large", sheet.filter { $0.0 == "home-tasks-large" }, background: .systemGroupedBackground, label: .black)
     }
 
     private func attach(_ name: String, _ images: [(String, UIImage)], background: UIColor, label: UIColor) {
