@@ -1,5 +1,11 @@
 # Project status
 
+## Delete tasks and see their skills
+
+Tasks can be deleted by swiping left on Home and Tasks, including completed and Later tasks, from the long-press menu or from the bottom of task details, always with a confirmation. A deleted task leaves every list and stops repeating, but it moves to an archive so XP, gold, skill XP, past perfect days, dungeon progress and history stay. Links from other tasks, time blocks, upcoming plans and skill roadmaps are cleared. A goal that an unfinished boss battle or an active real-life reward depends on can't be deleted until that is changed. Schema 32 adds deletedTasks.
+
+Task rows show a colored tag with the main skill's icon and name, plus a count when XP is split. The editor has a Skill picker beside Priority, with the percentage split still under More options. Task details list each skill and its share, and a skill's page links to its tasks with their share. [Simulator run 64](https://github.com/solohoe/SoloQuest/actions/runs/46372315897) passed 114 unit tests and all 7 UI tests, including a swipe-to-delete check.
+
 ## Full app audit
 
 Audited the whole app. The build has no Swift compiler warnings. The source has no forced unwraps, try!, fatalError or forced casts, array lookups by index are guarded, no user-facing text still says quest apart from the deliberate old widget link, every screen type is reachable, and every place that groups tasks by type handles weekly goals. Workflow actions moved off the retiring Node 20 runtime.

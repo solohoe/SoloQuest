@@ -1,5 +1,11 @@
 # Changelog
 
+## Delete tasks and see their skills
+
+- Delete a task by swiping left, from its long-press menu or from its details, with a confirmation. Earned XP, gold and history are kept.
+- Task rows show a colored tag for the skill they train, the editor has a Skill picker in its main section, and task details list each skill's share.
+- A skill's page links to the tasks that train it.
+
 ## Full app audit
 
 - Fixed the Tasks shortcuts opening Inbox, Calendar, Projects and Routines all at once, and Home's Other options link.

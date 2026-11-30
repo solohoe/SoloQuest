@@ -70,3 +70,5 @@ Consistency tests cover exam pace by subject, daily minutes needed, ahead, behin
 Time goal and schedule tests cover weekday tasks on a weekend moving to Later with Monday as the next date, future one-time tasks, the editor preview for unsaved repeat settings, patterns without upcoming days, and a time-goal task that completes once focus time reaches its goal.
 
 The screen crawl UI test launches with --ui-testing --ui-sample-data, opens every screen in Home, Tasks, the More menu, Study, Skills, Character and Settings, checks the app is still running after each tap and attaches a screenshot of each. The simulator workflow prints SHOT-NAME lines that map exported screenshot files to these names.
+
+Task deletion tests cover kept XP and skill XP, unchanged past perfect days, a deleted task no longer blocking today's perfect day, cleared prerequisites and time block links, boss goal protection and backup round trips. The screen crawl swipes to delete a task and confirms it disappears. On iPhone, delete a task with earned XP and confirm the level and skill XP don't drop.
