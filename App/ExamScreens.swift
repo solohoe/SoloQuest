@@ -70,7 +70,7 @@ struct ExamRow: View {
     }
 }
 
-private struct ExamEditor: View {
+struct ExamEditor: View {
     @ObservedObject var model: ProfileModel
     @Environment(\.dismiss) private var dismiss
     @State private var exam: StudyExam
