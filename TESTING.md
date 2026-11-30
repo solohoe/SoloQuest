@@ -68,3 +68,5 @@ Quick action tests cover reused study setups, refusing to replace a running sess
 Consistency tests cover exam pace by subject, daily minutes needed, ahead, behind and reached states, exam validation and backups, weekly plan detection, carrying and dropping last week's goals, rest days earned from completions, protecting a missed day to restore a streak, the rest day limit and refusing protection before any completion.
 
 Time goal and schedule tests cover weekday tasks on a weekend moving to Later with Monday as the next date, future one-time tasks, the editor preview for unsaved repeat settings, patterns without upcoming days, and a time-goal task that completes once focus time reaches its goal.
+
+The screen crawl UI test launches with --ui-testing --ui-sample-data, opens every screen in Home, Tasks, the More menu, Study, Skills, Character and Settings, checks the app is still running after each tap and attaches a screenshot of each. The simulator workflow prints SHOT-NAME lines that map exported screenshot files to these names.

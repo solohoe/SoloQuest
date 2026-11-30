@@ -1,5 +1,15 @@
 # Project status
 
+## Full app audit
+
+Audited the whole app. The build has no Swift compiler warnings. The source has no forced unwraps, try!, fatalError or forced casts, array lookups by index are guarded, no user-facing text still says quest apart from the deliberate old widget link, every screen type is reachable, and every place that groups tasks by type handles weekly goals. Workflow actions moved off the retiring Node 20 runtime.
+
+Added a test-only sample profile, loaded with --ui-sample-data, that fills every feature with realistic data, and a UI test that opens each screen and checks the app keeps running. [Simulator run 56](https://github.com/solohoe/SoloQuest/actions/runs/46355974119) passed all 112 unit tests and every Character and Settings screen with that data. The productivity crawl stopped early because the test's back step tapped the wrong navigation button, which is fixed. Its 50 screenshots showed no crashes and correct content on Home, Tasks, Weekly, Monthly and Yearly views, Later, Plan your week, reviews, Companions, Home decorations, Equipment, Seasons, Dungeons, Bosses, Adventure world, Prestige, Collection log, Achievements, Records, Shop and every Settings screen.
+
+Fixed during the audit: Home's date title stayed on yesterday after midnight, Up next started time goals with 25 minutes instead of the minutes left, vertical swipes on the 3D character rotated it instead of scrolling the Character tab, and numeric goals wrongly said "Finish its steps first". They now say "Log progress in details".
+
+Verification of these last fixes is blocked: GitHub did not start [simulator run 57](https://github.com/solohoe/SoloQuest/actions/runs/46357151631) because the account's Actions spending limit was reached or a payment failed. No paid settings were changed. Re-run the iOS Simulator workflow once Actions minutes are available.
+
 ## Daily time goals and the disappearing weekday task
 
 Tasks can have a time goal from the main editor section, for example 60 minutes of study a day. The row shows a ring that fills as focus and study time is logged. Tapping it starts Focus Mode with a countdown for the remaining minutes, or reopens a session already running for that task. The existing duration measure records the time, so the task completes itself when the goal is reached. Time goals no longer open More options automatically.
