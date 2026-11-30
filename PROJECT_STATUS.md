@@ -8,7 +8,13 @@ Added a test-only sample profile, loaded with --ui-sample-data, that fills every
 
 Fixed during the audit: Home's date title stayed on yesterday after midnight, Up next started time goals with 25 minutes instead of the minutes left, vertical swipes on the 3D character rotated it instead of scrolling the Character tab, and numeric goals wrongly said "Finish its steps first". They now say "Log progress in details".
 
-Verification of these last fixes is blocked: GitHub did not start [simulator run 57](https://github.com/solohoe/SoloQuest/actions/runs/46357151631) because the account's Actions spending limit was reached or a payment failed. No paid settings were changed. Re-run the iOS Simulator workflow once Actions minutes are available.
+The repository was made public so Actions minutes are free again. The crawl then found more bugs, all fixed:
+
+- The Tasks shortcuts Inbox, Calendar, Projects and Routines were plain links in one list row, so a tap opened all four stacked. They are now separate buttons with one navigation destination. Home's Up next "Other options" link moved to the section header for the same reason.
+- Tapping an exam or Add exam or certification did nothing, because the editor sheet hung off a list section. The Study screen now presents it.
+- Plain-style buttons only responded on drawn content. Exam rows, unselected calendar days, time blocks and empty decor slots are now tappable across their whole area.
+
+[Simulator run 63](https://github.com/solohoe/SoloQuest/actions/runs/46368306256) passed all 112 unit tests and all 7 UI tests, including both full screen crawls with sample data. The crawl opens every Home, Tasks, More menu, Study, Skills, Character and Settings screen, task details, a project, the completed list and the exam editor.
 
 ## Daily time goals and the disappearing weekday task
 

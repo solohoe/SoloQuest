@@ -1,5 +1,13 @@
 # Changelog
 
+## Full app audit
+
+- Fixed the Tasks shortcuts opening Inbox, Calendar, Projects and Routines all at once, and Home's Other options link.
+- Fixed tapping an exam or Add exam or certification doing nothing.
+- Made exam rows, calendar days, time blocks and empty decor slots tappable across their whole area.
+- Fixed Home's date title after midnight, Up next time goal minutes, character drag blocking scroll and the numeric goal hint.
+- Added a sample profile and UI tests that open every screen with real data.
+
 ## Productivity-first redesign
 
 - Renamed quests to tasks in user-facing text and reordered tabs to Home, Tasks, Study, Skills and Character.
