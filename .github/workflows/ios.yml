@@ -65,6 +65,8 @@ jobs:
           mkdir -p screenshots
           xcrun xcresulttool export attachments --path SoloQuest.xcresult --output-path screenshots
           ls -la screenshots
+          # Map exported file names to the names the tests gave each screenshot.
+          python3 -c 'import json,sys; [print("SHOT-NAME", a.get("exportedFileName"), a.get("suggestedHumanReadableName")) for t in json.load(open(sys.argv[1])) for a in t.get("attachments", [])]' screenshots/manifest.json || true
           # Print small JPEG copies to the log so reviewers without artifact access can inspect renders.
           for image in screenshots/*.png; do
             [ -e "$image" ] || continue

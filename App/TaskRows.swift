@@ -128,7 +128,13 @@ struct TaskCheckRow: View {
         if let deadline = quest.deadline, quest.period != .daily, let remaining = day.distance(to: deadline), status == .open {
             parts.append(remaining < 0 ? "Overdue" : remaining == 0 ? "Due today" : "Due in \(remaining) days")
         }
-        if scheduled && status == .open && !canToggle && quest.measure != .duration { parts.append("Finish its steps first") }
+        if scheduled && status == .open && !canToggle {
+            if quest.measure == .subtasks || (!quest.measure.usesAmount && !quest.subtasks.isEmpty) {
+                parts.append("Finish its steps first")
+            } else if quest.measure.usesAmount && quest.measure != .duration {
+                parts.append("Log progress in details")
+            }
+        }
         return parts.isEmpty ? nil : parts.joined(separator: " · ")
     }
 }
