@@ -25,6 +25,8 @@ struct WidgetQuestData {
     let studySeconds: Int
     /// The nearest unfinished goal or project deadline within two weeks, such as “Finish course · in 3 days”.
     let nextDeadline: String?
+    /// When a task was last completed today, so the widget character can celebrate it.
+    let lastCompletion: Date?
 
     var completed: Int { quests.filter(\.complete).count }
     var open: [WidgetQuest] { quests.filter { !$0.complete && !$0.skipped } }
@@ -54,6 +56,7 @@ struct WidgetQuestData {
         health = profile.survivalEnabled ? profile.progression.health : nil
         let today = day
         let book = profile.questBook
+        lastCompletion = book.records.filter { $0.status == .complete && $0.occurrence == today }.compactMap(\.completedAt).max()
         studySeconds = profile.study.sessions.filter { $0.day == today }.reduce(0) { $0 + $1.seconds }
         let goals: [(String, QuestDay)] = book.quests.compactMap { quest in
             guard quest.period != .daily, !quest.paused, !book.isPrivate(quest.id), let deadline = quest.deadline,

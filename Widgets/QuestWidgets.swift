@@ -21,7 +21,18 @@ private struct QuestProvider: TimelineProvider {
         let midnight = calendar.dateInterval(of: .day, for: entry.date)?.end ?? entry.date.addingTimeInterval(3_600)
         let next = entry.data.map { min(midnight, $0.nextVisibilityChange ?? midnight) }
             ?? min(midnight, entry.date.addingTimeInterval(900))
-        completion(Timeline(entries: [entry], policy: .after(next)))
+        // Extra entries every 15 minutes change the character's pose without reloading data, so it feels alive.
+        var entries = [entry]
+        if entry.data != nil {
+            let quarter = 900.0
+            var moment = (entry.date.timeIntervalSinceReferenceDate / quarter).rounded(.down) * quarter + quarter
+            while moment < next.timeIntervalSinceReferenceDate && entries.count < 16 {
+                entries.append(QuestEntry(date: Date(timeIntervalSinceReferenceDate: moment), data: entry.data))
+                moment += quarter
+            }
+        }
+        let refresh = min(next, (entries.last?.date ?? entry.date).addingTimeInterval(900))
+        completion(Timeline(entries: entries, policy: .after(refresh)))
     }
 
     private func current() -> QuestEntry {
@@ -62,6 +73,6 @@ private struct DailyQuestWidgetView: View {
     @Environment(\.widgetFamily) private var family
 
     var body: some View {
-        SoloQuestWidgetView(data: entry.data, variant: variant, family: family)
+        SoloQuestWidgetView(data: entry.data, variant: variant, family: family, date: entry.date)
     }
 }

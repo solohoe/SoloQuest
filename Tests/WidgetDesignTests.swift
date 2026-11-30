@@ -51,6 +51,33 @@ final class WidgetDesignTests: XCTestCase {
             sheet.append((item.name, image))
         }
 
+        // The Lock Screen tasks widget with each pose, and the character large on its own.
+        var poses: [(String, UIImage)] = []
+        var figures: [(String, UIImage)] = []
+        var colored: [(String, UIImage)] = []
+        for emote in WidgetEmote.allCases {
+            let widget = SoloQuestWidgetView(data: data, variant: .checklist, family: .accessoryRectangular, emote: emote)
+                .frame(width: 172, height: 76)
+                .foregroundStyle(Color.white)
+                .environment(\.colorScheme, .dark)
+            let figure = WidgetCharacterFigure(appearance: profile.game.appearance, emote: emote).frame(width: 100, height: 140)
+            let color = WidgetCharacterFigure(appearance: profile.game.appearance, emote: emote, monochrome: false)
+                .frame(width: 100, height: 140)
+            for (view, list) in [(AnyView(widget), 0), (AnyView(figure), 1), (AnyView(color), 2)] {
+                let renderer = ImageRenderer(content: view)
+                renderer.scale = 2
+                let image = try XCTUnwrap(renderer.uiImage)
+                switch list {
+                case 0: poses.append((emote.rawValue, image))
+                case 1: figures.append((emote.rawValue, image))
+                default: colored.append((emote.rawValue, image))
+                }
+            }
+        }
+        attach("widgets-lock-poses", poses, background: UIColor(white: 0.38, alpha: 1), label: .white)
+        attach("character-poses", figures, background: UIColor(white: 0.38, alpha: 1), label: .white)
+        attach("character-poses-color", colored, background: .systemGroupedBackground, label: .black)
+
         // Review sheets at twice the real size: Lock Screen widgets on a gray wallpaper, Home Screen widgets on light.
         attach("widgets-lock", sheet.filter { $0.0.hasPrefix("lock") }, background: UIColor(white: 0.38, alpha: 1), label: .white)
         attach("widgets-home-small", sheet.filter { ["home-character", "home-progress", "home-next"].contains($0.0) },

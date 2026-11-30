@@ -55,6 +55,10 @@ struct SoloQuestWidgetView: View {
     let data: WidgetQuestData?
     let variant: QuestWidgetVariant
     let family: WidgetFamily
+    /// The timeline entry's moment, which picks the character's pose.
+    var date: Date = .now
+    /// Forces a pose, for previews.
+    var emote: WidgetEmote?
 
     var body: some View {
         if let data {
@@ -207,11 +211,17 @@ struct SoloQuestWidgetView: View {
     @ViewBuilder
     private func checklist(_ data: WidgetQuestData) -> some View {
         if family == .accessoryRectangular {
-            HStack(alignment: .center, spacing: 8) {
-                taskGauge(data).frame(width: 46, height: 46)
-                VStack(alignment: .leading, spacing: 3) {
+            // Your character, alive and reacting to the day, beside the tasks you have left.
+            let pose = emote ?? WidgetEmote.choose(for: data, at: date)
+            HStack(alignment: .center, spacing: 6) {
+                WidgetCharacterFigure(appearance: data.appearance, emote: pose)
+                    .frame(width: 44, height: 66)
+                    .accessibilityElement()
+                    .accessibilityLabel("\(data.name) is \(pose.caption)")
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(data.open.isEmpty ? (data.quests.isEmpty ? "No tasks today" : "All done!") : "\(data.open.count) left today")
+                        .font(.headline).lineLimit(1)
                     if data.open.isEmpty {
-                        Text(data.quests.isEmpty ? "No tasks today" : "All done").font(.headline)
                         Label(data.studyText + " studied", systemImage: "timer").font(.caption2)
                     }
                     ForEach(data.open.prefix(2)) { task in
@@ -223,9 +233,6 @@ struct SoloQuestWidgetView: View {
                             }
                             Text(task.title).font(.caption.weight(.semibold)).lineLimit(1).privacySensitive()
                         }
-                    }
-                    if data.open.count > 2 {
-                        Text("+\(data.open.count - 2) more").font(.caption2).foregroundStyle(.secondary)
                     }
                 }
             }
