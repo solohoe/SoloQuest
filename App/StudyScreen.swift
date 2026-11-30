@@ -9,6 +9,7 @@ struct StudyScreen: View {
     @State private var activeNotes = ""
     @State private var editingNotes = false
     @State private var focusedTask: TaskFocusSelection?
+    @State private var editingExam: StudyExam?
 
     private var book: StudyBook { model.profile.study }
     private static let presets = [15, 25, 45, 60, 90]
@@ -25,7 +26,7 @@ struct StudyScreen: View {
                 configuration
             }
             if let message = model.activityMessage { Text(message).font(.footnote).foregroundStyle(.secondary) }
-            ExamsSection(model: model)
+            ExamsSection(model: model, editing: $editingExam)
             goals
             Section("History and insights") {
                 NavigationLink { StudyHistoryScreen(model: model) } label: { Label("Session history", systemImage: "clock") }
@@ -42,6 +43,7 @@ struct StudyScreen: View {
         }
         .navigationTitle("Study")
         .onAppear(perform: prepare)
+        .sheet(item: $editingExam) { ExamEditor(model: model, exam: $0) }
         .fullScreenCover(item: $focusedTask) { task in
             TaskFocusScreen(model: model, taskID: task.id)
         }

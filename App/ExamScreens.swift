@@ -3,7 +3,8 @@ import SwiftUI
 /// Exams and certifications with the study pace needed to be ready on time.
 struct ExamsSection: View {
     @ObservedObject var model: ProfileModel
-    @State private var editing: StudyExam?
+    /// Owned by the screen, which presents the editor. A sheet attached to a list section doesn't reliably open.
+    @Binding var editing: StudyExam?
 
     var body: some View {
         let study = model.profile.study
@@ -30,7 +31,6 @@ struct ExamsSection: View {
         } footer: {
             if !exams.isEmpty { Text("Swipe an exam to mark it as taken.") }
         }
-        .sheet(item: $editing) { ExamEditor(model: model, exam: $0) }
     }
 }
 
