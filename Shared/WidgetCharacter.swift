@@ -3,7 +3,7 @@ import SwiftUI
 /// What the widget character is doing. Widgets can't animate continuously, so the pose changes between timeline
 /// entries every few minutes and reacts to your day.
 enum WidgetEmote: String, CaseIterable {
-    case idle, wave, cheer, flex, stretch, think, study, sleep
+    case idle, wave, cheer, flex, stretch, think, study, rest, sleep
 
     var caption: String {
         switch self {
@@ -14,12 +14,14 @@ enum WidgetEmote: String, CaseIterable {
         case .stretch: "stretching"
         case .think: "thinking"
         case .study: "reading"
+        case .rest: "taking a break"
         case .sleep: "sleeping"
         }
     }
 
     /// Picks a pose for a moment in the day: asleep at night, celebrating right after a completion or when the day
-    /// is done, stretching in the morning, and otherwise cycling through everyday poses every 15 minutes.
+    /// is done, stretching in the morning, resting more in the evening, and otherwise cycling through everyday poses
+    /// every 15 minutes.
     static func choose(for data: WidgetQuestData, at date: Date, calendar: Calendar = QuestDay.calendar) -> WidgetEmote {
         let hour = calendar.component(.hour, from: date)
         if hour < 6 || hour >= 23 { return .sleep }
@@ -28,10 +30,10 @@ enum WidgetEmote: String, CaseIterable {
         if let last = data.lastCompletion, date >= last, date.timeIntervalSince(last) < 15 * 60 {
             return allDone ? .cheer : .flex
         }
-        if allDone { return [.cheer, .stretch, .wave, .flex][slot % 4] }
+        if allDone { return [.cheer, .rest, .wave, .flex][slot % 4] }
         if hour < 9 { return [.stretch, .wave][slot % 2] }
-        if data.studySeconds > 0 && slot % 5 == 3 { return .study }
-        return [.wave, .idle, .think, .study, .idle][slot % 5]
+        if hour >= 20 { return [.rest, .think, .rest, .idle][slot % 4] }
+        return [.wave, .idle, .think, .study, .rest, .idle][slot % 6]
     }
 }
 
@@ -48,6 +50,8 @@ struct WidgetCharacterFigure: View {
         var rightArm: (Double, Double) = (8, 4)
         var leftLeg: Double = 4
         var rightLeg: Double = 4
+        /// Shin angles; by default they follow the thighs.
+        var shins: Double?
         var lift: Double = 0
         var tilt: Double = 0
         var eyesClosed = false
@@ -62,14 +66,17 @@ struct WidgetCharacterFigure: View {
         case .stretch: Pose(leftArm: (168, 178), rightArm: (168, 178), lift: -3, eyesClosed: true)
         case .think: Pose(leftArm: (6, 2), rightArm: (-22, -170), tilt: 8)
         case .study: Pose(leftArm: (12, -92), rightArm: (12, -92), tilt: 6)
+        case .rest: Pose(leftArm: (30, 10), rightArm: (20, -100), leftLeg: 80, rightLeg: 80, shins: -40, lift: 20, tilt: -4,
+                         eyesClosed: true)
         case .sleep: Pose(leftArm: (2, 0), rightArm: (2, 0), lift: 2, tilt: 18, eyesClosed: true)
         }
     }
 
     var body: some View {
         Canvas { context, size in
-            let scale = min(size.width / 100, size.height / 140)
-            context.translateBy(x: (size.width - 100 * scale) / 2, y: (size.height - 140 * scale) / 2)
+            // Fit the figure's height, so it fills the widget; side effects like sparkles may crop slightly.
+            let scale = size.height / 132
+            context.translateBy(x: (size.width - 100 * scale) / 2, y: -2 * scale)
             context.scaleBy(x: scale, y: scale)
             draw(in: &context)
         }
@@ -121,7 +128,7 @@ struct WidgetCharacterFigure: View {
         let hips = (CGPoint(x: 44, y: 86 + lift), CGPoint(x: 56, y: 86 + lift))
         for (hip, angle, side) in [(hips.0, pose.leftLeg, -1.0), (hips.1, pose.rightLeg, 1.0)] {
             let knee = point(hip, angle, 21, side: side)
-            let foot = point(knee, angle * 0.4, 21, side: side)
+            let foot = point(knee, pose.shins ?? angle * 0.4, 21, side: side)
             context.fill(limb(hip, knee, width: 10), with: trousers)
             context.fill(limb(knee, foot, width: 8.5), with: trousers)
             context.fill(polygon([CGPoint(x: foot.x - 5, y: foot.y - 3), CGPoint(x: foot.x + 5 * side + side * 2, y: foot.y - 2),
@@ -190,7 +197,7 @@ struct WidgetCharacterFigure: View {
                 : CGRect(x: x - 1.6, y: 28 + lift, width: 3.2, height: 4)
             eyes.fill(Path(rect), with: eyeShade)
         }
-        if emote == .cheer || emote == .flex || emote == .wave {
+        if emote == .cheer || emote == .flex || emote == .wave || emote == .rest {
             eyes.fill(polygon([CGPoint(x: 45, y: 36 + lift), CGPoint(x: 55, y: 36 + lift), CGPoint(x: 50, y: 40 + lift)]), with: eyeShade)
         }
 
@@ -224,6 +231,17 @@ struct WidgetCharacterFigure: View {
                 context.stroke(Path { path in
                     path.addArc(center: hand, radius: radius, startAngle: .degrees(-70), endAngle: .degrees(10), clockwise: false)
                 }, with: accent, lineWidth: 1.8)
+            }
+        case .rest where hands.count == 2:
+            let mug = hands[1]
+            context.fill(Path(CGRect(x: mug.x - 4, y: mug.y - 9, width: 8, height: 9)), with: shade("white", tone: 0.9))
+            for offset in [-2.0, 2] {
+                context.stroke(Path { path in
+                    path.move(to: CGPoint(x: mug.x + offset, y: mug.y - 11))
+                    path.addCurve(to: CGPoint(x: mug.x + offset, y: mug.y - 21),
+                                  control1: CGPoint(x: mug.x + offset + 3, y: mug.y - 14),
+                                  control2: CGPoint(x: mug.x + offset - 3, y: mug.y - 18))
+                }, with: accent, lineWidth: 1.4)
             }
         case .think:
             for (index, radius) in [2.0, 3, 4.5].enumerated() {

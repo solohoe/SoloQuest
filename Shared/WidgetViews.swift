@@ -213,9 +213,9 @@ struct SoloQuestWidgetView: View {
         if family == .accessoryRectangular {
             // Your character, alive and reacting to the day, beside the tasks you have left.
             let pose = emote ?? WidgetEmote.choose(for: data, at: date)
-            HStack(alignment: .center, spacing: 6) {
+            HStack(alignment: .center, spacing: 4) {
                 WidgetCharacterFigure(appearance: data.appearance, emote: pose)
-                    .frame(width: 44, height: 66)
+                    .frame(width: 58, height: 76)
                     .accessibilityElement()
                     .accessibilityLabel("\(data.name) is \(pose.caption)")
                 VStack(alignment: .leading, spacing: 2) {
