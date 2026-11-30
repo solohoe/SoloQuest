@@ -82,7 +82,9 @@ final class ScreenCrawlTests: XCTestCase {
             visit(["Network+ certification"])
             back()
         }
-        visit(["Meditate", "Study networking", "Pack for the trip"])
+        visit(["Study networking", "Pack for the trip"])
+        // Meditate is already done today, so it sits in the collapsed completed list.
+        if open("Show completed") { visit(["Meditate"]) }
         let more = ["Plan your week", "What to work on", "Morning briefing", "Evening review", "Copy a day or week",
                     "Upcoming schedule", "Search", "Life profiles", "Period review", "Task history"]
         for item in more {
@@ -102,9 +104,19 @@ final class ScreenCrawlTests: XCTestCase {
 
         tab("Study")
         visit(["Session history", "Analytics", "Log a session manually", "Subjects, goals and rewards"])
-        if open("Network+") {
-            app.navigationBars.buttons["Cancel"].tap()
+        // The exam row is the button whose label includes its daily pace.
+        let exam = app.buttons.matching(NSPredicate(format: "label CONTAINS %@", "min/day")).firstMatch
+        var tries = 0
+        while !(exam.exists && exam.isHittable) && tries < 6 { app.swipeUp(); tries += 1 }
+        if exam.exists && exam.isHittable {
+            exam.tap()
+            capture("exam-editor")
+            let cancel = app.buttons["Cancel"].firstMatch
+            XCTAssertTrue(cancel.waitForExistence(timeout: 5), "The exam editor didn't open")
+            cancel.tap()
             pause(0.5)
+        } else {
+            XCTFail("Couldn't find the Network+ exam")
         }
 
         tab("Skills")
