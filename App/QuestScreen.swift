@@ -11,6 +11,7 @@ struct QuestScreen: View {
     @State private var draft: Quest?
     @State private var quickTitle = ""
     @State private var editMode: EditMode = .inactive
+    @State private var shortcut: TaskShortcut?
     @FocusState private var adding: Bool
 
     var body: some View {
@@ -38,6 +39,14 @@ struct QuestScreen: View {
         .sheet(isPresented: $capturing) { CaptureScreen(model: model) }
         .sheet(item: $draft) { QuestEditor(model: model, quest: $0) }
         .sheet(item: $moving) { TaskMoveEditor(model: model, draft: $0) }
+        .navigationDestination(item: $shortcut) { destination in
+            switch destination {
+            case .inbox: InboxScreen(model: model)
+            case .calendar: CalendarScreen(model: model)
+            case .projects: ProjectScreen(model: model)
+            case .routines: PlanningLibraryScreen(model: model)
+            }
+        }
     }
 
     private var moreMenu: some View {
@@ -91,26 +100,29 @@ struct QuestScreen: View {
         let inbox = model.profile.questBook.lifeWorkspace.captures.filter {
             !$0.note && model.profile.questBook.matchesLifeProfile($0.lifeProfileID)
         }.count
+        // Separate borderless buttons, so a tap opens only the shortcut that was touched. Several plain
+        // links in one list row would all fire together.
         return Grid(horizontalSpacing: 8, verticalSpacing: 8) {
             GridRow {
-                NavigationLink { InboxScreen(model: model) } label: {
-                    Label(inbox > 0 ? "Inbox \(inbox)" : "Inbox", systemImage: "tray").frame(maxWidth: .infinity)
-                }
-                NavigationLink { CalendarScreen(model: model) } label: {
-                    Label("Calendar", systemImage: "calendar").frame(maxWidth: .infinity)
-                }
+                shortcutButton(inbox > 0 ? "Inbox \(inbox)" : "Inbox", icon: "tray", destination: .inbox)
+                shortcutButton("Calendar", icon: "calendar", destination: .calendar)
             }
             GridRow {
-                NavigationLink { ProjectScreen(model: model) } label: {
-                    Label("Projects", systemImage: "folder").frame(maxWidth: .infinity)
-                }
-                NavigationLink { PlanningLibraryScreen(model: model) } label: {
-                    Label("Routines", systemImage: "repeat").frame(maxWidth: .infinity)
-                }
+                shortcutButton("Projects", icon: "folder", destination: .projects)
+                shortcutButton("Routines", icon: "repeat", destination: .routines)
             }
         }
-        .buttonStyle(.bordered)
         .font(.subheadline)
+    }
+
+    private func shortcutButton(_ title: String, icon: String, destination: TaskShortcut) -> some View {
+        Button { shortcut = destination } label: {
+            Label(title, systemImage: icon)
+                .frame(maxWidth: .infinity)
+                .padding(.vertical, 8)
+                .background(Color.secondary.opacity(0.12), in: .rect(cornerRadius: 8))
+        }
+        .buttonStyle(.borderless)
     }
 
     private func list(now: Date) -> some View {
@@ -488,4 +500,9 @@ private struct MovedHistoryRow: Identifiable {
     let title: String
     let move: QuestMove
     var id: UUID { move.id }
+}
+
+enum TaskShortcut: Hashable, Identifiable {
+    case inbox, calendar, projects, routines
+    var id: Self { self }
 }

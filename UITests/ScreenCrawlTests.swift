@@ -49,7 +49,8 @@ final class ScreenCrawlTests: XCTestCase {
 
     /// Taps the system back button, which UIKit identifies as BackButton, so toolbar buttons are never mistaken for it.
     private func back() {
-        let button = app.navigationBars.buttons.matching(identifier: "BackButton").firstMatch
+        let named = app.navigationBars.buttons.matching(identifier: "BackButton").firstMatch
+        let button = named.exists ? named : app.navigationBars.firstMatch.buttons.firstMatch
         if button.exists { button.tap() }
         pause(0.6)
     }

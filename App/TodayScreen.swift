@@ -121,14 +121,17 @@ struct TodayScreen: View {
                             Label("Start focus", systemImage: "play.fill")
                         }
                         .buttonStyle(.borderedProminent)
-                        NavigationLink("Other options") { PrioritiesScreen(model: model) }
-                            .font(.subheadline)
-                            .padding(.leading, 8)
                     }
                 }
                 .padding(.vertical, 4)
             } header: {
-                Text("Up next")
+                HStack {
+                    Text("Up next")
+                    Spacer()
+                    NavigationLink("Other options") { PrioritiesScreen(model: model) }
+                        .font(.footnote)
+                        .textCase(nil)
+                }
             }
         }
     }
