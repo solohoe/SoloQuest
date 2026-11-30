@@ -15,6 +15,10 @@ struct WidgetQuestData {
     let name: String
     let appearance: Appearance
     let level: Int
+    /// Progress through the current level, from 0 to 1.
+    let levelProgress: Double
+    /// XP still needed for the next level, or nil at the level cap.
+    let xpToNextLevel: Int?
     let health: Int?
     let quests: [WidgetQuest]
     let nextVisibilityChange: Date?
@@ -23,6 +27,13 @@ struct WidgetQuestData {
     let nextDeadline: String?
 
     var completed: Int { quests.filter(\.complete).count }
+    var open: [WidgetQuest] { quests.filter { !$0.complete && !$0.skipped } }
+    var fraction: Double { quests.isEmpty ? 0 : Double(completed) / Double(quests.count) }
+    /// Today's study time, such as “1h 5m” or “25m”.
+    var studyText: String {
+        let hours = studySeconds / 3_600, minutes = studySeconds % 3_600 / 60
+        return hours > 0 ? "\(hours)h \(minutes)m" : "\(minutes)m"
+    }
     var next: WidgetQuest? { quests.first { !$0.complete && !$0.skipped } }
 
     init(profile: Profile, at date: Date, calendar: Calendar = QuestDay.calendar) {
@@ -30,6 +41,16 @@ struct WidgetQuestData {
         name = profile.displayName
         appearance = profile.game.appearance
         level = profile.characterLevel
+        let scale = profile.progression.settings.curveScale
+        let floor = LevelCurve.threshold(level, scale: scale)
+        let ceiling = LevelCurve.threshold(level + 1, scale: scale)
+        if level < 99, ceiling > floor {
+            levelProgress = min(1, max(0, Double(profile.cycleXP - floor) / Double(ceiling - floor)))
+            xpToNextLevel = max(0, ceiling - profile.cycleXP)
+        } else {
+            levelProgress = 1
+            xpToNextLevel = nil
+        }
         health = profile.survivalEnabled ? profile.progression.health : nil
         let today = day
         let book = profile.questBook

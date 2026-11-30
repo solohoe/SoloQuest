@@ -1,0 +1,319 @@
+import AppIntents
+import SwiftUI
+import WidgetKit
+
+enum QuestWidgetVariant {
+    case character, progress, next, checklist, today
+
+    var kind: String {
+        switch self {
+        case .character: "SoloQuestCharacter"
+        case .progress: "SoloQuestProgress"
+        case .next: "SoloQuestNextQuest"
+        case .checklist: "SoloQuestChecklist"
+        case .today: "SoloQuestToday"
+        }
+    }
+
+    var title: String {
+        switch self {
+        case .character: "SoloQuest Character"
+        case .progress: "SoloQuest Daily Progress"
+        case .next: "SoloQuest Next Task"
+        case .checklist: "SoloQuest Tasks"
+        case .today: "SoloQuest Today"
+        }
+    }
+
+    var description: String {
+        switch self {
+        case .character: "Your level, progress to the next level and health."
+        case .progress: "How much of today is done, with today’s study time."
+        case .next: "The next daily task, ready to check off."
+        case .checklist: "Today’s progress and the next tasks to check off."
+        case .today: "Today’s progress, study time, next deadline and tasks to check off."
+        }
+    }
+
+    var families: [WidgetFamily] {
+        switch self {
+        case .character: [.systemSmall, .accessoryRectangular, .accessoryCircular]
+        case .progress: [.systemSmall, .accessoryCircular, .accessoryRectangular, .accessoryInline]
+        case .next: [.systemSmall, .systemMedium, .accessoryRectangular]
+        case .checklist: [.systemMedium, .systemLarge, .accessoryRectangular]
+        case .today: [.systemMedium, .systemLarge]
+        }
+    }
+}
+
+/// SoloQuest's green, used where widgets show in full color on the Home Screen.
+private let brand = Color(red: 0.26, green: 0.57, blue: 0.32)
+
+/// Every SoloQuest task and character widget. Lock Screen sizes stay to one idea each, so text never clips:
+/// tasks show progress and what's next, the character shows level, XP and health.
+struct SoloQuestWidgetView: View {
+    let data: WidgetQuestData?
+    let variant: QuestWidgetVariant
+    let family: WidgetFamily
+
+    var body: some View {
+        if let data {
+            switch variant {
+            case .character: character(data)
+            case .progress: progress(data)
+            case .next: nextTask(data)
+            case .checklist: checklist(data)
+            case .today: today(data)
+            }
+        } else {
+            Label("Open SoloQuest", systemImage: "checklist").font(.caption)
+        }
+    }
+
+    // MARK: Character
+
+    @ViewBuilder
+    private func character(_ data: WidgetQuestData) -> some View {
+        switch family {
+        case .accessoryCircular:
+            levelGauge(data)
+        case .accessoryRectangular:
+            HStack(spacing: 8) {
+                levelGauge(data).frame(width: 46, height: 46)
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(data.name).font(.headline).lineLimit(1).privacySensitive()
+                    Gauge(value: data.levelProgress) { EmptyView() }
+                        .gaugeStyle(.accessoryLinearCapacity)
+                    Text(characterLine(data)).font(.caption2).lineLimit(1)
+                }
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+        default:
+            VStack(alignment: .leading, spacing: 6) {
+                HStack {
+                    Text(data.name).font(.headline).lineLimit(1).privacySensitive()
+                    Spacer(minLength: 0)
+                    Image(systemName: "shield.lefthalf.filled").foregroundStyle(brand)
+                }
+                Spacer(minLength: 0)
+                Text("Level").font(.caption).foregroundStyle(.secondary)
+                Text("\(data.level)").font(.system(size: 40, weight: .bold, design: .rounded)).monospacedDigit()
+                ProgressView(value: data.levelProgress).tint(brand)
+                Text(data.xpToNextLevel.map { "\($0.formatted()) XP to level \(data.level + 1)" } ?? "Highest level")
+                    .font(.caption2).foregroundStyle(.secondary).lineLimit(1)
+                if let health = data.health {
+                    Label("\(health) HP", systemImage: "heart.fill").font(.caption2.weight(.semibold))
+                        .foregroundStyle(health < 40 ? .red : .secondary)
+                }
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+        }
+    }
+
+    private func levelGauge(_ data: WidgetQuestData) -> some View {
+        Gauge(value: data.levelProgress) {
+            Text("LV")
+        } currentValueLabel: {
+            Text("\(data.level)").font(.system(.title3, design: .rounded).weight(.bold))
+        }
+        .gaugeStyle(.accessoryCircularCapacity)
+        .accessibilityLabel("Level \(data.level)")
+        .accessibilityValue("\(Int(data.levelProgress * 100)) percent to the next level")
+    }
+
+    private func characterLine(_ data: WidgetQuestData) -> String {
+        let xp = data.xpToNextLevel.map { "\($0.formatted()) XP to go" } ?? "Highest level"
+        return data.health.map { "\($0) HP · " + xp } ?? xp
+    }
+
+    // MARK: Progress
+
+    @ViewBuilder
+    private func progress(_ data: WidgetQuestData) -> some View {
+        switch family {
+        case .accessoryInline:
+            Label(data.quests.isEmpty ? "No tasks today" : "\(data.completed)/\(data.quests.count) tasks · \(data.studyText) studied",
+                  systemImage: data.open.isEmpty && !data.quests.isEmpty ? "checkmark.circle.fill" : "checklist")
+        case .accessoryCircular:
+            taskGauge(data)
+        case .accessoryRectangular:
+            HStack(spacing: 8) {
+                taskGauge(data).frame(width: 46, height: 46)
+                VStack(alignment: .leading, spacing: 1) {
+                    Text(data.open.isEmpty ? (data.quests.isEmpty ? "No tasks today" : "All done") : "\(data.open.count) left today")
+                        .font(.headline).lineLimit(1)
+                    Label(data.studyText + " studied", systemImage: "timer").font(.caption2)
+                    if let deadline = data.nextDeadline {
+                        Text(deadline).font(.caption2).lineLimit(1).privacySensitive()
+                    }
+                }
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+        default:
+            VStack(alignment: .leading, spacing: 8) {
+                Text("Today").font(.headline)
+                ZStack {
+                    Circle().stroke(Color.secondary.opacity(0.2), lineWidth: 10)
+                    Circle().trim(from: 0, to: max(0.001, data.fraction))
+                        .stroke(brand, style: StrokeStyle(lineWidth: 10, lineCap: .round))
+                        .rotationEffect(.degrees(-90))
+                    VStack(spacing: 0) {
+                        Text(data.quests.isEmpty ? "–" : "\(data.completed)/\(data.quests.count)")
+                            .font(.system(.title2, design: .rounded).weight(.bold)).monospacedDigit()
+                        Text("tasks").font(.caption2).foregroundStyle(.secondary)
+                    }
+                }
+                .frame(maxWidth: .infinity)
+                Label(data.studyText, systemImage: "timer").font(.caption2.weight(.semibold)).foregroundStyle(.secondary)
+            }
+        }
+    }
+
+    private func taskGauge(_ data: WidgetQuestData) -> some View {
+        Gauge(value: data.fraction) {
+            Image(systemName: "checkmark")
+        } currentValueLabel: {
+            Text(data.quests.isEmpty ? "–" : "\(data.completed)/\(data.quests.count)")
+                .font(.system(.body, design: .rounded).weight(.bold))
+                .minimumScaleFactor(0.6)
+        }
+        .gaugeStyle(.accessoryCircularCapacity)
+        .accessibilityLabel("Tasks")
+        .accessibilityValue("\(data.completed) of \(data.quests.count) complete")
+    }
+
+    // MARK: Next task
+
+    @ViewBuilder
+    private func nextTask(_ data: WidgetQuestData) -> some View {
+        if let task = data.next {
+            HStack(alignment: family == .accessoryRectangular ? .center : .top, spacing: 8) {
+                VStack(alignment: .leading, spacing: 2) {
+                    Text("Next").font(.caption2.weight(.semibold)).foregroundStyle(.secondary)
+                    Text(task.title).font(.headline).lineLimit(2).privacySensitive()
+                    if !task.skills.isEmpty { Text(task.skills).font(.caption2).foregroundStyle(.secondary).lineLimit(1) }
+                }
+                Spacer(minLength: 0)
+                if task.actionable { checkButton(task, day: data.day, size: family == .accessoryRectangular ? .title2 : .title) }
+            }
+            .frame(maxWidth: .infinity, maxHeight: family == .accessoryRectangular ? nil : .infinity, alignment: .topLeading)
+        } else {
+            Label(data.quests.isEmpty ? "No tasks today" : "All done today", systemImage: "checkmark.circle")
+                .font(.headline)
+        }
+    }
+
+    // MARK: Checklist
+
+    @ViewBuilder
+    private func checklist(_ data: WidgetQuestData) -> some View {
+        if family == .accessoryRectangular {
+            HStack(alignment: .center, spacing: 8) {
+                taskGauge(data).frame(width: 46, height: 46)
+                VStack(alignment: .leading, spacing: 3) {
+                    if data.open.isEmpty {
+                        Text(data.quests.isEmpty ? "No tasks today" : "All done").font(.headline)
+                        Label(data.studyText + " studied", systemImage: "timer").font(.caption2)
+                    }
+                    ForEach(data.open.prefix(2)) { task in
+                        HStack(spacing: 5) {
+                            if task.actionable {
+                                checkButton(task, day: data.day, size: .body)
+                            } else {
+                                Image(systemName: "circle.dotted").font(.body).accessibilityLabel("Open in SoloQuest")
+                            }
+                            Text(task.title).font(.caption.weight(.semibold)).lineLimit(1).privacySensitive()
+                        }
+                    }
+                    if data.open.count > 2 {
+                        Text("+\(data.open.count - 2) more").font(.caption2).foregroundStyle(.secondary)
+                    }
+                }
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+        } else {
+            let limit = family == .systemLarge ? 8 : 3
+            VStack(alignment: .leading, spacing: 8) {
+                header(data)
+                if data.quests.isEmpty { Text("No tasks today").font(.caption).foregroundStyle(.secondary) }
+                ForEach(data.quests.prefix(limit)) { task in taskRow(task, day: data.day) }
+                if data.quests.count > limit {
+                    Text("+\(data.quests.count - limit) more").font(.caption2).foregroundStyle(.secondary)
+                }
+                Spacer(minLength: 0)
+            }
+        }
+    }
+
+    // MARK: Today
+
+    private func today(_ data: WidgetQuestData) -> some View {
+        let limit = family == .systemLarge ? 7 : 3
+        return VStack(alignment: .leading, spacing: 8) {
+            header(data)
+            HStack(spacing: 12) {
+                Label(data.studyText, systemImage: "timer")
+                if let deadline = data.nextDeadline {
+                    Label(deadline, systemImage: "flag").lineLimit(1).privacySensitive()
+                }
+            }
+            .font(.caption2.weight(.semibold))
+            .foregroundStyle(.secondary)
+            if data.open.isEmpty {
+                Label(data.quests.isEmpty ? "No tasks today" : "All done today", systemImage: "checkmark.circle.fill")
+                    .font(.subheadline).foregroundStyle(brand)
+            }
+            ForEach(data.open.prefix(limit)) { task in taskRow(task, day: data.day) }
+            if data.open.count > limit {
+                Text("+\(data.open.count - limit) more").font(.caption2).foregroundStyle(.secondary)
+            }
+            Spacer(minLength: 0)
+        }
+    }
+
+    // MARK: Shared pieces
+
+    /// “Today” with the done count and a thin progress bar.
+    private func header(_ data: WidgetQuestData) -> some View {
+        VStack(alignment: .leading, spacing: 4) {
+            HStack(alignment: .firstTextBaseline) {
+                Text("Today").font(.headline)
+                Spacer()
+                Text(data.quests.isEmpty ? "–" : "\(data.completed) of \(data.quests.count)")
+                    .font(.subheadline.weight(.semibold)).monospacedDigit().foregroundStyle(.secondary)
+            }
+            ProgressView(value: data.fraction).tint(brand)
+        }
+    }
+
+    private func taskRow(_ task: WidgetQuest, day: QuestDay) -> some View {
+        HStack(spacing: 8) {
+            if task.actionable {
+                checkButton(task, day: day, size: .title3)
+            } else {
+                Image(systemName: task.complete ? "checkmark.circle.fill" : task.skipped ? "minus.circle" : "circle")
+                    .font(.title3)
+                    .foregroundStyle(task.complete ? brand : Color.secondary)
+                    .accessibilityLabel(task.complete ? "Completed" : task.skipped ? "Skipped" : "Open in SoloQuest")
+            }
+            Text(task.title)
+                .font(.subheadline)
+                .strikethrough(task.complete)
+                .foregroundStyle(task.complete || task.skipped ? Color.secondary : Color.primary)
+                .lineLimit(1)
+                .privacySensitive()
+        }
+    }
+
+    private func checkButton(_ task: WidgetQuest, day: QuestDay, size: Font) -> some View {
+        Button(intent: CompleteWidgetQuest(questID: task.id, day: day)) {
+            Image(systemName: "circle").font(size).foregroundStyle(family.isAccessory ? Color.primary : brand)
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel("Complete \(task.title)")
+    }
+}
+
+private extension WidgetFamily {
+    var isAccessory: Bool { self == .accessoryCircular || self == .accessoryRectangular || self == .accessoryInline }
+}
