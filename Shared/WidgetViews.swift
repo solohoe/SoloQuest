@@ -389,7 +389,9 @@ private struct CharacterScene: View {
                     .frame(width: size.width * 1.6, height: size.height * 0.34)
                     .position(x: size.width / 2, y: size.height * 0.98)
             }
+            // Keep the figure's proportions, so a tall scene doesn't make it too wide to fit.
             WidgetCharacterFigure(appearance: data.appearance, emote: emote, monochrome: false)
+                .aspectRatio(100.0 / 132.0, contentMode: .fit)
                 .padding(.horizontal, 6)
                 .padding(.top, showLevel ? 30 : 16)
                 .padding(.bottom, 4)
