@@ -66,7 +66,7 @@ struct WidgetCharacterFigure: View {
         case .stretch: Pose(leftArm: (168, 178), rightArm: (168, 178), lift: -3, eyesClosed: true)
         case .think: Pose(leftArm: (6, 2), rightArm: (-22, -170), tilt: 8)
         case .study: Pose(leftArm: (12, -92), rightArm: (12, -92), tilt: 6)
-        case .rest: Pose(leftArm: (30, 10), rightArm: (20, -100), leftLeg: 80, rightLeg: 80, shins: -40, lift: 20, tilt: -4,
+        case .rest: Pose(leftArm: (30, 10), rightArm: (20, -100), leftLeg: 80, rightLeg: 80, shins: -75, lift: 20, tilt: -4,
                          eyesClosed: true)
         case .sleep: Pose(leftArm: (2, 0), rightArm: (2, 0), lift: 2, tilt: 18, eyesClosed: true)
         }

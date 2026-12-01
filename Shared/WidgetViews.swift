@@ -260,7 +260,7 @@ struct SoloQuestWidgetView: View {
                 .frame(maxWidth: .infinity, alignment: .leading)
                 CharacterScene(data: data, emote: pose, date: date, showLevel: large)
                     .frame(width: large ? 132 : 112)
-                    .frame(maxHeight: large ? 210 : .infinity)
+                    .frame(maxHeight: .infinity)
             }
         }
     }
@@ -374,7 +374,7 @@ private struct CharacterScene: View {
                 Circle()
                     .fill(sky == .night ? Color(white: 0.95) : Color(red: 1.0, green: 0.92, blue: 0.55))
                     .frame(width: 18, height: 18)
-                    .position(x: size.width - 20, y: 20)
+                    .position(x: 20, y: showLevel ? 42 : 20)
                 if sky == .night {
                     ForEach(0..<7, id: \.self) { index in
                         Circle().fill(Color.white.opacity(0.85))
