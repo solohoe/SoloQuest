@@ -1,5 +1,12 @@
 # Changelog
 
+## Widget redesign with a living character
+
+- The Lock Screen tasks widget shows the tasks you have left with your character on the right, changing pose every 15 minutes: idle, wave, cheer, flex, stretch, think, read, rest and sleep, chosen by time of day and how your day is going.
+- New full-color medium and large Home Screen tasks widgets put your character in a scene whose sky follows the time of day.
+- The character widget shows a level ring, XP bar and health instead of a second task count that could disagree with the tasks widget. Adds a level circle and an inline progress line.
+- Refreshed progress, next task and Today widgets.
+
 ## Delete tasks and see their skills
 
 - Delete a task by swiping left, from its long-press menu or from its details, with a confirmation. Earned XP, gold and history are kept.

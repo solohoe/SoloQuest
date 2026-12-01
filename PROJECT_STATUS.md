@@ -1,5 +1,13 @@
 # Project status
 
+## Widget redesign with a living character
+
+First iPhone use showed the Lock Screen tasks and character widgets disagreeing (2/3 and 1/3), because iOS refreshes widgets separately, and the character widget's four lines clipping. Each widget now holds one idea, and only the tasks widgets show a task count.
+
+The Lock Screen tasks widget lists the tasks you have left with a faceted 2D character on the right, drawn in the 3D model's style with your hairstyle and beard. Its pose changes through timeline entries every 15 minutes: sleeping from 11 pm to 6 am, stretching or waving in the morning, flexing or cheering within 15 minutes of a completion, celebrating or resting once the day is done, resting more after 8 pm, and otherwise waving, idling, thinking, reading or resting. The medium and large Home Screen tasks widgets show the same character in full color in a scene whose sky changes for morning, day, evening and night. The character widget shows a level ring, XP bar and health. Widget views moved to Shared, and WidgetDesignTests renders every widget size, every pose and each time of day for review.
+
+[Simulator run 70](https://github.com/solohoe/SoloQuest/actions/runs/46600265892) passed 115 unit tests and all 7 UI tests, and [Free iPhone Build](https://github.com/solohoe/SoloQuest/actions/runs/46600264403) produced both IPAs. The pose timing and the Lock Screen tint need checking on the iPhone.
+
 ## Delete tasks and see their skills
 
 Tasks can be deleted by swiping left on Home and Tasks, including completed and Later tasks, from the long-press menu or from the bottom of task details, always with a confirmation. A deleted task leaves every list and stops repeating, but it moves to an archive so XP, gold, skill XP, past perfect days, dungeon progress and history stay. Links from other tasks, time blocks, upcoming plans and skill roadmaps are cleared. A goal that an unfinished boss battle or an active real-life reward depends on can't be deleted until that is changed. Schema 32 adds deletedTasks.
