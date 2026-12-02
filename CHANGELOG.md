@@ -3,6 +3,7 @@
 ## Widget redesign with a living character
 
 - The Lock Screen tasks widget shows the tasks you have left with your character on the right, changing pose every 15 minutes: idle, wave, cheer, flex, stretch, think, read, rest and sleep, chosen by time of day and how your day is going.
+- The character now rests standing with a hand on his hip and a coffee mug, instead of sitting cross-legged, which read poorly on the Lock Screen.
 - New full-color medium and large Home Screen tasks widgets put your character in a scene whose sky follows the time of day.
 - The character widget shows a level ring, XP bar and health instead of a second task count that could disagree with the tasks widget. Adds a level circle and an inline progress line.
 - Refreshed progress, next task and Today widgets.
