@@ -1,5 +1,11 @@
 # Changelog
 
+## A home your character lives in
+
+- Your home is now a drawn room with your character living in it, relaxing, reading, daydreaming and sleeping in bed at night.
+- Added the Hilltop Manor, a fifth and largest home, and ten new furniture pieces including a sofa, aquarium, arcade cabinet and piano.
+- Arranging furniture moved behind an Arrange furniture button.
+
 ## Widget redesign with a living character
 
 - The Lock Screen tasks widget shows the tasks you have left with your character on the right, changing pose every 15 minutes: idle, wave, cheer, flex, stretch, think, read, rest and sleep, chosen by time of day and how your day is going.

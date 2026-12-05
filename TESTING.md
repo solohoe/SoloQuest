@@ -45,7 +45,7 @@ Adventure world tests cover the journey start boundary, idempotent start, arriva
 
 Pet tests cover the starter unlock, companion-only bond, stage thresholds and names, evolution grant reversal, resting a pet, legacy companion backfill, the daily focus cap, manual-log exclusion, locked pets and backups.
 
-Housing tests cover idempotent receipts, spent gold, placement bounds and overlap for two-tile pieces, owned-copy limits, comfort, storing pieces, locked and level-gated decorations, tier upgrades, earned decorations staying owned, backups and rejection of over-placed backups.
+Housing tests cover idempotent receipts, spent gold, placement bounds and overlap for two-tile pieces, owned-copy limits, comfort, storing pieces, locked and level-gated decorations, tier upgrades, earned decorations staying owned, backups and rejection of over-placed backups. HouseDesignTests checks that the character stands on free tiles next to fitting furniture, sleeps in the bed at night and still has a place in a full room, and renders every house by day and night with each activity. On iPhone, open Character › Home and watch the character move between activities and sleep in bed after 11 pm.
 
 Collection log tests cover best-known dates from regions, achievements and receipts, permanence after reversal, excluded pets and consumables, unique entry IDs, single-payment completion milestones, ignored retired keys and backups.
 

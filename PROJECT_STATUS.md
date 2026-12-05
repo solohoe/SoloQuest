@@ -1,5 +1,9 @@
 # Project status
 
+## A home your character lives in
+
+Character › Home now draws the home as a cutaway room instead of a grid of icons: a Trail Tent, Riverside Cabin, Meadow Cottage, Lantern Lodge and a new Hilltop Manor (6 × 4, level 40 and 9,000 gold), each with its own walls, floor, roof, windows and lights, set outside under a sky that follows the time of day. Every piece of furniture is drawn, and the character lives in the room: every 20 seconds they walk to a free tile next to fitting furniture and relax with a coffee by the sofa or fire, read at the desk or bookshelf, daydream by the aquarium or star map, stretch, wave or celebrate a finished day. Between 11 pm and 6 am they sleep in the bed under the quilt, or doze standing when there's no bed. Fires flicker, the clock shows the time, fish swim and the record player plays. Reduce Motion or the Character animations setting keeps them still. Arrange furniture shows the tile grid for placing, moving and storing pieces. Ten new pieces join the shop: Wooden Stool, Floor Cushions, Dining Table, Record Player, Grandfather Clock, Cozy Sofa, Kitchen Stove, Aquarium, and the level-gated Arcade Cabinet (20) and Upright Piano (25). The catalog and tier list grew without a schema change, collection milestones already earned stay earned, and HouseDesignTests renders every house by day and night. [Simulator run 47481198509](https://github.com/solohoe/SoloQuest/actions/runs/47481198509) passed 118 unit tests and all 7 UI tests.
+
 ## Widget redesign with a living character
 
 First iPhone use showed the Lock Screen tasks and character widgets disagreeing (2/3 and 1/3), because iOS refreshes widgets separately, and the character widget's four lines clipping. Each widget now holds one idea, and only the tasks widgets show a task count.
