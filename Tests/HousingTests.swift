@@ -70,4 +70,23 @@ final class HousingTests: XCTestCase {
         profile.reconcileHomeUnlocks()
         XCTAssertEqual(profile.game.inventory["decor-desk"], 1)
     }
+
+    func testManorAndNewFurnitureFollowLevelAndGold() throws {
+        var profile = funded(xp: 0, gold: 20_000)
+        XCTAssertThrowsError(try profile.buyDecor("piano", receipt: UUID(), now: now)) { XCTAssertEqual($0 as? HomeError, .locked) }
+        try profile.buyDecor("sofa", receipt: UUID(), now: now)
+        try profile.placeDecor("sofa", column: 1, row: 1)
+        profile.progression.putGameGrant(id: "levels", title: "Levels", reward: Reward(xp: 2_000_000, gold: 0), day: QuestDay(now))
+        XCTAssertGreaterThanOrEqual(profile.lifetimeLevel, 40)
+        try profile.buyDecor("piano", receipt: UUID(), now: now)
+        for _ in 2...5 { try profile.upgradeHome(receipt: UUID(), now: now) }
+        XCTAssertEqual(profile.home.layout.name, "Hilltop Manor")
+        XCTAssertEqual(profile.home.layout.columns, 6)
+        try profile.placeDecor("piano", column: 4, row: 3)
+        XCTAssertEqual(profile.home.comfort, 40 + 6 + 8)
+        XCTAssertNoThrow(try profile.upgradeHome(receipt: UUID(), now: now), "Nothing past the manor")
+        XCTAssertEqual(profile.home.tier, 5)
+        let restored = try ProfileBackup.decode(ProfileBackup.encode(profile)).profile
+        XCTAssertEqual(restored.game.home, profile.game.home)
+    }
 }

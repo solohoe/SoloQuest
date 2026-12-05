@@ -12,6 +12,7 @@ struct HomeScreen: View {
     @State private var selected: HomePlacement?
     @State private var buying: HomeDecor?
     @State private var upgrading = false
+    @State private var arranging = false
 
     var body: some View {
         let profile = model.profile
@@ -21,10 +22,18 @@ struct HomeScreen: View {
         List {
             Section {
                 LabeledContent(layout.name, value: "Comfort \(home.comfort)")
-                room(home)
+                HouseView(home: home, appearance: profile.game.appearance, allDone: Self.dayDone(profile))
                     .listRowInsets(EdgeInsets(top: 8, leading: 8, bottom: 8, trailing: 8))
-                Text("Tap an empty tile to place a decoration, or a decoration to move or store it.")
-                    .font(.footnote).foregroundStyle(.secondary)
+                Button(arranging ? "Done arranging" : "Arrange furniture",
+                       systemImage: arranging ? "checkmark" : "square.grid.3x3") {
+                    withAnimation { arranging.toggle() }
+                }
+                if arranging {
+                    room(home)
+                        .listRowInsets(EdgeInsets(top: 8, leading: 8, bottom: 8, trailing: 8))
+                    Text("Tap an empty tile to place furniture, or a piece to move or store it. The back wall is at the top.")
+                        .font(.footnote).foregroundStyle(.secondary)
+                }
             }
             if let next {
                 Section("Next home") {
@@ -34,14 +43,14 @@ struct HomeScreen: View {
                         .disabled(profile.lifetimeLevel < next.level || profile.availableGold < next.price)
                 }
             }
-            Section("Decorations") {
+            Section("Furniture") {
                 LabeledContent("Available gold", value: profile.availableGold.formatted())
                 ForEach(HomeDecor.catalog) { decor in
                     decorRow(decor, profile: profile)
                 }
             }
             Section {
-                Text("Decorations are cosmetic. Earned pieces stay in your collection, and nothing here expires.")
+                Text("Furniture is cosmetic. Earned pieces stay in your collection, and nothing here expires.")
                     .font(.footnote).foregroundStyle(.secondary)
             }
         }
@@ -71,8 +80,14 @@ struct HomeScreen: View {
                 model.changeGame { try $0.upgradeHome(receipt: receipt) }
             }
         } message: {
-            Text("Your decorations stay where they are, and the room gains new tiles.")
+            Text("Your furniture moves in with you, and the room gains new tiles.")
         }
+    }
+
+    /// True when today has tasks and every one is done, so the character celebrates at home.
+    static func dayDone(_ profile: Profile) -> Bool {
+        let today = WidgetQuestData(profile: profile, at: .now)
+        return !today.quests.isEmpty && today.open.isEmpty
     }
 
     private func room(_ home: HomeState) -> some View {

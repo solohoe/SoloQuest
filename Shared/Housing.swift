@@ -32,7 +32,17 @@ struct HomeDecor: Identifiable, Equatable {
         .init(id: "trophy", name: "Trophy Shelf", icon: "trophy", color: "gold", width: 1, comfort: 4, price: nil, unlock: .achievement("boss")),
         .init(id: "petbed", name: "Companion Bed", icon: "pawprint", color: "honey", width: 1, comfort: 4, price: nil, unlock: .achievement("evolution")),
         .init(id: "lanternpost", name: "Vault Lantern", icon: "lamp.floor", color: "gold", width: 1, comfort: 5, price: nil, unlock: .region("vault")),
-        .init(id: "starmap", name: "Star Map", icon: "map", color: "purple", width: 2, comfort: 7, price: nil, unlock: .region("summit"))
+        .init(id: "starmap", name: "Star Map", icon: "map", color: "purple", width: 2, comfort: 7, price: nil, unlock: .region("summit")),
+        .init(id: "stool", name: "Wooden Stool", icon: "chair", color: "brown", width: 1, comfort: 1, price: 20, unlock: nil),
+        .init(id: "cushions", name: "Floor Cushions", icon: "square.on.square", color: "red", width: 1, comfort: 2, price: 25, unlock: nil),
+        .init(id: "table", name: "Dining Table", icon: "table.furniture", color: "brown", width: 2, comfort: 4, price: 110, unlock: nil),
+        .init(id: "recordplayer", name: "Record Player", icon: "music.note", color: "honey", width: 1, comfort: 3, price: 130, unlock: nil),
+        .init(id: "clock", name: "Grandfather Clock", icon: "clock", color: "brown", width: 1, comfort: 4, price: 160, unlock: nil),
+        .init(id: "sofa", name: "Cozy Sofa", icon: "sofa", color: "green", width: 2, comfort: 6, price: 180, unlock: nil),
+        .init(id: "stove", name: "Kitchen Stove", icon: "frying.pan", color: "red", width: 2, comfort: 5, price: 200, unlock: nil),
+        .init(id: "aquarium", name: "Aquarium", icon: "fish", color: "blue", width: 1, comfort: 5, price: 220, unlock: nil),
+        .init(id: "arcade", name: "Arcade Cabinet", icon: "gamecontroller", color: "purple", width: 1, comfort: 6, price: 350, unlock: .level(20)),
+        .init(id: "piano", name: "Upright Piano", icon: "pianokeys", color: "brown", width: 2, comfort: 8, price: 500, unlock: .level(25))
     ]
 
     static func find(_ id: String) -> HomeDecor? { catalog.first { $0.id == id } }
@@ -53,7 +63,8 @@ struct HomeTier: Identifiable, Equatable {
         .init(id: 1, name: "Trail Tent", columns: 3, rows: 3, price: 0, level: 1, comfort: 0),
         .init(id: 2, name: "Riverside Cabin", columns: 4, rows: 3, price: 500, level: 5, comfort: 5),
         .init(id: 3, name: "Meadow Cottage", columns: 4, rows: 4, price: 1_500, level: 15, comfort: 12),
-        .init(id: 4, name: "Lantern Lodge", columns: 5, rows: 4, price: 4_000, level: 30, comfort: 25)
+        .init(id: 4, name: "Lantern Lodge", columns: 5, rows: 4, price: 4_000, level: 30, comfort: 25),
+        .init(id: 5, name: "Hilltop Manor", columns: 6, rows: 4, price: 9_000, level: 40, comfort: 40)
     ]
 
     static func find(_ id: Int) -> HomeTier { all.first { $0.id == id } ?? all[0] }
