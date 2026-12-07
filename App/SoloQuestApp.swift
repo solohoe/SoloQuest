@@ -10,8 +10,15 @@ struct SoloQuestApp: App {
 
     var body: some Scene {
         WindowGroup {
-            if ProcessInfo.processInfo.arguments.contains("--character-gallery") {
+            let arguments = ProcessInfo.processInfo.arguments
+            if arguments.contains("--character-gallery") {
                 CharacterGallery()
+            } else if arguments.contains("--creature-gallery") {
+                CreatureGallery(mode: .pets)
+            } else if arguments.contains("--boss-gallery") {
+                CreatureGallery(mode: .bosses)
+            } else if arguments.contains("--face-gallery") {
+                CreatureGallery(mode: .faces)
             } else {
                 RootView(model: model)
                     .tint(Color(red: 0.27, green: 0.53, blue: 0.36))

@@ -20,6 +20,8 @@ struct CharacterStage: View {
     var petID: String?
     var petStage = 1
     var initialYaw: Float = 0.45
+    /// Frames the head and shoulders, for reviewing faces.
+    var closeUp = false
     @Environment(\.accessibilityReduceMotion) private var systemReduceMotion
     @AppStorage("rpg.animations") private var animations = true
     @State private var runtime = StageRuntime()
@@ -56,7 +58,11 @@ struct CharacterStage: View {
                 for light in Self.lights() { content.add(light) }
                 let camera = PerspectiveCamera()
                 camera.camera.fieldOfViewInDegrees = 32
-                camera.look(at: [0, 0.92, 0], from: [0, 1.2, 4.1], relativeTo: nil)
+                if closeUp {
+                    camera.look(at: [0, 1.56, 0], from: [0, 1.62, 1.25], relativeTo: nil)
+                } else {
+                    camera.look(at: [0, 0.92, 0], from: [0, 1.2, 4.1], relativeTo: nil)
+                }
                 content.add(camera)
                 let runtime = runtime
                 runtime.rig = rig
@@ -94,7 +100,7 @@ struct CharacterStage: View {
         }
     }
 
-    private static func ground() -> Entity {
+    static func ground() -> Entity {
         let ground = Entity()
         ground.addChild(LowPoly.part("grass", LowPoly.prism(sides: 9, -0.06, 0, bottomRadius: 1.05, topRadius: 1.0, rotation: 0.2),
                                      color: Palette.color("grass")))
@@ -103,16 +109,20 @@ struct CharacterStage: View {
         return ground
     }
 
-    private static func lights() -> [Entity] {
+    /// Key, fill and rim lights aimed at a subject about `scale` meters tall. Directional lights don't fade with
+    /// distance, so the same intensities suit a small pet and a tall boss.
+    static func lights(scale: Float = 1.8) -> [Entity] {
+        let target: SIMD3<Float> = [0, scale / 2, 0]
+        let size = scale / 1.8
         let key = DirectionalLight()
         key.light.intensity = 2_600
-        key.look(at: [0, 0.9, 0], from: [1.6, 3.2, 2.6], relativeTo: nil)
+        key.look(at: target, from: target + [1.6, 2.3, 2.6] * size, relativeTo: nil)
         let fill = DirectionalLight()
         fill.light.intensity = 900
-        fill.look(at: [0, 0.9, 0], from: [-2.4, 1.4, 1.2], relativeTo: nil)
+        fill.look(at: target, from: target + [-2.4, 0.5, 1.2] * size, relativeTo: nil)
         let rim = DirectionalLight()
         rim.light.intensity = 700
-        rim.look(at: [0, 0.9, 0], from: [0, 2.2, -3], relativeTo: nil)
+        rim.look(at: target, from: target + [0, 1.3, -3] * size, relativeTo: nil)
         return [key, fill, rim]
     }
 }
@@ -156,5 +166,69 @@ struct CharacterGallery: View {
             }
         }
         .padding(8)
+    }
+}
+
+/// Pets at every stage, bosses before and after defeat, and faces with each expression, for screenshots in automated
+/// runs. Opened with the --creature-gallery, --boss-gallery or --face-gallery launch argument.
+struct CreatureGallery: View {
+    enum Mode { case pets, bosses, faces }
+    let mode: Mode
+
+    var body: some View {
+        VStack(spacing: 6) {
+            Text(title).font(.headline)
+            switch mode {
+            case .pets:
+                Grid(horizontalSpacing: 4, verticalSpacing: 4) {
+                    ForEach(["sprout", "fox", "moth"], id: \.self) { species in
+                        GridRow {
+                            ForEach(1...4, id: \.self) { stage in
+                                VStack(spacing: 1) {
+                                    PetPortrait(species: species, color: "green", stage: stage)
+                                    Text(PetSpecies.find(species)?.stages[stage - 1] ?? species).font(.caption2).lineLimit(1)
+                                }
+                            }
+                        }
+                    }
+                }
+            case .bosses:
+                Grid(horizontalSpacing: 4, verticalSpacing: 4) {
+                    ForEach(BossLook.allCases) { look in
+                        GridRow {
+                            BossPortrait(look: look, won: false, interactive: false)
+                            BossPortrait(look: look, won: true, interactive: false)
+                        }
+                    }
+                }
+            case .faces:
+                let people: [(Appearance, CharacterMotion)] = [
+                    (Appearance(), .idle),
+                    (Appearance(skin: "umber", hair: "brown", hairstyle: "Ponytail", clothes: "green"), .levelUp),
+                    (Appearance(skin: "paper", hair: "night", hairstyle: "Short", clothes: "blue", beard: "Full beard"), .attack),
+                    (Appearance(skin: "honey", hair: "white", hairstyle: "Bald", clothes: "purple", beard: "Goatee"), .rest)
+                ]
+                LazyVGrid(columns: [GridItem(.flexible(), spacing: 6), GridItem(.flexible(), spacing: 6)], spacing: 6) {
+                    ForEach(people.indices, id: \.self) { index in
+                        VStack(spacing: 2) {
+                            CharacterStage(appearance: people[index].0, gear: [:], motion: people[index].1,
+                                           initialYaw: index.isMultiple(of: 2) ? 0.25 : -0.35, closeUp: true)
+                                .frame(height: 220)
+                                .clipShape(.rect(cornerRadius: 10))
+                            Text(people[index].1.title).font(.caption)
+                        }
+                    }
+                }
+            }
+        }
+        .padding(8)
+    }
+
+    private var title: String {
+        switch mode {
+        case .pets: "Pet gallery"
+        case .bosses: "Boss gallery"
+        case .faces: "Face gallery"
+        }
     }
 }

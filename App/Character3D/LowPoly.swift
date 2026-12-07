@@ -68,6 +68,45 @@ enum LowPoly {
         return triangles
     }
 
+    /// Rotates and then moves a set of triangles, for parts built along y that should lie another way.
+    static func transform(_ triangles: [Triangle], rotation: simd_quatf = simd_quatf(angle: 0, axis: [0, 1, 0]),
+                          offset: Point = .zero) -> [Triangle] {
+        triangles.map { (rotation.act($0.0) + offset, rotation.act($0.1) + offset, rotation.act($0.2) + offset) }
+    }
+
+    /// An oval lying along z from z0 to z1, such as an animal's body or a tail segment.
+    /// Sizes are the full (width, height) at the back (z0) and front (z1) ends.
+    static func lying(_ z0: Float, _ z1: Float, back: SIMD2<Float>, front: SIMD2<Float>, at center: Point = .zero,
+                      sides: Int = 8) -> [Triangle] {
+        // Built along y, then turned a quarter about x so +y points toward +z.
+        let shape = oval(sides: sides, z0, z1, bottom: back / 2, top: front / 2)
+        return transform(shape, rotation: simd_quatf(angle: .pi / 2, axis: [1, 0, 0]), offset: center)
+    }
+
+    /// A flat convex outline in the x-z plane with a little thickness along y, such as a wing, leaf or petal.
+    static func plate(_ outline: [SIMD2<Float>], thickness: Float = 0.008, at center: Point = .zero) -> [Triangle] {
+        let half = thickness / 2
+        let count = outline.count
+        let corners = outline.map { Point($0.x, -half, $0.y) + center } + outline.map { Point($0.x, half, $0.y) + center }
+        var quads: [[Int]] = [Array(0..<count), Array(count..<(2 * count))]
+        for index in 0..<count {
+            let next = (index + 1) % count
+            quads.append([index, next, count + next, count + index])
+        }
+        return solid(corners, quads: quads)
+    }
+
+    /// A diamond leaf or petal of the given length along +x from the origin.
+    static func leaf(length: Float, width: Float, thickness: Float = 0.008) -> [Triangle] {
+        plate([[0, 0], [length * 0.45, width / 2], [length, 0], [length * 0.45, -width / 2]], thickness: thickness)
+    }
+
+    /// A faceted gem shape: two pyramids joined at the middle.
+    static func gem(sides: Int = 4, radius: Float, height: Float, at center: Point = .zero) -> [Triangle] {
+        prism(sides: sides, center.y, center.y + height / 2, bottomRadius: radius, topRadius: 0, at: [center.x, 0, center.z]) +
+            prism(sides: sides, center.y, center.y - height / 2, bottomRadius: radius, topRadius: 0, at: [center.x, 0, center.z])
+    }
+
     static func mesh(_ triangles: [Triangle]) -> MeshResource? {
         guard !triangles.isEmpty else { return nil }
         var positions: [Point] = []
@@ -98,12 +137,32 @@ enum LowPoly {
         return material
     }
 
-    static func part(_ name: String, _ triangles: [Triangle], color: UIColor, metal: Bool = false) -> ModelEntity {
+    /// A surface that gives off its own light, for embers, lanterns, runes and glowing eyes.
+    static func glow(_ color: UIColor, strength: Float = 1.6) -> RealityKit.Material {
+        var material = PhysicallyBasedMaterial()
+        material.baseColor = .init(tint: color)
+        material.roughness = .init(floatLiteral: 0.6)
+        material.emissiveColor = .init(color: color)
+        material.emissiveIntensity = strength
+        material.faceCulling = .none
+        return material
+    }
+
+    static func part(_ name: String, _ triangles: [Triangle], color: UIColor, metal: Bool = false,
+                     glowing: Bool = false) -> ModelEntity {
         let entity = ModelEntity()
         entity.name = name
         if let mesh = mesh(triangles) {
-            entity.model = ModelComponent(mesh: mesh, materials: [material(color, metal: metal)])
+            entity.model = ModelComponent(mesh: mesh, materials: [glowing ? glow(color) : material(color, metal: metal)])
         }
+        return entity
+    }
+
+    /// An empty joint at a position, so the parts added to it turn around that point.
+    static func joint(_ name: String, at position: Point = .zero) -> Entity {
+        let entity = Entity()
+        entity.name = name
+        entity.position = position
         return entity
     }
 }

@@ -133,52 +133,17 @@ struct PixelPortrait: View {
     }
 }
 
+/// A boss's 3D model, slumped beside its treasure once defeated.
 struct BossPortrait: View {
     let look: BossLook
     let won: Bool
-    @Environment(\.accessibilityReduceMotion) private var systemReduceMotion
-    @AppStorage("rpg.animations") private var animations = true
-    private var reduceMotion: Bool { systemReduceMotion || !animations }
+    var interactive = true
 
     var body: some View {
-        TimelineView(.animation(minimumInterval: 0.25, paused: reduceMotion)) { context in
-            Canvas { graphics, size in
-                let scale = min(size.width / 24, size.height / 16)
-                let left = (size.width - 24 * scale) / 2
-                let top = (size.height - 16 * scale) / 2
-                let bob = reduceMotion ? 0 : Int(context.date.timeIntervalSinceReferenceDate * 4) % 2
-                func rect(_ x: Int, _ y: Int, _ w: Int, _ h: Int, _ color: Color) {
-                    let box = CGRect(x: left + CGFloat(x) * scale, y: top + CGFloat(y) * scale,
-                                     width: CGFloat(w) * scale, height: CGFloat(h) * scale)
-                    graphics.fill(Path(box), with: .color(color))
-                }
-                let tone = pigment(look == .guardian ? "purple" : look == .wisp ? "blue" : "brown")
-                rect(0, 0, 24, 16, pigment("night"))
-                rect(4, 13, 16, 1, tone.opacity(0.50))
-                rect(7, 5 + bob, 10, 7, tone)
-                rect(9, 3 + bob, 6, 3, tone)
-                rect(5, 7 + bob, 2, 4, tone.opacity(0.75))
-                rect(17, 7 + bob, 2, 4, tone.opacity(0.75))
-                if look == .guardian {
-                    rect(7, 3 + bob, 2, 3, tone)
-                    rect(15, 3 + bob, 2, 3, tone)
-                } else if look == .golem {
-                    rect(7, 11 + bob, 4, 2, tone)
-                    rect(13, 11 + bob, 4, 2, tone)
-                } else {
-                    rect(10, 12 + bob, 4, 1, tone.opacity(0.56))
-                    rect(11, 13 + bob, 2, 1, tone.opacity(0.34))
-                }
-                rect(9, 7 + bob, 2, 1, pigment(won ? "green" : "gold"))
-                rect(13, 7 + bob, 2, 1, pigment(won ? "green" : "gold"))
-                if won {
-                    rect(4, 4 + bob, 2, 2, pigment("gold"))
-                    rect(19, 3 + bob, 2, 2, pigment("gold"))
-                }
-            }
-        }
-        .aspectRatio(24.0 / 16.0, contentMode: .fit)
-        .clipShape(.rect(cornerRadius: 12))
-        .accessibilityLabel(won ? "Defeated boss" : "\(look.rawValue.capitalized) boss")
+        CreatureStage(creature: .boss(look, defeated: won), interactive: interactive, aspect: 24 / 16)
+            .aspectRatio(24.0 / 16.0, contentMode: .fit)
+            .clipShape(.rect(cornerRadius: 12))
+            .accessibilityElement()
+            .accessibilityLabel(won ? "Defeated \(look.rawValue) boss" : "\(look.rawValue.capitalized) boss")
     }
 }

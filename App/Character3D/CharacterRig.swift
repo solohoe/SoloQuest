@@ -82,7 +82,12 @@ final class CharacterRig {
     private let handL = Entity(), handR = Entity()
     private let hipL = Entity(), hipR = Entity()
     private let kneeL = Entity(), kneeR = Entity()
-    private var pet: Entity?
+    private var pet: PetRig?
+    private var eyes: [Entity] = []
+    private var irises: [Entity] = []
+    private var brows: [(joint: Entity, side: Float)] = []
+    private var mouth: Entity?
+    private var mouthCorners: [Entity] = []
     private var hasWeapon = false
     private var hasShield = false
 
@@ -140,14 +145,10 @@ final class CharacterRig {
                                                        topShift: [0, -0.01]), color: skin))
         head.addChild(LowPoly.part("nose", LowPoly.box(0.09, 0.15, bottom: [0.04, 0.05], top: [0.025, 0.02],
                                                        at: [0, 0, 0.1], topShift: [0, -0.01]), color: skin))
-        let eye = Palette.color("night")
-        for side: Float in [-1, 1] {
-            head.addChild(LowPoly.part("eye", LowPoly.block(0.155, 0.18, size: [0.035, 0.01], at: [0.048 * side, 0, 0.112]),
-                                       color: eye))
-        }
         let helmet = gear[.helmet]
         let helmetStyle = helmet.map(EquipmentStyle.style)
         let covered = ["fullHelm", "coif", "hood", "wizardHat"].contains(helmetStyle ?? "")
+        addFace(appearance, ears: !covered && appearance.hairstyle != "Long")
         if !covered { addHair(appearance) }
         if helmetStyle != "fullHelm" { addBeard(appearance) }
         if let helmet { addHelmet(helmet) }
@@ -164,7 +165,7 @@ final class CharacterRig {
         // Arms.
         let sleeveColor = chestStyle == "tunic" ? shirt : chestColor
         let sleeveMetal = Palette.isMetal(sleeveColor)
-        for (shoulder, elbow, hand) in [(shoulderL, elbowL, handL), (shoulderR, elbowR, handR)] {
+        for (shoulder, elbow) in [(shoulderL, elbowL), (shoulderR, elbowR)] {
             shoulder.addChild(LowPoly.part("upperArm", Self.round(-0.30, 0.03, bottom: [0.105, 0.115], top: [0.135, 0.145]),
                                            color: Palette.color(sleeveColor), metal: sleeveMetal))
             let forearmColor = chestStyle == "platebody" || chestStyle == "robeTop" ? sleeveColor : nil
@@ -173,23 +174,32 @@ final class CharacterRig {
                 : Self.round(-0.27, 0, bottom: [0.085, 0.095], top: [0.105, 0.115])
             elbow.addChild(LowPoly.part("forearm", forearmTriangles,
                                         color: forearmColor.map(Palette.color) ?? skin, metal: forearmColor.map(Palette.isMetal) ?? false))
-            hand.addChild(LowPoly.part("hand", Self.round(-0.10, 0, bottom: [0.065, 0.05], top: [0.08, 0.075]), color: skin))
             if chestStyle == "platebody" {
                 shoulder.addChild(LowPoly.part("pauldron", Self.round(-0.08, 0.07, bottom: [0.15, 0.15], top: [0.12, 0.12]),
                                                color: Palette.highlight(chestColor), metal: true))
             }
         }
+        addHands(skin: skin, gloves: gear[.gloves])
         if let gloves = gear[.gloves] { addGloves(gloves) }
 
         // Legs and feet.
         addLegs(style: legStyle, color: legColor, tier: legItem.map(EquipmentStyle.tier) ?? 0)
         let boots = gear[.boots]
+        let shoe = boots?.color ?? "shoes"
         for knee in [kneeL, kneeR] {
-            knee.addChild(LowPoly.part("foot", LowPoly.box(-0.46, -0.40, bottom: [0.11, 0.25], top: [0.11, 0.2],
-                                                           at: [0, 0, 0.045]), color: Palette.color(boots?.color ?? "shoes")))
+            // A darker sole, a shoe that narrows toward the ankle and a rounded toe cap.
+            knee.addChild(LowPoly.part("sole", LowPoly.block(-0.46, -0.443, size: [0.118, 0.258], at: [0, 0, 0.046]),
+                                       color: Palette.color("belt")))
+            knee.addChild(LowPoly.part("foot", LowPoly.box(-0.443, -0.385, bottom: [0.112, 0.245], top: [0.098, 0.15],
+                                                           at: [0, 0, 0.045], topShift: [0, -0.042]), color: Palette.color(shoe)))
+            knee.addChild(LowPoly.part("toe", LowPoly.lying(0.1, 0.172, back: [0.114, 0.064], front: [0.088, 0.044],
+                                                            at: [0, -0.424, 0]), color: Palette.shade(shoe)))
             if let boots {
                 knee.addChild(LowPoly.part("bootShaft", Self.roundBlock(-0.42, -0.26, size: [0.125, 0.135]),
                                            color: Palette.color(boots.color)))
+                knee.addChild(LowPoly.part("bootCuff", Self.roundBlock(-0.285, -0.245, size: [0.145, 0.155]),
+                                           color: EquipmentStyle.tier(boots) >= 3 ? Palette.color("trim") : Palette.highlight(boots.color),
+                                           metal: EquipmentStyle.tier(boots) >= 3))
             }
         }
 
@@ -289,9 +299,62 @@ final class CharacterRig {
             head.addChild(LowPoly.part("hair", Self.round(0.19, 0.3, bottom: [0.222, 0.242], top: [0.2, 0.22], at: [0, 0, -0.008]), color: hair))
             head.addChild(LowPoly.part("hairBack", Self.round(0.06, 0.2, bottom: [0.22, 0.06], top: [0.222, 0.07], at: [0, 0, -0.095]), color: hair))
         }
-        head.addChild(LowPoly.part("brows", LowPoly.block(0.19, 0.205, size: [0.14, 0.012]).map { tri in
-            (tri.0 + [0, 0, 0.112], tri.1 + [0, 0, 0.112], tri.2 + [0, 0, 0.112])
-        }, color: hair))
+    }
+
+    /// Eyes with whites, irises and a glint that blink, brows that move, a mouth with corners for expressions,
+    /// a chin and ears. The joints are kept so animate(time:) can change the expression.
+    private func addFace(_ appearance: Appearance, ears: Bool) {
+        let skin = Palette.color(appearance.skin)
+        let hair = Palette.color(appearance.hair)
+        head.addChild(LowPoly.part("chin", LowPoly.box(-0.004, 0.045, bottom: [0.058, 0.04], top: [0.07, 0.04], at: [0, 0, 0.074]),
+                                   color: skin))
+        for side: Float in [-1, 1] {
+            let eye = LowPoly.joint("eyeJoint", at: [0.046 * side, 0.158, 0.103])
+            eye.addChild(LowPoly.part("eyeWhite", LowPoly.block(-0.013, 0.013, size: [0.04, 0.008]), color: Palette.color("white")))
+            let iris = LowPoly.joint("irisJoint", at: [-0.003 * side, 0, 0.004])
+            iris.addChild(LowPoly.part("eye", LowPoly.block(-0.011, 0.011, size: [0.019, 0.006]), color: Palette.color("night")))
+            iris.addChild(LowPoly.part("glint", LowPoly.block(0.003, 0.008, size: [0.006, 0.004], at: [0.004, 0, 0.004]),
+                                       color: .white))
+            eye.addChild(iris)
+            head.addChild(eye)
+            eyes.append(eye)
+            irises.append(iris)
+
+            let brow = LowPoly.joint("browJoint", at: [0.047 * side, 0.19, 0.105])
+            brow.addChild(LowPoly.part("brows", LowPoly.box(-0.006, 0.006, bottom: [0.052, 0.012], top: [0.046, 0.012]), color: hair))
+            head.addChild(brow)
+            brows.append((brow, side))
+
+            if ears {
+                head.addChild(LowPoly.part("ear", LowPoly.box(0.1, 0.18, bottom: [0.02, 0.05], top: [0.03, 0.04],
+                                                              at: [0.096 * side, 0, -0.008]), color: skin))
+            }
+        }
+        let lips = UIColor(red: 0.42, green: 0.18, blue: 0.15, alpha: 1)
+        let mouth = LowPoly.joint("mouthJoint", at: [0, 0.064, 0.096])
+        mouth.addChild(LowPoly.part("mouth", LowPoly.block(-0.0045, 0.0045, size: [0.034, 0.008]), color: lips))
+        for side: Float in [-1, 1] {
+            let corner = LowPoly.joint("mouthCornerJoint", at: [0.02 * side, 0, 0])
+            corner.addChild(LowPoly.part("mouthCorner", LowPoly.block(-0.0035, 0.0035, size: [0.012, 0.008]), color: lips))
+            mouth.addChild(corner)
+            mouthCorners.append(corner)
+        }
+        head.addChild(mouth)
+        self.mouth = mouth
+    }
+
+    private func addHands(skin: UIColor, gloves: Gear?) {
+        let color = gloves.map { Palette.color($0.color) } ?? skin
+        for (hand, side) in [(handL, Float(-1)), (handR, Float(1))] {
+            // A palm, a slightly curled block of fingers and a thumb that points forward and in toward the body.
+            hand.addChild(LowPoly.part(gloves == nil ? "hand" : "glove",
+                                       Self.round(-0.075, 0, bottom: [0.078, 0.052], top: [0.08, 0.066]), color: color))
+            hand.addChild(LowPoly.part("fingers", LowPoly.box(-0.128, -0.07, bottom: [0.058, 0.034], top: [0.072, 0.046],
+                                                              at: [0, 0, 0.006], topShift: [0, -0.004]), color: color))
+            hand.addChild(LowPoly.part("thumb", LowPoly.box(-0.092, -0.03, bottom: [0.02, 0.02], top: [0.026, 0.026],
+                                                            at: [-0.012 * side, 0, 0.03], topShift: [0.004 * side, -0.01]),
+                                       color: color))
+        }
     }
 
     private func addBeard(_ appearance: Appearance) {
@@ -376,9 +439,7 @@ final class CharacterRig {
     private func addGloves(_ item: Gear) {
         let color = item.color
         let vambrace = EquipmentStyle.style(item) == "vambraces"
-        for (elbow, hand) in [(elbowL, handL), (elbowR, handR)] {
-            hand.addChild(LowPoly.part("glove", Self.round(-0.105, 0.005, bottom: [0.075, 0.06], top: [0.09, 0.085]),
-                                       color: Palette.color(color)))
+        for elbow in [elbowL, elbowR] {
             elbow.addChild(LowPoly.part(vambrace ? "vambrace" : "cuff",
                                         LowPoly.box(-0.27, vambrace ? -0.06 : -0.2, bottom: [0.105, 0.115], top: [0.11, 0.12]),
                                         color: Palette.shade(color)))
@@ -469,45 +530,11 @@ final class CharacterRig {
     // MARK: Pet
 
     private func addPet(_ id: String, stage: Int) {
-        let pet = Entity()
-        let scale = 0.7 + 0.12 * Float(max(1, min(4, stage)) - 1)
-        pet.scale = [scale, scale, scale]
-        pet.position = [0.62, 0, 0.18]
-        pet.orientation = simd_quatf(angle: -0.5, axis: [0, 1, 0])
-        switch id {
-        case "moth":
-            let body = Palette.color("gold")
-            pet.addChild(LowPoly.part("petBody", LowPoly.box(0.75, 0.9, bottom: [0.06, 0.14], top: [0.07, 0.16]), color: body))
-            for side: Float in [-1, 1] {
-                pet.addChild(LowPoly.part("wing", LowPoly.box(0.82, 0.84, bottom: [0.2, 0.18], top: [0.22, 0.2], at: [0.13 * side, 0, 0]),
-                                          color: Palette.color(stage >= 3 ? "moonsilver" : "paper")))
-            }
-        case "fox":
-            let fur = Palette.color(stage >= 4 ? "trim" : "auburn")
-            pet.addChild(LowPoly.part("petBody", LowPoly.box(0.12, 0.28, bottom: [0.14, 0.32], top: [0.13, 0.3]), color: fur))
-            pet.addChild(LowPoly.part("petHead", LowPoly.box(0.26, 0.4, bottom: [0.13, 0.13], top: [0.11, 0.11], at: [0, 0, 0.18]), color: fur))
-            pet.addChild(LowPoly.part("snout", LowPoly.box(0.27, 0.32, bottom: [0.06, 0.08], top: [0.03, 0.04], at: [0, 0, 0.27]), color: Palette.color("white")))
-            for side: Float in [-1, 1] {
-                pet.addChild(LowPoly.part("ear", LowPoly.box(0.4, 0.48, bottom: [0.04, 0.03], top: [0, 0], at: [0.04 * side, 0, 0.17]), color: fur))
-                for z: Float in [-0.1, 0.1] {
-                    pet.addChild(LowPoly.part("paw", LowPoly.block(0, 0.13, size: [0.04, 0.04], at: [0.05 * side, 0, z]), color: Palette.color("night")))
-                }
-            }
-            pet.addChild(LowPoly.part("tail", Self.round(0.18, 0.26, bottom: [0.07, 0.07], top: [0.03, 0.03], at: [0, 0, -0.18], topShift: [0, -0.2]),
-                                      color: stage >= 3 ? Palette.color("gold") : fur))
-        default:
-            let leaf = Palette.color("green")
-            pet.addChild(LowPoly.part("pot", LowPoly.box(0, 0.12, bottom: [0.12, 0.12], top: [0.16, 0.16]), color: Palette.color("copper")))
-            pet.addChild(LowPoly.part("stem", LowPoly.block(0.12, 0.3 + 0.05 * Float(stage), size: [0.025, 0.025]), color: leaf))
-            for side: Float in [-1, 1] {
-                pet.addChild(LowPoly.part("leaf", LowPoly.box(0.22, 0.25, bottom: [0.12, 0.05], top: [0.1, 0.04], at: [0.07 * side, 0, 0]), color: leaf))
-            }
-            if stage >= 3 {
-                pet.addChild(LowPoly.part("bloom", LowPoly.prism(sides: 5, 0.34, 0.42, bottomRadius: 0.06, topRadius: 0.03,
-                                                                 at: [0, 0.05 * Float(stage - 3), 0]), color: Palette.color("plume")))
-            }
-        }
-        root.addChild(pet)
+        let pet = PetRig.build(id, stage: stage)
+        // Pets are modelled at their natural size; scale them to sit beside the character.
+        pet.root.position = [0.62, 0, 0.18]
+        pet.root.orientation = simd_quatf(angle: -0.5, axis: [0, 1, 0])
+        root.addChild(pet.root)
         self.pet = pet
     }
 
@@ -525,6 +552,10 @@ final class CharacterRig {
         var bendL: Float = hasShield ? 0.5 : 0.12, bendR: Float = hasWeapon ? 0.35 : 0.12
         var legL: Float = 0, legR: Float = 0, kneeBendL: Float = 0, kneeBendR: Float = 0
         let breathe = sin(t * 1.7)
+        // Expression: blink about every four seconds, smile from -1 (frown) to 1, mouth opening, brow lift and frown.
+        let blink = t.truncatingRemainder(dividingBy: 3.9)
+        var eyeOpen: Float = blink > 3.76 ? 0.12 : 1
+        var smile: Float = 0.25, mouthOpen: Float = 1, browLift: Float = 0, browFrown: Float = 0, gaze: Float = 0
 
         switch motion {
         case .idle:
@@ -552,6 +583,9 @@ final class CharacterRig {
             legR = -0.15
             kneeBendL = 0.2
             armL = hasShield ? 0.4 : 0.2
+            smile = -0.4
+            mouthOpen = 1 + 1.4 * (1 - windUp)
+            browFrown = 0.3
         case .levelUp:
             let cycle = t.truncatingRemainder(dividingBy: 2.4)
             let jump = cycle < 1 ? sin(cycle * .pi) : 0
@@ -561,6 +595,9 @@ final class CharacterRig {
             spreadR = spreadL
             kneeBendL = 0.3 * jump
             kneeBendR = 0.3 * jump
+            smile = 1
+            mouthOpen = 2.2
+            browLift = 0.007
         case .study:
             headPitch = 0.3
             armL = 0.55
@@ -568,6 +605,9 @@ final class CharacterRig {
             bendL = 1.1
             bendR = 1.1
             torsoPitch = 0.06 + 0.01 * breathe
+            gaze = -0.004
+            smile = 0
+            browFrown = 0.12
         case .rest:
             torsoPitch = 0.16
             headPitch = 0.4 + 0.02 * breathe
@@ -575,6 +615,8 @@ final class CharacterRig {
             spreadR = 0.03
             kneeBendL = 0.05
             kneeBendR = 0.05
+            eyeOpen = 0.12
+            smile = 0.15
         }
 
         root.orientation = simd_quatf(angle: yaw + spin, axis: [0, 1, 0])
@@ -589,8 +631,14 @@ final class CharacterRig {
         hipR.orientation = pitch(legR)
         kneeL.orientation = pitch(-kneeBendL)
         kneeR.orientation = pitch(-kneeBendR)
-        if let pet {
-            pet.position.y = motion == .rest ? 0 : 0.03 * max(0, sin(t * 3))
+        for eye in eyes { eye.scale = [1, eyeOpen, 1] }
+        for iris in irises { iris.position.y = gaze }
+        mouth?.scale = [1, mouthOpen, 1]
+        for corner in mouthCorners { corner.position.y = 0.0055 * smile }
+        for (joint, side) in brows {
+            joint.position.y = 0.19 + browLift
+            joint.orientation = roll(side * browFrown)
         }
+        pet?.animate(time: t, resting: motion == .rest)
     }
 }
