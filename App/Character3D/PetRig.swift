@@ -204,7 +204,7 @@ final class PetRig {
         let stem: Float = stage == 1 ? 0.06 : 0.04
         add("stem", LowPoly.block(0, stem, size: [0.016, 0.016]), CreatureColor.leaf, to: crown)
         let leafCount = stage == 1 ? 2 : stage == 4 ? 5 : 3
-        let leafLength: Float = stage == 1 ? 0.06 : stage == 4 ? 0.11 : 0.08
+        let leafLength: Float = stage == 1 ? 0.07 : stage == 4 ? 0.12 : 0.1
         for index in 0..<leafCount {
             let angle = Float(index) / Float(leafCount) * 2 * .pi + 0.3
             let joint = LowPoly.joint("leafJoint", at: [0, stem, 0])
@@ -220,11 +220,11 @@ final class PetRig {
             for index in 0..<5 {
                 let angle = Float(index) / 5 * 2 * .pi
                 let joint = LowPoly.joint("petalJoint", at: [0, stem + 0.012, 0])
-                joint.orientation = simd_quatf(angle: angle, axis: [0, 1, 0]) * simd_quatf(angle: 0.35, axis: [0, 0, 1])
-                add("petal", LowPoly.leaf(length: 0.055, width: 0.045), CreatureColor.petal, to: joint)
+                joint.orientation = simd_quatf(angle: angle, axis: [0, 1, 0]) * simd_quatf(angle: 0.3, axis: [0, 0, 1])
+                add("petal", LowPoly.leaf(length: 0.085, width: 0.065, thickness: 0.012), CreatureColor.petal, to: joint)
                 crown.addChild(joint)
             }
-            add("bloom", LowPoly.gem(sides: 5, radius: 0.02, height: 0.035, at: [0, stem + 0.02, 0]), Palette.color("trim"),
+            add("bloom", LowPoly.gem(sides: 5, radius: 0.03, height: 0.05, at: [0, stem + 0.02, 0]), Palette.color("trim"),
                 to: crown, glowing: stage == 4)
         }
         if stage >= 2 {
@@ -232,7 +232,7 @@ final class PetRig {
             for side: Float in [-1, 1] {
                 let joint = LowPoly.joint("armJoint", at: [width * 0.45 * side, height * 0.4, 0])
                 joint.orientation = simd_quatf(angle: side > 0 ? -0.5 : .pi + 0.5, axis: [0, 0, 1])
-                add("leafArm", LowPoly.leaf(length: stage == 4 ? 0.1 : 0.075, width: 0.04), CreatureColor.leaf, to: joint)
+                add("leafArm", LowPoly.leaf(length: stage == 4 ? 0.12 : 0.1, width: 0.06, thickness: 0.012), CreatureColor.leaf, to: joint)
                 body.addChild(joint)
                 sway.append((joint, side, side > 0 ? -0.5 : .pi + 0.5))
             }
@@ -356,7 +356,7 @@ final class PetRig {
             head.orientation = simd_quatf(angle: nod, axis: [1, 0, 0]) * simd_quatf(angle: 0.12 * sin(t * 0.5) * calm, axis: [0, 1, 0])
         }
         for (joint, side) in wings {
-            let flap = resting ? 0.9 : 0.15 + 0.55 * abs(sin(t * 6))
+            let flap = resting ? 1.0 : 0.45 + 0.4 * abs(sin(t * 6))
             joint.orientation = simd_quatf(angle: side * flap, axis: [0, 0, 1])
         }
         for (joint, side, rest) in sway {

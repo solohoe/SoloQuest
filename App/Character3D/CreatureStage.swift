@@ -114,7 +114,7 @@ struct CreatureStage: View {
         let camera = PerspectiveCamera()
         camera.camera.fieldOfViewInDegrees = fov
         let target: SIMD3<Float> = [center.x, center.y, center.z]
-        camera.look(at: target, from: target + [0, extents.y * 0.22, distance], relativeTo: nil)
+        camera.look(at: target, from: target + [0, max(extents.y, max(extents.x, extents.z) * 0.6) * 0.3, distance], relativeTo: nil)
         return camera
     }
 }

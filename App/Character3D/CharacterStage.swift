@@ -204,7 +204,7 @@ struct CreatureGallery: View {
             case .faces:
                 let people: [(Appearance, CharacterMotion)] = [
                     (Appearance(), .idle),
-                    (Appearance(skin: "umber", hair: "brown", hairstyle: "Ponytail", clothes: "green"), .levelUp),
+                    (Appearance(skin: "umber", hair: "brown", hairstyle: "Ponytail", clothes: "green"), .study),
                     (Appearance(skin: "paper", hair: "night", hairstyle: "Short", clothes: "blue", beard: "Full beard"), .attack),
                     (Appearance(skin: "honey", hair: "white", hairstyle: "Bald", clothes: "purple", beard: "Goatee"), .rest)
                 ]

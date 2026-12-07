@@ -1,5 +1,12 @@
 # Changelog
 
+## Livelier character, 3D pets and bosses
+
+- Your character has a real face: eyes that blink, brows, ears and a mouth that smiles, grins on level up and grimaces in battle.
+- Hands have fingers and a thumb, and shoes have soles and toe caps. Boots add a cuff.
+- Pets are now 3D, with a different model for every evolution stage, from the Glow Grub to the Starlight Monarch.
+- Bosses are now 3D: an armored Guardian, a floating Wisp and a stone Golem. Beaten bosses slump beside their treasure.
+
 ## Keep until done and your own task order
 
 - Turn on Keep until done for a task and it moves to the next day, with its progress, until you check it off. It's in the editor and the long-press menu, kept tasks show a pin, and carried ones say how long they've been carried.
