@@ -60,6 +60,16 @@ struct QuestEditor: View {
                         }
                     }
                 }
+                if quest.period == .daily {
+                    Section {
+                        Toggle("Keep until done", isOn: Binding(
+                            get: { book.keepsUntilDone(quest) },
+                            set: { book.setKeepsUntilDone($0, for: &quest) }
+                        ))
+                    } footer: {
+                        Text("If it isn't checked off, it moves to the next day with its progress, and keeps moving until you finish it.")
+                    }
+                }
                 Section {
                     Toggle(quest.period == .daily ? "Daily time goal" : "Time goal", isOn: timeGoalEnabled)
                     if let minutes = quest.timeGoalMinutes {

@@ -24,16 +24,24 @@ extension ProfileModel {
         return changeQuests { try $0.moveTask(quest.id, from: day, to: QuestDay(tomorrow), reason: .continueWork) }
     }
 
+    /// Moves a task within a visible list and saves the result as your task order.
+    @discardableResult
+    func shiftTask(_ quest: Quest, in order: [UUID], to position: TaskShift) -> Bool {
+        withAnimation { changeQuests { _ = $0.shiftTask(quest.id, in: order, to: position) } }
+    }
+
+    /// Turns on or off carrying a task forward each day until it is checked off.
+    @discardableResult
+    func setKeepsUntilDone(_ on: Bool, for quest: Quest) -> Bool {
+        changeQuests { try $0.setKeepsUntilDone(on, forTask: quest.id) }
+    }
+
     /// Schedules a fresh copy for tomorrow without moving today's progress.
     @discardableResult
     func repeatTomorrow(_ quest: Quest, from day: QuestDay) -> Bool {
         guard let date = day.date(), let tomorrow = QuestDay.calendar.date(byAdding: .day, value: 1, to: date) else { return false }
         return changeQuests { _ = try $0.repeatTask(quest.id, on: QuestDay(tomorrow), today: day) }
     }
-}
-
-extension Quest {
-    var flagged: Bool { priority || priorityLevel == .high || priorityLevel == .critical }
 }
 
 /// A checklist row with a one-tap completion circle and a link to the task's details.
@@ -87,6 +95,10 @@ struct TaskCheckRow: View {
                             Image(systemName: "flag.fill").font(.caption).foregroundStyle(.orange)
                                 .accessibilityLabel("Priority")
                         }
+                        if status == .open && book.keepsUntilDone(quest) {
+                            Image(systemName: "pin.fill").font(.caption2).foregroundStyle(.secondary)
+                                .accessibilityLabel("Kept until done")
+                        }
                     }
                     let skills = quest.trainedSkills(in: model.profile.progression)
                     let info = detail(status: status, book: book, scheduled: scheduled, canToggle: canToggle)
@@ -128,6 +140,10 @@ struct TaskCheckRow: View {
             if streak >= 2 { parts.append("🔥 \(streak)") }
         }
         if status != .open && status != .complete { parts.append(status.rawValue.capitalized) }
+        if status == .open, let origin = book.carriedFrom(quest, on: day), let days = origin.distance(to: day), days > 0,
+           let date = origin.date() {
+            parts.append("Carried \(days) \(days == 1 ? "day" : "days") · since \(date.formatted(.dateTime.month(.abbreviated).day()))")
+        }
         if quest.paused { parts.append("Paused") } else if !scheduled && quest.period == .daily { parts.append("Not scheduled today") }
         if let project = book.project(for: quest) { parts.append(project.name) }
         if quest.measure.usesAmount {
@@ -162,6 +178,8 @@ struct TaskSwipeActions: ViewModifier {
     let quest: Quest
     let day: QuestDay
     @Binding var moving: QuestMoveDraft?
+    /// The visible list this row belongs to, when it can be reordered.
+    var order: [UUID]? = nil
     @State private var confirmingDelete = false
 
     func body(content: Content) -> some View {
@@ -187,6 +205,23 @@ struct TaskSwipeActions: ViewModifier {
                 }
             }
             .contextMenu {
+                if let order, order.count > 1, let index = order.firstIndex(of: quest.id) {
+                    if index > 0 {
+                        Button("Move to top", systemImage: "arrow.up.to.line") { model.shiftTask(quest, in: order, to: .top) }
+                        Button("Move up", systemImage: "arrow.up") { model.shiftTask(quest, in: order, to: .up) }
+                    }
+                    if index < order.count - 1 {
+                        Button("Move down", systemImage: "arrow.down") { model.shiftTask(quest, in: order, to: .down) }
+                    }
+                    Divider()
+                }
+                if quest.period == .daily {
+                    let keeps = book.keepsUntilDone(quest)
+                    Button(keeps ? "Stop keeping until done" : "Keep until done",
+                           systemImage: keeps ? "pin.slash" : "pin") {
+                        model.setKeepsUntilDone(!keeps, for: quest)
+                    }
+                }
                 if open {
                     Button("Continue tomorrow", systemImage: "arrow.forward") { model.continueTomorrow(quest, from: day) }
                     Button("Continue on another date", systemImage: "calendar.badge.clock") {
@@ -214,8 +249,9 @@ struct TaskSwipeActions: ViewModifier {
 }
 
 extension View {
-    func taskSwipeActions(model: ProfileModel, quest: Quest, day: QuestDay, moving: Binding<QuestMoveDraft?>) -> some View {
-        modifier(TaskSwipeActions(model: model, quest: quest, day: day, moving: moving))
+    func taskSwipeActions(model: ProfileModel, quest: Quest, day: QuestDay, moving: Binding<QuestMoveDraft?>,
+                          order: [UUID]? = nil) -> some View {
+        modifier(TaskSwipeActions(model: model, quest: quest, day: day, moving: moving, order: order))
     }
 }
 
@@ -247,7 +283,8 @@ enum TaskDefaults {
 
     static func usesAdvancedOptions(_ quest: Quest) -> Bool {
         quest.customXP != nil || quest.customGold != nil || (quest.healthReward ?? 0) > 0 ||
-            (quest.measure != .checklist && quest.measure != .duration) || quest.parentID != nil || quest.paused || quest.unfinishedPolicy != nil ||
+            (quest.measure != .checklist && quest.measure != .duration) || quest.parentID != nil || quest.paused ||
+            (quest.unfinishedPolicy.map { [.skip, .excuse, .nextScheduled].contains($0) } ?? false) ||
             !(quest.prerequisiteIDs ?? []).isEmpty || quest.urgentOverride != nil || quest.importantOverride != nil
     }
 }

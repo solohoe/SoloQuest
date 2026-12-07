@@ -17,6 +17,8 @@ struct QuestMove: Codable, Equatable, Identifiable {
 enum UnfinishedPolicy: String, Codable, CaseIterable, Identifiable {
     case fresh, nextDay, nextScheduled, skip, excuse
     var id: Self { self }
+    /// Whether an unfinished occurrence moves forward instead of being left behind.
+    var carries: Bool { self == .nextDay || self == .nextScheduled }
     var title: String {
         switch self {
         case .fresh: "Keep history and start fresh"
@@ -86,9 +88,7 @@ extension QuestBook {
         var moved = false
         let profiles = Dictionary(uniqueKeysWithValues: lifeWorkspace.profiles.map { ($0.id, $0) })
         for quest in quests where quest.period == .daily && !quest.paused {
-            let localDefault = quest.lifeProfileID.flatMap { profiles[$0]?.unfinishedPolicy }
-            let policy = quest.unfinishedPolicy ?? project(for: quest)?.unfinishedPolicy ??
-                localDefault ?? defaultUnfinishedPolicy ?? .fresh
+            let policy = unfinishedPolicy(for: quest, profiles: profiles)
             guard policy != .fresh else { continue }
 
             // A saved, unfinished occurrence takes precedence over an empty one.
@@ -138,6 +138,50 @@ extension QuestBook {
             }
         }
         return moved
+    }
+
+    /// The policy a task follows when it has no setting of its own: its project's, then its life profile's, then the global default.
+    func inheritedUnfinishedPolicy(for quest: Quest, profiles: [UUID: LifeProfile]? = nil) -> UnfinishedPolicy {
+        var profile: LifeProfile?
+        if let id = quest.lifeProfileID {
+            if let profiles { profile = profiles[id] } else { profile = lifeWorkspace.profiles.first { $0.id == id } }
+        }
+        return project(for: quest)?.unfinishedPolicy ?? profile?.unfinishedPolicy ?? defaultUnfinishedPolicy ?? .fresh
+    }
+
+    func unfinishedPolicy(for quest: Quest, profiles: [UUID: LifeProfile]? = nil) -> UnfinishedPolicy {
+        quest.unfinishedPolicy ?? inheritedUnfinishedPolicy(for: quest, profiles: profiles)
+    }
+
+    /// Whether an unfinished occurrence keeps moving forward each day until it is checked off.
+    func keepsUntilDone(_ quest: Quest) -> Bool {
+        quest.period == .daily && unfinishedPolicy(for: quest).carries
+    }
+
+    /// Turns keep until done on or off for a task, deferring to the inherited policy when it already matches.
+    func setKeepsUntilDone(_ on: Bool, for quest: inout Quest) {
+        let inherited = inheritedUnfinishedPolicy(for: quest).carries
+        if on {
+            quest.unfinishedPolicy = inherited ? nil : .nextDay
+        } else {
+            quest.unfinishedPolicy = inherited ? .fresh : nil
+        }
+    }
+
+    mutating func setKeepsUntilDone(_ on: Bool, forTask id: UUID) throws {
+        guard let index = quests.firstIndex(where: { $0.id == id && $0.period == .daily }) else { throw QuestError.missing }
+        var quest = quests[index]
+        setKeepsUntilDone(on, for: &quest)
+        quests[index] = quest
+    }
+
+    /// The day an occurrence shown on `day` was first planned, when it has been carried forward unfinished.
+    func carriedFrom(_ quest: Quest, on day: QuestDay) -> QuestDay? {
+        guard let item = record(for: quest, on: day) else { return nil }
+        let origin = (quest.occurrenceMoves ?? [])
+            .filter { $0.recordID == item.id && $0.reason == .continueWork }
+            .map(\.from).min()
+        return origin.flatMap { $0 < day ? $0 : nil }
     }
 
     func nextAvailable(for quest: Quest, from day: QuestDay, calendar: Calendar) -> QuestDay? {

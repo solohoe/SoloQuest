@@ -212,19 +212,25 @@ struct SoloQuestWidgetView: View {
     private func checklist(_ data: WidgetQuestData) -> some View {
         let pose = emote ?? WidgetEmote.choose(for: data, at: date)
         if family == .accessoryRectangular {
-            // The tasks you have left, with your character alive and reacting to the day on the right.
+            // Your top tasks in the order you set on Home, with your character alive and reacting to the day on the right.
+            // With three or more left, the title gives way so the top three fit.
+            let top = data.open.prefix(3)
+            let compact = top.count == 3
             HStack(alignment: .center, spacing: 4) {
-                VStack(alignment: .leading, spacing: 2) {
-                    Text(leftTitle(data)).font(.headline).lineLimit(1)
+                VStack(alignment: .leading, spacing: compact ? 1 : 2) {
+                    if !compact {
+                        Text(leftTitle(data)).font(.headline).lineLimit(1)
+                    }
                     if data.open.isEmpty {
                         Label(data.studyText + " studied", systemImage: "timer").font(.caption2)
                     }
-                    ForEach(data.open.prefix(2)) { task in
+                    ForEach(top) { task in
                         HStack(spacing: 5) {
                             if task.actionable {
-                                checkButton(task, day: data.day, size: .body)
+                                checkButton(task, day: data.day, size: compact ? .callout : .body)
                             } else {
-                                Image(systemName: "circle.dotted").font(.body).accessibilityLabel("Open in SoloQuest")
+                                Image(systemName: "circle.dotted").font(compact ? .callout : .body)
+                                    .accessibilityLabel("Open in SoloQuest")
                             }
                             Text(task.title).font(.caption.weight(.semibold)).lineLimit(1).privacySensitive()
                         }

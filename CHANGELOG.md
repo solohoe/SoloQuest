@@ -1,5 +1,11 @@
 # Changelog
 
+## Keep until done and your own task order
+
+- Turn on Keep until done for a task and it moves to the next day, with its progress, until you check it off. It's in the editor and the long-press menu, kept tasks show a pin, and carried ones say how long they've been carried.
+- Hold and drag tasks on Home, or use Move to top, Move up and Move down in the long-press menu, to set your own order. It's saved for later days, and Your order › Use automatic order switches back.
+- The Lock Screen tasks widget shows your top three tasks in that order, and Next Task shows your first.
+
 ## A home your character lives in
 
 - Your home is now a drawn room with your character living in it, relaxing, reading, daydreaming and sleeping in bed at night.

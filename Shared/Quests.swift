@@ -244,6 +244,8 @@ struct QuestBook: Codable, Equatable {
     var protectedDays: [String]?
     /// Tasks the user deleted. Kept out of every list, but their history keeps earned rewards valid.
     var deletedTasks: [Quest]?
+    /// Daily task IDs in the order you arranged them by hand, used by Home and the widgets. Nil means automatic order.
+    var taskOrder: [UUID]?
 
     mutating func save(_ input: Quest, today: QuestDay = QuestDay()) throws {
         var quest = input

@@ -8,6 +8,11 @@ First iPhone testing showed the app felt like a game that required productivity.
 - [ ] Priority 3, refinement: Richer faces, hands and feet, 3D boss and pet portraits, widget character art and optional hand-made USDZ parts
 - [x] Priority 4: Full regression pass, data compatibility checks, widget and timer checks, and an updated iPhone build with approval
 
+## Requested improvements
+
+- [x] Keep a task until done, carrying it forward each day until it is checked off
+- [x] Your own task order on Home, with your top three on the Lock Screen widget
+
 # Personal-use roadmap
 
 | Phase | Acceptance criteria |

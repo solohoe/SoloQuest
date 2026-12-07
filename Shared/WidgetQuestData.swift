@@ -77,7 +77,7 @@ struct WidgetQuestData {
         }.flatMap { [$0.opensAt, $0.closesAt] }.compactMap { minute in
             calendar.date(bySettingHour: minute / 60, minute: minute % 60, second: 0, of: date)
         }.filter { $0 > date }.min()
-        quests = book.agenda(book.quests, at: date, selectedOnly: false, calendar: calendar).compactMap { quest in
+        quests = book.ordered(book.agenda(book.quests, at: date, selectedOnly: false, calendar: calendar)).compactMap { quest in
             guard !book.isPrivate(quest.id), quest.period == .daily, quest.isScheduled(on: today, calendar: calendar) else { return nil }
             let status = book.record(for: quest, on: today)?.status ?? .open
             guard status != .excused else { return nil }

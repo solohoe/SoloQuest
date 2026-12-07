@@ -68,6 +68,9 @@ struct ProfileBackup: Codable {
         let questIDs = Set(book.everyTask.map(\.id))
         let recordsByID = Dictionary(uniqueKeysWithValues: book.records.map { ($0.id, $0) })
         try check(valid(book.unfinishedCheckedThrough))
+        if let order = book.taskOrder {
+            try check(order.count <= 10_000 && unique(order) && order.allSatisfy(questIDs.contains))
+        }
         try check(unique(book.everyTask.flatMap { ($0.occurrenceMoves ?? []).map(\.id) }))
         for quest in book.everyTask {
             try check(valid(quest.start) && valid(quest.deadline))

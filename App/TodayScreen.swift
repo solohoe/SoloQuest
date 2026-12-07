@@ -24,8 +24,8 @@ struct TodayScreen: View {
             let profile = model.profile
             let book = profile.questBook
             let tasks = book.agenda(book.visible(.daily, today: day), at: now)
-            let open = tasks.filter { (book.record(for: $0, on: day)?.status ?? .open) == .open }
-                .sorted(by: todayOrder)
+            let open = book.ordered(tasks.filter { (book.record(for: $0, on: day)?.status ?? .open) == .open })
+            let openIDs = open.map(\.id)
             let finished = tasks.filter { (book.record(for: $0, on: day)?.status ?? .open) != .open }
             List {
                 progress(done: finished.filter { book.record(for: $0, on: day)?.status == .complete }.count,
@@ -35,7 +35,12 @@ struct TodayScreen: View {
                 Section {
                     ForEach(open) { quest in
                         TaskCheckRow(model: model, quest: quest, day: day)
-                            .taskSwipeActions(model: model, quest: quest, day: day, moving: $moving)
+                            .taskSwipeActions(model: model, quest: quest, day: day, moving: $moving, order: openIDs)
+                    }
+                    .onMove { source, destination in
+                        withAnimation {
+                            _ = model.changeQuests { $0.moveTasks(in: openIDs, fromOffsets: source, toOffset: destination) }
+                        }
                     }
                     quickAdd(day: day)
                     if !finished.isEmpty {
@@ -54,10 +59,25 @@ struct TodayScreen: View {
                     HStack {
                         Text("Today’s tasks")
                         Spacer()
+                        if book.taskOrder != nil {
+                            Menu {
+                                Button("Use automatic order", systemImage: "arrow.up.arrow.down") {
+                                    withAnimation { _ = model.changeQuests { $0.resetTaskOrder() } }
+                                }
+                            } label: {
+                                Label("Your order", systemImage: "line.3.horizontal")
+                            }
+                            .font(.footnote).textCase(nil)
+                            .accessibilityLabel("Task order options")
+                        }
                         Button("All tasks") { openTab(.tasks) }.font(.footnote).textCase(nil)
                     }
                 } footer: {
-                    if tasks.isEmpty { Text("Nothing scheduled today. Try “Gym at 6pm every Monday !high”.") }
+                    if tasks.isEmpty {
+                        Text("Nothing scheduled today. Try “Gym at 6pm every Monday !high”.")
+                    } else if open.count > 1 && book.taskOrder == nil {
+                        Text("Hold and drag a task, or use its menu, to set your order. Your top three show on the Lock Screen widget.")
+                    }
                 }
                 weeklyGoals(book: book, day: day)
                 if showStudy { StudyQuickStart(model: model, openStudy: { openTab(.study) }) }
@@ -133,16 +153,6 @@ struct TodayScreen: View {
                         .textCase(nil)
                 }
             }
-        }
-    }
-
-    /// Timed tasks first in time order, then flagged tasks, then the rest in their saved order.
-    private func todayOrder(_ lhs: Quest, _ rhs: Quest) -> Bool {
-        switch (lhs.time, rhs.time) {
-        case let (left?, right?): left < right
-        case (.some, nil): true
-        case (nil, .some): false
-        case (nil, nil): lhs.flagged && !rhs.flagged
         }
     }
 
