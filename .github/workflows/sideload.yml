@@ -57,4 +57,4 @@ jobs:
             SoloQuest-widgets.ipa
             SoloQuest-basic.ipa
           if-no-files-found: error
-          retention-days: 14
+          retention-days: 90
