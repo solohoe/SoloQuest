@@ -10,7 +10,7 @@ A Today's wins section on Home logs wins through the day with their time, remova
 
 Projects have a new List tab, the default for projects without scheduled tasks, for things to do someday such as prints to make next. Items are added from a field that stays ready for the next one, checked off, dragged into order, edited with notes, swiped away, and finished ones collapse under Show done with Clear done items. List items aren't scheduled and give no rewards, so a list can't be farmed for XP; Schedule as a task turns one into a one-time project task on a chosen day and checks it off. The old Checklist tab is now called Tasks.
 
-Schema 34 adds optional carryRequests to the quest book, showOnWidgets to tasks, wins to daily plans and listItems to projects. Backups check each. DailyFlowTests adds 8 unit tests. [Simulator run 48385321002](https://github.com/solohoe/SoloQuest/actions/runs/48385321002) passed 140 unit tests and all 8 UI tests.
+Schema 34 adds optional carryRequests to the quest book, showOnWidgets to tasks, wins to daily plans and listItems to projects. Backups check each. DailyFlowTests adds 8 unit tests. [Simulator run 48385321002](https://github.com/solohoe/SoloQuest/actions/runs/48385321002) passed 140 unit tests and all 8 UI tests. [Free iPhone Build run 48391927290](https://github.com/solohoe/SoloQuest/actions/runs/48391927290) produced both IPAs.
 
 ## Character art refinement: faces, hands, feet, 3D pets and bosses
 
