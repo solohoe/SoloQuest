@@ -1,5 +1,13 @@
 # Changelog
 
+## Continue without moving, Everyday tasks, wins and project lists
+
+- Continue tomorrow keeps the task on today so you can still finish it. It only moves to tomorrow, with its progress, if the day ends unfinished.
+- Home separates repeating tasks into an Everyday section.
+- Choose which tasks show on your Home Screen and Lock Screen widgets with Show on widgets.
+- Log wins through the day under Today's wins, then tap End the day to look back in the evening review.
+- Projects have a List tab for things to do someday, like prints to make next, that you check off without scheduling. Any item can become a scheduled task.
+
 ## Livelier character, 3D pets and bosses
 
 - Your character has a real face: eyes that blink, brows, ears and a mouth that smiles, grins on level up and grimaces in battle.

@@ -13,6 +13,10 @@ First iPhone testing showed the app felt like a game that required productivity.
 
 - [x] Keep a task until done, carrying it forward each day until it is checked off
 - [x] Your own task order on Home, with your top three on the Lock Screen widget
+- [x] Continue tomorrow keeps the task on today until the day ends
+- [x] Everyday tasks in their own Home section, and a choice of which tasks show on widgets
+- [x] Log wins through the day and end the day with them
+- [x] Project lists for things to do someday, checked off without scheduling
 
 # Personal-use roadmap
 

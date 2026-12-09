@@ -5,6 +5,14 @@ struct DailyPlan: Codable, Equatable {
     var lifeProfileID: UUID?
     var priorities: [UUID] = []
     var reflection = ""
+    /// Wins logged through the day, shown again in the evening review.
+    var wins: [DailyWin]?
+}
+
+struct DailyWin: Codable, Equatable, Identifiable {
+    var id = UUID()
+    var text: String
+    var created: Date
 }
 
 enum ReviewDecision: Equatable {
@@ -49,6 +57,28 @@ extension QuestBook {
     mutating func saveReflection(_ text: String, on day: QuestDay) {
         var plan = plan(for: day)
         plan.reflection = String(text.prefix(8_000))
+        savePlan(plan)
+    }
+
+    /// Logs a win for the day, such as "Fixed the printer" or "Walked after lunch".
+    @discardableResult
+    mutating func logWin(_ text: String, on day: QuestDay, at now: Date = .now) -> DailyWin? {
+        let trimmed = text.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !trimmed.isEmpty else { return nil }
+        var plan = plan(for: day)
+        var wins = plan.wins ?? []
+        guard wins.count < 200 else { return nil }
+        let win = DailyWin(text: String(trimmed.prefix(500)), created: now)
+        wins.append(win)
+        plan.wins = wins
+        savePlan(plan)
+        return win
+    }
+
+    mutating func removeWin(_ id: UUID, on day: QuestDay) {
+        var plan = plan(for: day)
+        plan.wins?.removeAll { $0.id == id }
+        if plan.wins?.isEmpty == true { plan.wins = nil }
         savePlan(plan)
     }
 

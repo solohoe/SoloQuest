@@ -66,8 +66,12 @@ struct QuestEditor: View {
                             get: { book.keepsUntilDone(quest) },
                             set: { book.setKeepsUntilDone($0, for: &quest) }
                         ))
+                        Toggle("Show on widgets", isOn: Binding(
+                            get: { quest.showOnWidgets == true },
+                            set: { quest.showOnWidgets = $0 ? true : nil }
+                        ))
                     } footer: {
-                        Text("If it isn't checked off, it moves to the next day with its progress, and keeps moving until you finish it.")
+                        Text("Keep until done moves an unfinished task to the next day with its progress until you finish it. When you choose tasks to show on widgets, the Home Screen and Lock Screen widgets show only those.")
                     }
                 }
                 Section {

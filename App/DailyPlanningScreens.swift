@@ -169,6 +169,11 @@ struct EveningReview: View {
                 LifeProfileMenu(model: model)
                 DatePicker("Review date", selection: $date, in: ...Date.now, displayedComponents: .date)
             }
+            Section("Wins") {
+                let wins = book.plan(for: day).wins ?? []
+                if wins.isEmpty { Text("No wins logged. Add them from Today’s wins on Home.").foregroundStyle(.secondary) }
+                ForEach(wins) { win in Label(win.text, systemImage: "trophy.fill") }
+            }
             Section("Completed") {
                 if done.isEmpty { Text("No completions recorded.").foregroundStyle(.secondary) }
                 ForEach(done) { task in Label(task.title, systemImage: "checkmark.circle.fill") }
@@ -176,7 +181,7 @@ struct EveningReview: View {
             Section("Unfinished") {
                 if open.isEmpty { Text("No open tasks for this date.").foregroundStyle(.secondary) }
                 ForEach(open) { task in
-                    Toggle(task.title, isOn: Binding(
+                    Toggle(book.continuesTomorrow(task, on: day) ? "\(task.title) · continues tomorrow" : task.title, isOn: Binding(
                         get: { selected.contains(task.id) },
                         set: { if $0 { selected.insert(task.id) } else { selected.remove(task.id) } }
                     ))

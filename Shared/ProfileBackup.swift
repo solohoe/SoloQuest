@@ -132,6 +132,10 @@ struct ProfileBackup: Codable {
             try check(!project.columns.isEmpty && unique(project.columns.map(\.id)))
             try check(unique(project.milestones.map(\.id)) && project.milestones.allSatisfy { valid($0.due) })
             if let scope = project.lifeProfileID { try check(profileIDs.contains(scope)) }
+            let items = project.listItems ?? []
+            try check(items.count <= 5_000 && unique(items.map(\.id)))
+            try check(items.allSatisfy { !$0.title.isEmpty && $0.title.count <= 500 && $0.notes.count <= 8_000 &&
+                $0.done == ($0.completed != nil) })
         }
         for quest in book.quests {
             do { try book.validateDependencies(quest) }
@@ -169,7 +173,13 @@ struct ProfileBackup: Codable {
             try check(plan.priorities.count <= 3 && unique(plan.priorities))
             try check(plan.priorities.allSatisfy { questIDs.contains($0) })
             if let scope = plan.lifeProfileID { try check(profileIDs.contains(scope)) }
+            let wins = plan.wins ?? []
+            try check(wins.count <= 200 && unique(wins.map(\.id)))
+            try check(wins.allSatisfy { !$0.text.isEmpty && $0.text.count <= 500 })
         }
+        let carries = book.carryRequests ?? []
+        try check(carries.count <= 10_000 && unique(carries.map { $0.questID.uuidString + "/" + $0.day.widgetKey }))
+        try check(carries.allSatisfy { questIDs.contains($0.questID) && valid($0.day) })
         let library = book.planningLibrary
         try check(unique(library.templates.map(\.id)) && unique(library.routines.map(\.id)))
         let templateIDs = Set(library.templates.map(\.id))

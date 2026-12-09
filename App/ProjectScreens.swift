@@ -39,27 +39,36 @@ struct ProjectScreen: View {
 }
 
 private enum ProjectViewChoice: String, CaseIterable, Identifiable {
-    case checklist, board, milestones
+    case list, checklist, board, milestones
     var id: Self { self }
+    var title: String { self == .checklist ? "Tasks" : rawValue.capitalized }
 }
 
 struct ProjectDetail: View {
     @ObservedObject var model: ProfileModel
     let id: UUID
-    @State private var view = ProjectViewChoice.checklist
+    @State private var view = ProjectViewChoice.list
+    @State private var chosenView = false
     @State private var editing: TaskProject?
     @State private var creating: Quest?
+    @State private var newItem = ""
+    @State private var showDone = false
+    @State private var editingItem: ProjectListItem?
+    @State private var scheduling: ProjectListItem?
+    @State private var scheduleDate = Date.now
+    @FocusState private var addingItem: Bool
 
     var body: some View {
         if let project = model.profile.questBook.allProjects.first(where: { $0.id == id }) {
             let tasks = model.profile.questBook.quests.filter { $0.projectID == id }
             VStack(spacing: 0) {
-                Picker("Project view", selection: $view) {
-                    ForEach(ProjectViewChoice.allCases) { Text($0.rawValue.capitalized).tag($0) }
+                Picker("Project view", selection: Binding(get: { view }, set: { view = $0; chosenView = true })) {
+                    ForEach(ProjectViewChoice.allCases) { Text($0.title).tag($0) }
                 }
                 .pickerStyle(.segmented)
                 .padding()
                 switch view {
+                case .list: list(project)
                 case .checklist: checklist(project, tasks: tasks)
                 case .board: board(project, tasks: tasks)
                 case .milestones: milestones(project)
@@ -76,6 +85,146 @@ struct ProjectDetail: View {
             }
             .sheet(item: $editing) { ProjectEditor(model: model, initial: $0) }
             .sheet(item: $creating) { QuestEditor(model: model, quest: $0) }
+            .sheet(item: $editingItem) { ListItemEditor(model: model, projectID: project.id, item: $0) }
+            .sheet(item: $scheduling) { item in scheduleSheet(item, project: project) }
+            .onAppear {
+                // Projects that already use scheduled tasks open on them; list projects open on the list.
+                if !chosenView && (project.listItems ?? []).isEmpty && !tasks.isEmpty { view = .checklist }
+            }
+        }
+    }
+
+    /// A simple list of things to do someday, checked off without scheduling or rewards.
+    private func list(_ project: TaskProject) -> some View {
+        let items = project.listItems ?? []
+        let open = items.filter { !$0.done }
+        let done = items.filter(\.done).sorted { ($0.completed ?? .distantPast) > ($1.completed ?? .distantPast) }
+        return List {
+            Section {
+                ForEach(open) { item in listRow(item, project: project) }
+                    .onMove { source, destination in
+                        withAnimation {
+                            _ = model.changeQuests { try $0.moveListItems(in: project.id, fromOffsets: source, toOffset: destination) }
+                        }
+                    }
+                HStack {
+                    TextField("Add to the list", text: $newItem)
+                        .focused($addingItem)
+                        .submitLabel(.next)
+                        .onSubmit { addItem(project) }
+                    Button("Add item", systemImage: "plus.circle.fill") { addItem(project) }
+                        .labelStyle(.iconOnly)
+                        .disabled(newItem.trimmingCharacters(in: .whitespaces).isEmpty)
+                }
+            } header: {
+                Text(open.isEmpty ? "List" : "\(open.count) to do")
+            } footer: {
+                Text("A list for this project, like things to print or build next. Items don’t go on your days or earn rewards until you schedule one as a task.")
+            }
+            if !done.isEmpty {
+                Section {
+                    Button {
+                        withAnimation { showDone.toggle() }
+                    } label: {
+                        Label(showDone ? "Hide done" : "Show done (\(done.count))", systemImage: showDone ? "chevron.up" : "chevron.down")
+                            .font(.subheadline)
+                    }
+                    if showDone {
+                        ForEach(done) { item in listRow(item, project: project) }
+                        Button("Clear done items", role: .destructive) {
+                            withAnimation { _ = model.changeQuests { try $0.removeListItems(Set(done.map(\.id)), from: project.id) } }
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    private func listRow(_ item: ProjectListItem, project: TaskProject) -> some View {
+        HStack(spacing: 12) {
+            Button {
+                withAnimation(.snappy) {
+                    _ = model.changeQuests { try $0.setListItem(item.id, done: !item.done, in: project.id) }
+                }
+            } label: {
+                Image(systemName: item.done ? "checkmark.circle.fill" : "circle")
+                    .font(.title2)
+                    .foregroundStyle(item.done ? Color.accentColor : Color.secondary)
+                    .contentTransition(.symbolEffect(.replace))
+            }
+            .buttonStyle(.borderless)
+            .accessibilityLabel(item.done ? "Mark \(item.title) not done" : "Check off \(item.title)")
+            Button { editingItem = item } label: {
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(item.title)
+                        .strikethrough(item.done)
+                        .foregroundStyle(item.done ? Color.secondary : Color.primary)
+                    if !item.notes.isEmpty {
+                        Text(item.notes).font(.caption).foregroundStyle(.secondary).lineLimit(2)
+                    }
+                }
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .contentShape(.rect)
+            }
+            .buttonStyle(.plain)
+        }
+        .swipeActions(edge: .trailing) {
+            Button("Delete", systemImage: "trash", role: .destructive) {
+                withAnimation { _ = model.changeQuests { try $0.removeListItems([item.id], from: project.id) } }
+            }
+            if !item.done {
+                Button("Schedule", systemImage: "calendar.badge.plus") {
+                    scheduleDate = .now
+                    scheduling = item
+                }
+                .tint(.blue)
+            }
+        }
+        .contextMenu {
+            if !item.done {
+                Button("Schedule as a task", systemImage: "calendar.badge.plus") {
+                    scheduleDate = .now
+                    scheduling = item
+                }
+            }
+            Button("Edit", systemImage: "pencil") { editingItem = item }
+            Button("Delete", systemImage: "trash", role: .destructive) {
+                withAnimation { _ = model.changeQuests { try $0.removeListItems([item.id], from: project.id) } }
+            }
+        }
+    }
+
+    private func scheduleSheet(_ item: ProjectListItem, project: TaskProject) -> some View {
+        NavigationStack {
+            Form {
+                Section {
+                    Text(item.title).font(.headline)
+                    DatePicker("Day", selection: $scheduleDate, in: Date.now..., displayedComponents: .date)
+                } footer: {
+                    Text("Adds a one-time task to this project on that day and checks the item off the list.")
+                }
+            }
+            .navigationTitle("Schedule as a task")
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .cancellationAction) { Button("Cancel") { scheduling = nil } }
+                ToolbarItem(placement: .confirmationAction) {
+                    Button("Schedule") {
+                        let day = QuestDay(scheduleDate)
+                        if model.changeQuests({ _ = try $0.scheduleListItem(item.id, in: project.id, on: day) }) { scheduling = nil }
+                    }
+                }
+            }
+        }
+        .presentationDetents([.medium])
+    }
+
+    private func addItem(_ project: TaskProject) {
+        let text = newItem
+        let saved = withAnimation { model.changeQuests { _ = try $0.addListItem(text, to: project.id) } }
+        if saved {
+            newItem = ""
+            addingItem = true
         }
     }
 
@@ -316,6 +465,37 @@ struct ProjectEditor: View {
                     get: { selection.wrappedValue?.date() ?? .now },
                     set: { selection.wrappedValue = QuestDay($0) }
                 ), displayedComponents: .date)
+            }
+        }
+    }
+}
+
+/// Edits a project list item's title and notes.
+struct ListItemEditor: View {
+    @ObservedObject var model: ProfileModel
+    let projectID: UUID
+    @State var item: ProjectListItem
+    @Environment(\.dismiss) private var dismiss
+
+    var body: some View {
+        NavigationStack {
+            Form {
+                TextField("Title", text: $item.title)
+                TextField("Notes, links or settings", text: $item.notes, axis: .vertical).lineLimit(3...8)
+            }
+            .navigationTitle("List item")
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .cancellationAction) { Button("Cancel") { dismiss() } }
+                ToolbarItem(placement: .confirmationAction) {
+                    Button("Save") {
+                        let saved = model.changeQuests {
+                            try $0.renameListItem(item.id, title: item.title, notes: item.notes, in: projectID)
+                        }
+                        if saved { dismiss() }
+                    }
+                    .disabled(item.title.trimmingCharacters(in: .whitespaces).isEmpty)
+                }
             }
         }
     }

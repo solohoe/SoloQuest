@@ -1,5 +1,17 @@
 # Project status
 
+## Continue without moving, Everyday tasks, widget choices, wins and project lists
+
+Continue tomorrow from a task's swipe or menu on today no longer moves it off today. The task stays on today, marked Continues tomorrow if unfinished, so you can keep working on it; when the day ends the rollover carries it to the next day with its progress, whatever its unfinished policy says. Finishing it or choosing Don't continue tomorrow cancels the request, and used requests are cleared at rollover. Continue tomorrow on an earlier day and the evening review's bulk Continue tomorrow still move straight away.
+
+Home now lists one-time tasks under Today's tasks and repeating daily tasks in their own Everyday section with a done count. Both can be dragged or moved from the menu. Show on widgets, in a task's menu or the editor, chooses which tasks appear on the Home Screen and Lock Screen widgets: when any of the day's tasks is chosen, the widgets show only those, in your order, and otherwise they show every task. Chosen tasks show a small phone icon.
+
+A Today's wins section on Home logs wins through the day with their time, removable with a swipe, and ends with an End the day link to the evening review, which now opens with the day's wins and marks tasks that will continue tomorrow.
+
+Projects have a new List tab, the default for projects without scheduled tasks, for things to do someday such as prints to make next. Items are added from a field that stays ready for the next one, checked off, dragged into order, edited with notes, swiped away, and finished ones collapse under Show done with Clear done items. List items aren't scheduled and give no rewards, so a list can't be farmed for XP; Schedule as a task turns one into a one-time project task on a chosen day and checks it off. The old Checklist tab is now called Tasks.
+
+Schema 34 adds optional carryRequests to the quest book, showOnWidgets to tasks, wins to daily plans and listItems to projects. Backups check each. DailyFlowTests adds 8 unit tests. The simulator run for this change is pending.
+
 ## Character art refinement: faces, hands, feet, 3D pets and bosses
 
 The 3D character's face now has eyes with whites, dark irises and a glint, brows, a chin, ears when no hood or long hair covers them, and a mouth with corners. The face moves: eyes blink about every four seconds and close while resting, eyes look down while studying, the mouth smiles at idle, grins open on level up and grimaces with a frown during an attack. Hands have a palm, curled fingers and a thumb, all colored by gloves when worn. Shoes have a darker sole, a shape that narrows toward the ankle and a rounded toe cap, and boots add a cuff with a gold trim from rare tier up.

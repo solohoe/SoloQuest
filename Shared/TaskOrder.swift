@@ -2,6 +2,8 @@ import Foundation
 
 extension Quest {
     var flagged: Bool { priority || priorityLevel == .high || priorityLevel == .critical }
+    /// A repeating daily task, such as a habit or routine, rather than a one-time task.
+    var isEveryday: Bool { period == .daily && recurrence != .once && repeatOrigin == nil }
 }
 
 extension QuestBook {
@@ -71,6 +73,18 @@ extension QuestBook {
         let insertion = destination - source.filter { $0 < destination }.count
         ids.insert(contentsOf: moving, at: insertion)
         setTaskOrder(ids)
+    }
+
+    /// Tasks for the Home Screen and Lock Screen widgets, in your order. When any of the day's tasks is chosen to show
+    /// on widgets, only the chosen ones appear; otherwise every task does.
+    func widgetTasks(_ tasks: [Quest], on day: QuestDay, calendar: Calendar = QuestDay.calendar) -> [Quest] {
+        let chosen = tasks.filter { $0.showOnWidgets == true && $0.period == .daily && $0.isScheduled(on: day, calendar: calendar) }
+        return ordered(chosen.isEmpty ? tasks : chosen)
+    }
+
+    mutating func setShowOnWidgets(_ on: Bool, taskID: UUID) throws {
+        guard let index = quests.firstIndex(where: { $0.id == taskID && $0.period == .daily }) else { throw QuestError.missing }
+        quests[index].showOnWidgets = on ? true : nil
     }
 
     /// Forgets your manual order so tasks sort automatically again.

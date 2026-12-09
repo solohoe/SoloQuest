@@ -48,6 +48,17 @@ struct TaskProject: Codable, Equatable, Identifiable {
     var columns = [ProjectColumn(name: "To do"), ProjectColumn(name: "In progress"),
                    ProjectColumn(name: "Waiting"), ProjectColumn(name: "Done")]
     var milestones: [ProjectMilestone] = []
+    /// A simple list of things to do someday, such as prints to make next. Items aren't scheduled and give no rewards.
+    var listItems: [ProjectListItem]?
+}
+
+struct ProjectListItem: Codable, Equatable, Identifiable {
+    var id = UUID()
+    var title: String
+    var notes = ""
+    var done = false
+    var created: Date
+    var completed: Date?
 }
 
 enum ProjectError: LocalizedError {
@@ -177,5 +188,82 @@ extension Profile {
                 return !session.quests.isDisjoint(with: ids)
             }.reduce(0) { $0 + $1.seconds }
         )
+    }
+}
+
+extension QuestBook {
+    /// Adds an item to a project's list, such as "Print a phone stand" on a 3D printing project.
+    @discardableResult
+    mutating func addListItem(_ title: String, to projectID: UUID, at now: Date = .now) throws -> ProjectListItem? {
+        let trimmed = title.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !trimmed.isEmpty else { return nil }
+        let item = ProjectListItem(title: String(trimmed.prefix(500)), created: now)
+        try changeList(projectID) { items in
+            guard items.count < 5_000 else { return }
+            items.append(item)
+        }
+        return item
+    }
+
+    mutating func setListItem(_ itemID: UUID, done: Bool, in projectID: UUID, at now: Date = .now) throws {
+        try changeList(projectID) { items in
+            guard let index = items.firstIndex(where: { $0.id == itemID }) else { return }
+            items[index].done = done
+            items[index].completed = done ? now : nil
+        }
+    }
+
+    mutating func renameListItem(_ itemID: UUID, title: String, notes: String, in projectID: UUID) throws {
+        let trimmed = title.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !trimmed.isEmpty else { throw ProjectError.title }
+        try changeList(projectID) { items in
+            guard let index = items.firstIndex(where: { $0.id == itemID }) else { return }
+            items[index].title = String(trimmed.prefix(500))
+            items[index].notes = String(notes.prefix(8_000))
+        }
+    }
+
+    mutating func removeListItems(_ ids: Set<UUID>, from projectID: UUID) throws {
+        try changeList(projectID) { items in items.removeAll { ids.contains($0.id) } }
+    }
+
+    /// Reorders the open items, keeping finished ones after them.
+    mutating func moveListItems(in projectID: UUID, fromOffsets source: IndexSet, toOffset destination: Int) throws {
+        try changeList(projectID) { items in
+            var open = items.filter { !$0.done }
+            guard !source.isEmpty, source.allSatisfy(open.indices.contains), (0...open.count).contains(destination) else { return }
+            let moving = source.map { open[$0] }
+            for index in source.sorted(by: >) { open.remove(at: index) }
+            open.insert(contentsOf: moving, at: destination - source.filter { $0 < destination }.count)
+            items = open + items.filter(\.done)
+        }
+    }
+
+    /// Turns a list item into a one-time task for a day in the same project, and checks the item off the list.
+    @discardableResult
+    mutating func scheduleListItem(_ itemID: UUID, in projectID: UUID, on day: QuestDay, today: QuestDay = QuestDay(),
+                                   at now: Date = .now) throws -> Quest {
+        guard let project = allProjects.first(where: { $0.id == projectID }),
+              let item = project.listItems?.first(where: { $0.id == itemID }), !item.done else { throw ProjectError.missing }
+        var task = Quest()
+        task.title = item.title
+        task.notes = item.notes
+        task.recurrence = .once
+        task.start = day
+        task.projectID = projectID
+        task.lifeProfileID = project.lifeProfileID
+        var draft = self
+        try draft.save(task, today: today)
+        try draft.setListItem(itemID, done: true, in: projectID, at: now)
+        self = draft
+        return task
+    }
+
+    private mutating func changeList(_ projectID: UUID, _ change: (inout [ProjectListItem]) -> Void) throws {
+        guard var all = projects, let index = all.firstIndex(where: { $0.id == projectID }) else { throw ProjectError.missing }
+        var items = all[index].listItems ?? []
+        change(&items)
+        all[index].listItems = items.isEmpty ? nil : items
+        projects = all
     }
 }

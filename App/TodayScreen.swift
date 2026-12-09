@@ -16,6 +16,8 @@ struct TodayScreen: View {
     @State private var draft: Quest?
     @State private var moving: QuestMoveDraft?
     @FocusState private var adding: Bool
+    @State private var winText = ""
+    @FocusState private var loggingWin: Bool
 
     var body: some View {
         TimelineView(.everyMinute) { context in
@@ -25,21 +27,25 @@ struct TodayScreen: View {
             let book = profile.questBook
             let tasks = book.agenda(book.visible(.daily, today: day), at: now)
             let open = book.ordered(tasks.filter { (book.record(for: $0, on: day)?.status ?? .open) == .open })
-            let openIDs = open.map(\.id)
+            let oneTime = open.filter { !$0.isEveryday }
+            let everyday = open.filter(\.isEveryday)
+            let oneTimeIDs = oneTime.map(\.id)
+            let everydayIDs = everyday.map(\.id)
             let finished = tasks.filter { (book.record(for: $0, on: day)?.status ?? .open) != .open }
+            let everydayTotal = tasks.filter(\.isEveryday).count
             List {
                 progress(done: finished.filter { book.record(for: $0, on: day)?.status == .complete }.count,
                          counted: tasks.filter { book.record(for: $0, on: day)?.status != .excused }.count,
                          profile: profile, day: day, now: now)
                 if showUpNext, open.count > 1, profile.study.active == nil { upNext(book: book, now: now) }
                 Section {
-                    ForEach(open) { quest in
+                    ForEach(oneTime) { quest in
                         TaskCheckRow(model: model, quest: quest, day: day)
-                            .taskSwipeActions(model: model, quest: quest, day: day, moving: $moving, order: openIDs)
+                            .taskSwipeActions(model: model, quest: quest, day: day, moving: $moving, order: oneTimeIDs)
                     }
                     .onMove { source, destination in
                         withAnimation {
-                            _ = model.changeQuests { $0.moveTasks(in: openIDs, fromOffsets: source, toOffset: destination) }
+                            _ = model.changeQuests { $0.moveTasks(in: oneTimeIDs, fromOffsets: source, toOffset: destination) }
                         }
                     }
                     quickAdd(day: day)
@@ -76,9 +82,29 @@ struct TodayScreen: View {
                     if tasks.isEmpty {
                         Text("Nothing scheduled today. Try “Gym at 6pm every Monday !high”.")
                     } else if open.count > 1 && book.taskOrder == nil {
-                        Text("Hold and drag a task, or use its menu, to set your order. Your top three show on the Lock Screen widget.")
+                        Text("Hold and drag a task, or use its menu, to set your order. Use Show on widgets in a task’s menu to choose what your Home Screen and Lock Screen show.")
                     }
                 }
+                if !everyday.isEmpty {
+                    Section {
+                        ForEach(everyday) { quest in
+                            TaskCheckRow(model: model, quest: quest, day: day)
+                                .taskSwipeActions(model: model, quest: quest, day: day, moving: $moving, order: everydayIDs)
+                        }
+                        .onMove { source, destination in
+                            withAnimation {
+                                _ = model.changeQuests { $0.moveTasks(in: everydayIDs, fromOffsets: source, toOffset: destination) }
+                            }
+                        }
+                    } header: {
+                        HStack {
+                            Text("Everyday")
+                            Spacer()
+                            Text("\(everydayTotal - everyday.count) of \(everydayTotal) done").font(.footnote).textCase(nil)
+                        }
+                    }
+                }
+                wins(book: book, day: day, now: now)
                 weeklyGoals(book: book, day: day)
                 if showStudy { StudyQuickStart(model: model, openStudy: { openTab(.study) }) }
                 if showDeadlines { deadlines(book: book, day: day) }
@@ -103,7 +129,10 @@ struct TodayScreen: View {
         .toolbar {
             ToolbarItemGroup(placement: .keyboard) {
                 Spacer()
-                Button("Close keyboard", systemImage: "keyboard.chevron.compact.down") { adding = false }
+                Button("Close keyboard", systemImage: "keyboard.chevron.compact.down") {
+                    adding = false
+                    loggingWin = false
+                }
             }
         }
         .navigationBarTitleDisplayMode(.large)
@@ -117,6 +146,50 @@ struct TodayScreen: View {
         .sheet(item: $draft) { QuestEditor(model: model, quest: $0) }
         .sheet(item: $moving) { TaskMoveEditor(model: model, draft: $0) }
         .fullScreenCover(item: $focusing) { TaskFocusScreen(model: model, taskID: $0.id) }
+    }
+
+    /// Wins noted through the day, and the way into the evening review to end the day on them.
+    private func wins(book: QuestBook, day: QuestDay, now: Date) -> some View {
+        let wins = book.plan(for: day).wins ?? []
+        return Section {
+            ForEach(wins) { win in
+                Label {
+                    VStack(alignment: .leading, spacing: 1) {
+                        Text(win.text)
+                        Text(win.created, format: .dateTime.hour().minute()).font(.caption2).foregroundStyle(.secondary)
+                    }
+                } icon: {
+                    Image(systemName: "trophy.fill").foregroundStyle(.yellow)
+                }
+                .swipeActions {
+                    Button("Delete", systemImage: "trash", role: .destructive) {
+                        withAnimation { _ = model.changeQuests { $0.removeWin(win.id, on: day) } }
+                    }
+                }
+            }
+            HStack {
+                TextField("Log a win", text: $winText)
+                    .focused($loggingWin)
+                    .submitLabel(.done)
+                    .onSubmit { logWin(day: day) }
+                Button("Add win", systemImage: "plus.circle.fill") { logWin(day: day) }
+                    .labelStyle(.iconOnly)
+                    .disabled(winText.trimmingCharacters(in: .whitespaces).isEmpty)
+            }
+            NavigationLink { EveningReview(model: model) } label: {
+                Label("End the day", systemImage: "moon.stars")
+            }
+        } header: {
+            Text("Today’s wins")
+        } footer: {
+            if wins.isEmpty { Text("Jot down wins as they happen, big or small, then end the day looking back on them.") }
+        }
+    }
+
+    private func logWin(day: QuestDay) {
+        let text = winText
+        let saved = withAnimation { model.changeQuests { _ = $0.logWin(text, on: day) } }
+        if saved { winText = "" }
     }
 
     /// The best next task from the priority engine, with the reasons it was chosen.

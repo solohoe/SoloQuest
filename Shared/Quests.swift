@@ -163,6 +163,8 @@ struct Quest: Codable, Equatable, Identifiable {
     var routineEntryID: UUID?
     var occurrenceMoves: [QuestMove]?
     var unfinishedPolicy: UnfinishedPolicy?
+    /// Chosen to show on the Home Screen and Lock Screen widgets. When any task is chosen, widgets show only those.
+    var showOnWidgets: Bool?
     /// Optional time of day in minutes after midnight, used for ordering Today and default reminders.
     var time: Int?
 
@@ -246,6 +248,8 @@ struct QuestBook: Codable, Equatable {
     var deletedTasks: [Quest]?
     /// Daily task IDs in the order you arranged them by hand, used by Home and the widgets. Nil means automatic order.
     var taskOrder: [UUID]?
+    /// Today's tasks you chose to continue tomorrow if unfinished. They stay on their day until the day ends.
+    var carryRequests: [QuestCarry]?
 
     mutating func save(_ input: Quest, today: QuestDay = QuestDay()) throws {
         var quest = input

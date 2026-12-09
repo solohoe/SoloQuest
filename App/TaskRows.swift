@@ -17,11 +17,22 @@ extension ProfileModel {
         return changeQuests { try $0.setStatus(status == .open ? .complete : .open, for: quest.id) }
     }
 
-    /// Moves today's unfinished work to tomorrow, keeping its progress.
+    /// Continues unfinished work on the next day, keeping its progress. Today's task stays on today until the day
+    /// ends, so you can still finish it; an earlier day's task moves straight away.
     @discardableResult
     func continueTomorrow(_ quest: Quest, from day: QuestDay) -> Bool {
+        if day >= QuestDay() {
+            let on = !profile.questBook.continuesTomorrow(quest, on: day)
+            return withAnimation { changeQuests { try $0.setContinuesTomorrow(on, taskID: quest.id, on: day) } }
+        }
         guard let date = day.date(), let tomorrow = QuestDay.calendar.date(byAdding: .day, value: 1, to: date) else { return false }
         return changeQuests { try $0.moveTask(quest.id, from: day, to: QuestDay(tomorrow), reason: .continueWork) }
+    }
+
+    /// Chooses whether a task shows on the Home Screen and Lock Screen widgets.
+    @discardableResult
+    func setShowOnWidgets(_ on: Bool, for quest: Quest) -> Bool {
+        changeQuests { try $0.setShowOnWidgets(on, taskID: quest.id) }
     }
 
     /// Moves a task within a visible list and saves the result as your task order.
@@ -99,6 +110,10 @@ struct TaskCheckRow: View {
                             Image(systemName: "pin.fill").font(.caption2).foregroundStyle(.secondary)
                                 .accessibilityLabel("Kept until done")
                         }
+                        if quest.showOnWidgets == true {
+                            Image(systemName: "apps.iphone").font(.caption2).foregroundStyle(.secondary)
+                                .accessibilityLabel("Shown on widgets")
+                        }
                     }
                     let skills = quest.trainedSkills(in: model.profile.progression)
                     let info = detail(status: status, book: book, scheduled: scheduled, canToggle: canToggle)
@@ -140,6 +155,7 @@ struct TaskCheckRow: View {
             if streak >= 2 { parts.append("🔥 \(streak)") }
         }
         if status != .open && status != .complete { parts.append(status.rawValue.capitalized) }
+        if status == .open && book.continuesTomorrow(quest, on: day) { parts.append("Continues tomorrow if unfinished") }
         if status == .open, let origin = book.carriedFrom(quest, on: day), let days = origin.distance(to: day), days > 0,
            let date = origin.date() {
             parts.append("Carried \(days) \(days == 1 ? "day" : "days") · since \(date.formatted(.dateTime.month(.abbreviated).day()))")
@@ -192,8 +208,11 @@ struct TaskSwipeActions: ViewModifier {
                 Button("Delete", systemImage: "trash") { confirmingDelete = true }
                     .tint(.red)
                 if open {
-                    Button("Tomorrow", systemImage: "arrow.forward") { model.continueTomorrow(quest, from: day) }
-                        .tint(.indigo)
+                    let continuing = book.continuesTomorrow(quest, on: day)
+                    Button(continuing ? "Stay" : "Tomorrow", systemImage: continuing ? "arrow.uturn.backward" : "arrow.forward") {
+                        model.continueTomorrow(quest, from: day)
+                    }
+                    .tint(.indigo)
                     Button("Reschedule", systemImage: "calendar") {
                         moving = QuestMoveDraft(quest: quest, source: day, reason: .reschedule)
                     }
@@ -222,8 +241,19 @@ struct TaskSwipeActions: ViewModifier {
                         model.setKeepsUntilDone(!keeps, for: quest)
                     }
                 }
+                if quest.period == .daily {
+                    let shown = quest.showOnWidgets == true
+                    Button(shown ? "Remove from widgets" : "Show on widgets",
+                           systemImage: shown ? "rectangle.slash" : "apps.iphone") {
+                        model.setShowOnWidgets(!shown, for: quest)
+                    }
+                }
                 if open {
-                    Button("Continue tomorrow", systemImage: "arrow.forward") { model.continueTomorrow(quest, from: day) }
+                    if book.continuesTomorrow(quest, on: day) {
+                        Button("Don’t continue tomorrow", systemImage: "arrow.uturn.backward") { model.continueTomorrow(quest, from: day) }
+                    } else {
+                        Button("Continue tomorrow", systemImage: "arrow.forward") { model.continueTomorrow(quest, from: day) }
+                    }
                     Button("Continue on another date", systemImage: "calendar.badge.clock") {
                         moving = QuestMoveDraft(quest: quest, source: day, reason: .continueWork)
                     }

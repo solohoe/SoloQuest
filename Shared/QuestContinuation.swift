@@ -14,6 +14,12 @@ struct QuestMove: Codable, Equatable, Identifiable {
     var reason: QuestMoveReason
 }
 
+/// A request to continue one day's occurrence of a task on the next day if it isn't finished.
+struct QuestCarry: Codable, Equatable {
+    var questID: UUID
+    var day: QuestDay
+}
+
 enum UnfinishedPolicy: String, Codable, CaseIterable, Identifiable {
     case fresh, nextDay, nextScheduled, skip, excuse
     var id: Self { self }
@@ -87,8 +93,20 @@ extension QuestBook {
         unfinishedCheckedThrough = today
         var moved = false
         let profiles = Dictionary(uniqueKeysWithValues: lifeWorkspace.profiles.map { ($0.id, $0) })
+        let requests = carryRequests ?? []
+        defer {
+            // Requests for days that have ended are used up, whether or not the task was finished.
+            let remaining = (carryRequests ?? []).filter { $0.day >= today }
+            carryRequests = remaining.isEmpty ? nil : remaining
+        }
         for quest in quests where quest.period == .daily && !quest.paused {
-            let policy = unfinishedPolicy(for: quest, profiles: profiles)
+            var policy = unfinishedPolicy(for: quest, profiles: profiles)
+            // Continue tomorrow on a day that has now ended carries that occurrence whatever the policy says.
+            let requested = requests.filter { $0.questID == quest.id && $0.day < today }.map(\.day)
+                .filter { day in
+                    quest.isScheduled(on: day, calendar: calendar) && (record(for: quest, on: day)?.status ?? .open) == .open
+                }.max()
+            if requested != nil { policy = .nextDay }
             guard policy != .fresh else { continue }
 
             // A saved, unfinished occurrence takes precedence over an empty one.
@@ -97,7 +115,7 @@ extension QuestBook {
                 return day < today && quest.isScheduled(on: day, calendar: calendar)
             }.compactMap(\.occurrence).min()
 
-            var candidate = oldestTracked
+            var candidate = requested ?? oldestTracked
             if candidate == nil, let start = today.date(in: calendar) {
                 var cursor = start
                 while let priorDate = calendar.date(byAdding: .day, value: -1, to: cursor), priorDate < cursor {
@@ -138,6 +156,23 @@ extension QuestBook {
             }
         }
         return moved
+    }
+
+    /// Whether this day's occurrence will continue tomorrow if it isn't finished by the end of the day.
+    func continuesTomorrow(_ quest: Quest, on day: QuestDay) -> Bool {
+        carryRequests?.contains { $0.questID == quest.id && $0.day == day } ?? false
+    }
+
+    /// Marks a day's occurrence to continue tomorrow, with its progress, if it's still unfinished when the day ends.
+    /// It stays on its day until then, so you can keep working on it.
+    mutating func setContinuesTomorrow(_ on: Bool, taskID: UUID, on day: QuestDay,
+                                       calendar: Calendar = QuestDay.calendar) throws {
+        guard let quest = quests.first(where: { $0.id == taskID && $0.period == .daily }) else { throw QuestError.missing }
+        guard !on || (quest.isScheduled(on: day, calendar: calendar) && !quest.paused) else { throw QuestError.inactive }
+        var list = carryRequests ?? []
+        list.removeAll { $0.questID == taskID && $0.day == day }
+        if on { list.append(QuestCarry(questID: taskID, day: day)) }
+        carryRequests = list.isEmpty ? nil : list
     }
 
     /// The policy a task follows when it has no setting of its own: its project's, then its life profile's, then the global default.
